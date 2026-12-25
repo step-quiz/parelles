@@ -1,0 +1,240 @@
+/**
+ * ============================================================================
+ * PROJECTE: parelles (Step Quiz, vanilla JS)
+ * FITXER: js/motor/resposta.js
+ * ROL: Què contesten les figures a la frase de l'alumne. Parlen elles, en primera
+ *      persona: qui surt a la frase torna a dir el que n'ha entès («Sí, tinc un vèrtex.»),
+ *      s'estranya si no li quadra («Que tinc dues bases iguals? Compta’m les bases.») o
+ *      pregunta pel que falta («I jo? Quantes bases tinc?»). No posa nota.
+ * ARQUITECTURA: Funció pura: conversa(parella, lectura, intent, textos) torna una llista
+ *      de rèpliques { qui: 'A' | 'B' | 'AB', diu }. Script clàssic; amb Node, s'exporta.
+ *      Els textos fixos són a js/ui/textos.js; els de cada parella, a data/parelles/.
+ * DEPENDÈNCIES: la lectura de js/motor/lector.js
+ * ============================================================================
+ */
+(function (arrel, fabrica) {
+    'use strict';
+    var api = fabrica();
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else arrel.Resposta = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+
+    // Els trets s'escriuen en primera persona («tinc una base»); aquí es posen en plural («tenim una base»)
+    var PLURAL = {
+        tinc: 'tenim', soc: 'som', surto: 'sortim', faig: 'fem', vaig: 'anem', puc: 'podem', dic: 'diem', acabo: 'acabem', giro: 'girem',
+        mesuro: 'mesurem', compto: 'comptem', creixo: 'creixem', ocupo: 'ocupem', omplo: 'omplim', cobreixo: 'cobrim', envolto: 'envoltem', em: 'ens',
+    };
+    var VERBS = Object.keys(PLURAL).concat(
+        Object.keys(PLURAL).map(function (k) {
+            return PLURAL[k];
+        })
+    );
+
+    /** Posa en plural el primer verb de la frase. */
+    function plural(s) {
+        var ms = s.split(' ');
+        for (var i = 0; i < ms.length; i++)
+            if (PLURAL[ms[i]]) {
+                ms[i] = PLURAL[ms[i]];
+                break;
+            }
+        return ms.join(' ');
+    }
+    /** El tret, dit per qui el té. */
+    function tret(t, qui) {
+        return qui === 'AB' ? t.nosaltres || plural(t.diu) : t.diu;
+    }
+    /** El que l'alumne ha dit de «qui», dit per ell mateix. */
+    function afirma(d, qui, C) {
+        var t = d.tret;
+        function diu(s) {
+            return qui === 'AB' ? plural(s) : s;
+        }
+        if (d.modal === 'V') return C.vegades + ' ' + tret(t, qui);
+        if (d.pos !== false) return tret(t, qui);
+        // «puc no tenir…», «no tinc dues bases»: com ho diu qui no ho compleix sempre
+        if (qui !== 'AB' && t.nega && t.val[qui === 'A' ? 0 : 1] !== 'S') return t.nega;
+        return t.no ? diu(t.no) : C.no + ' ' + tret(t, qui);
+    }
+    /** El que passa de debò, quan la frase deia una cosa falsa: «No mesuro la vora. Mesuro la superfície de dins.» */
+    function deDebo(d, qui, p, C) {
+        var t = d.tret,
+            i = qui === 'A' ? 0 : 1,
+            v = t.val[i];
+        if (v === 'S') return (d.pos === false ? C.siQue : C.sempre) + ' ' + tret(t, qui) + '.';
+        var z = revers(p, t, i);
+        return (t.nega || C.no + ' ' + tret(t, qui)) + '.' + (z ? ' ' + maj(tret(z, qui)) + '.' : '') + (v === 'V' && t.matis ? ' ' + t.matis : '');
+    }
+    /** El tret que l'altre compleix en lloc d'aquest: «una sola base» ↔ «dues bases iguals». */
+    function revers(p, t, i) {
+        var id = Array.isArray(t.revers) ? t.revers[i] : t.revers;
+        return (
+            p.trets.filter(function (x) {
+                return x.id === id && x.val[i] === 'S';
+            })[0] || null
+        );
+    }
+    /** «tinc una base» + «tinc un vèrtex» → «tinc una base i un vèrtex» */
+    function junta(l) {
+        var verb = '';
+        return l
+            .map(function (x, i) {
+                var v = x.split(' ')[0],
+                    igual = v === verb && VERBS.indexOf(v) >= 0;
+                verb = v;
+                return (i === 0 ? '' : i === l.length - 1 ? ' i ' : ', ') + (igual ? x.slice(v.length + 1) : x);
+            })
+            .join('');
+    }
+    /** Amb un «de vegades» a la taula, la diferència no hi és sempre. */
+    function deVegades(t) {
+        return t.val.indexOf('V') >= 0;
+    }
+    function maj(s) {
+        return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function conversa(p, r, intent, T) {
+        var C = T.conversa,
+            omple = T.omple,
+            out = [],
+            altre = { A: 'B', B: 'A' };
+
+        /** Una rèplica. Si parla el mateix d'abans, continua la mateixa bafarada. */
+        function diu(qui, text) {
+            var u = out[out.length - 1];
+            if (u && u.qui === qui) u.diu += ' ' + text;
+            else out.push({ qui: qui, diu: text });
+        }
+        /** «Té quatre costats» ja va dins de «té els quatre costats iguals»: no cal repetir-ho. */
+        function jaHoDiu(d) {
+            return (d.tret.dins || []).some(function (id) {
+                return r.dites.some(function (x) {
+                    return x.tret.id === id && x.qui === d.qui && x.res !== 'fals' && x.pos !== false;
+                });
+            });
+        }
+        /** Què diu cada figura del que l'alumne n'ha dit, en l'ordre en què surten a la frase. */
+        function repliquen() {
+            var ordre = [],
+                be = {}, // el que és veritat, per figura
+                mal = {}, // la primera cosa falsa, per figura
+                pistes = {},
+                parlat = '', // última figura que ha parlat sola
+                dit = '';
+            r.dites.forEach(function (d) {
+                var qui = d.res !== 'fals' || d.cmp ? d.qui : d.mal === 'AB' ? 'A' : d.mal;
+                if (d.res !== 'fals' && jaHoDiu(d)) return;
+                if (ordre.indexOf(qui) < 0) ordre.push(qui);
+                if (d.res === 'fals') {
+                    // de dues coses falses, la més concreta: «la base circular» abans que «base»
+                    if (!mal[qui] || (mal[qui].tret.dins || []).indexOf(d.tret.id) >= 0) mal[qui] = d;
+                }
+                else (be[qui] = be[qui] || []).push(d);
+            });
+            ordre.forEach(function (qui) {
+                if (mal[qui]) return estranya(qui, mal[qui]);
+                var l = [],
+                    x,
+                    cmp,
+                    bons = be[qui].filter(function (d) { return !d.tret.feble; });
+                if (bons.length) be[qui] = bons;
+                be[qui].sort(function (a, b) { return (a.pos === false) - (b.pos === false) || a.de - b.de; });
+                be[qui].forEach(function (d) {
+                    x = d.cmp ? omple(d.cmp === 'igual' ? C.iguals : deVegades(d.tret) ? C.potserDiferents : C.diferents, { nom: d.tret.nom }) : afirma(d, qui, C);
+                    if (l.indexOf(x) < 0) l.push(x);
+                });
+                x = junta(l);
+                cmp = be[qui].every(function (d) { return d.cmp; });
+                if (qui === 'AB') diu(qui, omple(cmp ? (out.length ? C.i : C.si) : out.length ? C.iTots : C.siTots, { x: x }));
+                else if (parlat && x === dit) diu(qui, C.iJoTambe);
+                else if (/^em /.test(x)) diu(qui, omple(out.length ? C.iAMiEm : C.si, { x: x }));
+                else diu(qui, omple(out.length ? (parlat ? C.iJo : C.jo) : /^(puc )?no /.test(x) ? C.esVeritat : C.si, { x: x }));
+                if (qui !== 'AB') {
+                    parlat = qui;
+                    dit = x;
+                }
+                // el matís l'afegeix qui el porta
+                be[qui].forEach(function (d) {
+                    if (d.res === 'matis' && d.tret.matis && !d.modal && out[out.length - 1].diu.indexOf(d.tret.matis) < 0) diu(qui, d.tret.matis);
+                });
+            });
+            /** S'estranya i dona una pista; el segon cop, diu què passa de debò. */
+            function estranya(qui, d) {
+                var t = d.tret,
+                    jo = parlat && parlat !== qui;
+                if (d.cmp) {
+                    if (intent > 1) return diu('AB', omple(d.cmp !== 'igual' ? C.siIguals : deVegades(t) ? C.noSempreIguals : C.noIguals, { nom: t.nom }));
+                    diu('AB', omple(C.que, { x: C.sou[d.cmp] + ' ' + t.nom }));
+                    diu('A', t.pista);
+                    return diu('B', C.iAMi);
+                }
+                if (intent > 1) diu(qui, maj((jo ? C.iJoCurt + ' ' : '') + deDebo(d, qui, p, C)));
+                else diu(qui, omple(jo ? C.iQueJo : C.que, { x: afirma(d, qui, C) }) + (pistes[t.pista] ? '' : ' ' + t.pista));
+                pistes[t.pista] = true;
+                parlat = qui;
+                dit = '';
+            }
+        }
+
+        if (r.senseVerb) diu('AB', C.senseVerb);
+        else if (r.confusio) diu(r.confusio.qui, r.confusio.diu);
+        else if (r.ver === 'vague') diu('AB', p.explica.vague);
+        else if (r.ver === 'fals') repliquen();
+        else if (r.ver === 'mig') {
+            if (r.falta) {
+                repliquen();
+                var d = r.dites
+                    .filter(function (x) {
+                        return x.qui === altre[r.falta] && x.tret.pregunta;
+                    })
+                    .pop();
+                var jaParla = out.some(function (x) { return x.qui === r.falta; });
+                if (d && jaParla) diu(r.falta, omple(C.pero, { x: d.tret.pregunta.charAt(0).toLowerCase() + d.tret.pregunta.slice(1) }));
+                else diu(r.falta, C.iJoQue + (d ? ' ' + d.tret.pregunta : ''));
+            } else if (r.feble) diu('AB', r.feble.feble);
+            else if (r.relacio && p.explica.relacio) diu(p.explica.relacio.qui, p.explica.relacio.diu);
+            else if (r.tema && r.tema.pregunta) {
+                r.dites = r.dites.filter(function (x) { return x.cmp; });
+                repliquen();
+                diu('A', (out.length ? '' : C.vasBe + ' ') + r.tema.pregunta);
+                diu('B', r.tema.contra || C.iJoQue);
+            } else if (r.comu) {
+                repliquen();
+                if (out.length === 1 && out[0].qui !== 'AB') diu(altre[out[0].qui], C.joTambe + ' ' + C.comu);
+                else diu('AB', C.comu);
+            } else diu('AB', C.mig);
+        } else {
+            repliquen();
+            // si la frase només en descrivia un, l'altre també diu com és
+            var sols = r.dites.filter(function (x) {
+                return x.qui.length === 1 && x.tret.val[0] !== x.tret.val[1];
+            });
+            if (
+                sols.length &&
+                sols.every(function (x) {
+                    return x.qui === sols[0].qui;
+                })
+            ) {
+                var y = altre[sols[0].qui],
+                    t = sols[0].tret,
+                    i = y === 'A' ? 0 : 1,
+                    z = t.val[i] === 'S' ? t : revers(p, t, i);
+                if (!r.dites.some(function (x) { return x.qui === y; })) diu(y, omple(C.iJo, { x: z ? z.diu : t.nega }) + (t.val[i] === 'V' && t.matis ? ' ' + t.matis : ''));
+            }
+            (p.lector.millor || []).forEach(function (z) {
+                if (
+                    r.lectura.mots.some(function (w) {
+                        return z.si.indexOf(w.m) >= 0;
+                    })
+                )
+                    diu(z.qui, z.diu);
+            });
+            diu('AB', C.be);
+        }
+        return out;
+    }
+
+    return { conversa: conversa, plural: plural, tret: tret };
+});

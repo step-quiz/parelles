@@ -1,0 +1,30 @@
+/**
+ * ============================================================================
+ * PROJECTE: parelles (Step Quiz, vanilla JS)
+ * FITXER: data/cataleg.js
+ * ROL: Els cartells de la llista, en l'ordre en què surten. Una parella funciona quan
+ *      té el seu fitxer a data/parelles/<id>.js; mentre no el té, el cartell diu «Aviat».
+ * ARQUITECTURA: Dades (window.CATALEG); també es carrega amb Node (tests).
+ *      a, b: les dues parts del títol. tons: el color de cada figura (css/tokens.css).
+ *      dibuix: un dibuix propi; si no n'hi ha, les dues icones de minis.
+ * DEPENDÈNCIES: cap
+ * ============================================================================
+ */
+(function (arrel, c) {
+    'use strict';
+    if (typeof module === 'object' && module.exports) module.exports = c;
+    else arrel.CATALEG = c;
+})(typeof self !== 'undefined' ? self : this, [
+    { id: 'quadrat-rombe', a: 'Quadrat', b: 'i rombe', bloc: 'plana', cursos: ['2ESO'], tons: ['h-blau', 'h-lila'], dibuix: 'paret' },
+    { id: 'con-cilindre', a: 'Con', b: 'i cilindre', bloc: 'espai', cursos: ['2ESO'], tons: ['h-rosa', 'h-mar'], dibuix: 'cossos' },
+    { id: 'area-perimetre', a: 'Àrea', b: 'i perímetre', bloc: 'mesura', cursos: ['1ESO'], tons: ['h-verd', 'h-taronja'], dibuix: 'camp' },
+    { id: 'circumferencia-ellipse', a: 'Circumferència', b: 'i el·lipse', bloc: 'plana', cursos: ['1ESO'], tons: ['h-verd', 'h-indi'], minis: ['circumferencia', 'ellipse'] },
+    { id: 'aresta-costat', a: 'Aresta', b: 'i costat', bloc: 'espai', cursos: ['2ESO'], tons: ['h-mar', 'h-taronja'], minis: ['aresta', 'costat'] },
+    { id: 'altura-costat', a: 'Altura', b: 'i costat inclinat', bloc: 'mesura', cursos: ['1ESO'], tons: ['h-taronja', 'h-blau'], minis: ['altura', 'costatInclinat'] },
+    { id: 'hexagon-regular-irregular', a: 'Hexàgon regular', b: 'i irregular', bloc: 'plana', cursos: ['1ESO'], tons: ['h-verd', 'h-vermell'], minis: ['hexagon', 'hexagonIrregular'] },
+    { id: 'prisma-piramide', a: 'Prisma', b: 'i piràmide', bloc: 'espai', cursos: ['2ESO'], tons: ['h-indi', 'h-vermell'], minis: ['prisma', 'piramide'] },
+    { id: 'longitud-area-cercle', a: 'Longitud', b: 'i àrea del cercle', bloc: 'mesura', cursos: ['1ESO'], tons: ['h-verd', 'h-rosa'], minis: ['longitud', 'areaCercle'] },
+    { id: 'circumferencia-cercle', a: 'Circumferència', b: 'i cercle', bloc: 'plana', cursos: ['1ESO'], tons: ['h-verd', 'h-rosa'], minis: ['circumferencia', 'cercle'] },
+    { id: 'cub-ortoedre', a: 'Cub', b: 'i ortoedre', bloc: 'espai', cursos: ['2ESO'], tons: ['h-mar', 'h-verd'], minis: ['cub', 'ortoedre'] },
+    { id: 'area-volum', a: 'Àrea', b: 'i volum', bloc: 'mesura', cursos: ['2ESO'], tons: ['h-verd', 'h-mar'], minis: ['quadrets', 'cubets'] },
+]);

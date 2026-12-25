@@ -1,0 +1,126 @@
+# STATE — parelles
+
+Agent memory. English. Update on every change. Spec: [`SPEC.md`](SPEC.md); where they disagree, this file wins.
+
+## Lots
+
+| Lot | Content | State |
+|---|---|---|
+| 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | built 2026-12-25; all texts approved by the owner; ZIP delivered to him the same day (see «Deployment» and «Pending») |
+| 2 | The other nine pairs of `data/cataleg.js` | not started |
+| 3 | The remaining 25 pairs of the approved catalogue (list below) | not started |
+
+## Decisions taken by the owner (artifact «Proposta de Parelles»)
+
+Artifact: https://claude.ai/artifact/QLmqnV3gEK9gKWLG8yAUFU (slug `bd04f482-fd22-4704-97d1-d4480048769b`; `respostes`, `cataleg`, `rep`).
+
+- A1 name «Parelles», repo `step-quiz/parelles`, `parelles.step-quiz.net`. A2 one trait table per pair. A3 inclusive definitions, always.
+- **B1 («Mira») approved** 2026-12-25, after a first mock-up he found too much like a textbook. The photos of a popular-science book he
+  sent are *examples of organisation, not to be copied*.
+- B3 rule-based reader, knowing it will sometimes fail. B4 superseded by B7 (see below).
+- C1 first batch of 12 pairs as proposed. **C2 rejected**: no printed sheet to collect students' sentences.
+- D1 deep links and projector mode from lot 1. D2 no points and no code; three marks per pair and «Copia les meves frases».
+- E1 work in lots; the user reviews every text sentence by sentence before a lot is published.
+
+### Withdrawn by the owner in chat (2026-12-25), after trying the site: do not bring them back
+
+- **B5**, the screen «Abans de mirar-ho, en què creus que es diferencien?» and the before/after comparison.
+- From **B2**, the question «Quina frase ho explica bé?» (choose one of four sentences).
+- His reason, which applies to everything else: «ha de ser rigorós però també divulgatiu. És a dir, no vull que recordi un examen.»
+
+### B6 and B7: approved with changes (2026-12-25, second round)
+
+He had tried the site: «m'agrada». «Tria» is now **Endevina** and «Escriu» is **Explica**. His comments, both applied:
+
+- **B6**: «El teló s'ha d'obrir de manera clarament diferent, distingint si l'alumne havia encertat o si no havia encertat.» → three openings (`si`,
+  `mig`, `no`; SPEC §5). The first version hid the outcome on purpose; that was a misreading of «no vull que recordi un examen».
+- **B7**: «no incloguis el "I com ho dieu vosaltres?", excepte si s'equivoca tres vegades, perquè llavors pots oferir "Veure la solució dels
+  llibres de text"». → SPEC §4. This also removed «Volia dir una altra cosa», which led straight to the solution from the first attempt.
+- Purpose and priorities he added in chat: SPEC §1. His style: SPEC §7.
+
+## Text review (lot 1)
+
+Artifact «Textos de Parelles, frase per frase» (one field per sentence, same format as `pau/ccss/pistes/editor`):
+https://claude.ai/artifact/8b6BWPmhZvmxGpVPpnTNWZ (slug `3d7273a9-0511-4d28-8778-eee03501d766`). Built by `node tools/textos.js pagina <dir> [previous.json]`
+(template in `tools/revisio/`), capability `db`. Collections `canvis/<key>` {original, nou, vegades, estat, quan},
+`comentaris/<group>` {text, quan}, `de_claude/<key or group>` {text}. When he says «Revisa artifact»: `db_list` canvis (only `estat: 'pendent'`) and comentaris →
+check the mathematics → `[{id, original, nou}]` to a file → `node tools/textos.js aplica <file>` → `python3 tools/versio.py` →
+`node tests/run-all.js` → `docs/REVISIO.md` → replies → rebuild and republish → set `estat: 'aplicat'` on the
+applied `canvis` (never delete them: they are the record of his style). An untouched sentence is approved. His wording is final except for mathematical errors. Keys are derived from the data path, so renaming a data field changes
+them: read and apply pending `canvis` **before** restructuring data.
+
+Round 2 (2026-12-25): he reviewed only `quadrat-rombe`, on purpose, so that the assistant would learn his style. His 15 edits are applied (one
+capital after a colon normalised). With the same rules the assistant rewrote the explanations of `con-cilindre` and `area-perimetre`; the page marks
+them («refeta», previous wording below, filter «Les refetes»). `REVISADES` in `tools/textos.js` lists the pairs already reviewed: they go last.
+`previous.json` = output of `node tools/textos.js` **after applying his edits and before the assistant's own rewrite**, so that only the latter is marked.
+
+Round 3 (2026-12-25): he reviewed `con-cilindre` («Aprèn del meu estil i modifica els teus propis textos pendents»). His 15 edits are applied («enlloc
+d’» → «en lloc d’», spelling). The assistant then rewrote:
+
+- `area-perimetre`, almost whole. Dido is out for the same reason as Eudoxus. The riddle of the picture frame is out too: the length of a frame is not
+  exactly the perimeter of the picture. Units everywhere (`12 m × 1 m`, also in the slider's value).
+- 8 sentences of Explica in `con-cilindre`, which he had not touched but which still said «bandera», «un terç del volum» or «són plans». Pending his yes.
+- 3 sentences of the interface. The drawing `tresCons` now goes from the full cylinder to the three cones, like his question.
+
+Round 4 (2026-12-25): he reviewed `area-perimetre` («Has d'aprendre a partir dels meus canvis»): 8 of 88 sentences, all in Mira, applied and typeset. What the
+assistant did next:
+
+- `relacio` is now a list of `punts` (big statement + explanation), because his conclusion has 70 words.
+- The challenge `camp` shows «aquest altre camp» (12 m × 1 m, paler) and its 26 m of fence once the goal is reached; without it his sentence pointed at nothing.
+- «16 m² és la superfície de 16 quadrats» → «16 m² correspon a l’àrea de 16 quadrats», by his own distinction between superfície and àrea.
+- The rule «En canvi about once per screen», which the assistant had made up in round 3, was wrong and is gone from SPEC §7.
+
+His answers in chat, the same day: «tot i que» in the challenge of `area-perimetre`; «Fet!» out of `quadrat-rombe` too; the interface and the 9 sentences
+rewritten afterwards are approved («Dóna'ls per bons i fes el ZIP»).
+
+Marks on the review page: `previous.json` = the texts he had last seen or decided for each pair, so a rewritten sentence stays marked until he reviews it.
+
+Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbENZPCn8vrM8KS (slug `8e288ad5-e975-48cd-a504-09b504c3e8b9`)
+(rebuild and republish after changes).
+
+## Implementation notes
+
+- What was taken from the book is only how a page is organised: heavy/light title, one line about what both share, one scene and
+  ground colour per pair, traits on the drawing with dotted leaders, two short cards, «Tots dos», a boxed curious question.
+- `figures.js`: every drawing is a pure function returning an SVG string. `reptes`: `paret` (constant side, slider = angle),
+  `banderes` (flag copies every 9°, solid at 360°), `camp` (index into `CAMPS`, all 12 m²).
+- `Figures.telo()`: curtain in two halves. The final state is CSS only: `.obert` scales both to 17 % of their width, `.mig` keeps the right one at 44 %,
+  `.no` lifts both to 27 % of their height. `.obrint`, added only on the tap, animates it. `Figures.llum()` draws the rays, only for `.si`.
+- `Resposta.conversa` output was read in full for the 243 test sentences. Whole dialogues are tested against strings built from the data, so
+  the owner can reword any text without breaking the tests.
+- Navigation: real `<a href="?parella=…">` links; plain clicks use `history.pushState`, and if it throws the screen still changes.
+- Reader first-pass results on unseen sentences (written by the agent, never by students): 44/45, then 50/60 and 33/45 on
+  sentences written to break it. After fixing, all pass. **No real student sentence has been tested.**
+
+## Deployment
+
+Repository `step-quiz/parelles` (branch `main`), created by the owner on 2026-12-25. The workflows cannot come in a ZIP (`unzip-upload.yml`
+ignores `.github/`), so he pastes them on the GitHub website, copied verbatim from `step-quiz/peces`:
+
+- `unzip-upload.yml`: a ZIP dropped in `_uploads/` is extracted at the root, committed, and then `tests.yml` is started.
+- `tests.yml`: `node tests/run-all.js` on every push.
+
+`comuns.yml` is not needed: the only files shared with `step-quiz-commons` are `LICENSE` and `LLICENCIA.md` (identical today). If the site ever takes a
+shared module, add the workflow here and an entry in `step-quiz-commons/comuns.json`.
+
+Cloudflare Pages: connected to the repository, no framework, no build command, no output directory, custom domain `parelles.step-quiz.net`. It publishes
+every commit of `main`.
+
+## Snapshot
+
+The repository wins. The artifact «Proposta de Parelles» keeps a full copy of these files, as they were delivered for lot 1, under `copia/`
+(`read_file`; names without a known extension carry an extra `.txt`, a leading dot becomes `punt-`), plus the agent's own checks in
+`copia/eines/` (Playwright walkthroughs; `llegeix.js` prints what the figures answer to every test sentence).
+
+## Pending
+
+- User: the two workflows, the ZIP and the Cloudflare Pages project (steps given in the delivery message; see «Deployment»). Done when
+  `.github/workflows/` holds both files and https://parelles.step-quiz.net answers: then delete this line.
+- Then: lot 2, the nine pairs of `data/cataleg.js` that say «Aviat», with his style (SPEC §7) and the same sentence-by-sentence review.
+
+## Catalogue for lot 3 (approved with C1; ids are stable)
+
+Plana: quadrat-rectangle, rombe-romboide, equilater-isosceles, convex-concau, radi-diametre, diametre-corda, recta-segment,
+secants-perpendiculars, complementaris-suplementaris, central-inscrit, iguals-semblants, mediatriu-bisectriu, gir-simetria.
+Espai: poliedre-revolucio, piramide-con, cercle-esfera, altura-generatriu, piramide-tetraedre, cara-base.
+Mesura: volum-capacitat, metre-metre-quadrat, magnitud-unitat, area-lateral-total, rao-longituds-arees, massa-pes.

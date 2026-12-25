@@ -1,0 +1,224 @@
+/*
+============================================================================
+PROJECTE: parelles (Step Quiz, vanilla JS)
+FITXER: css/tokens.css
+ROL: Colors i mides comuns, en mode clar i fosc. La resta dels estils només
+     fan servir aquestes variables. Contrast del text ≥ 4,5:1.
+ARQUITECTURA:
+- Neutres: els de demostra, geopla i compas.
+- Fons per bloc (com css/temes.css d'Operacions: l'alumne reconeix el bloc pel
+  color): plana, groc; espai, menta; mesura, cel.
+- Tons de les figures (classes h-…): els del Vocabulari d'Operacions, o sigui
+  que cada figura té el mateix color a tots dos webs. Cada to porta:
+      --c   mig (la figura)      --c1  clar (cara amb llum)
+      --c2  molt clar (tapes)    --c3  fosc (cara amb ombra)
+      --ct  text de color        --cf  fons suau
+DEPENDÈNCIES: cap. Es carrega abans de css/parelles.css.
+============================================================================
+*/
+:root {
+    color-scheme: light;
+    --text: #1e293b;
+    --text-suau: #475569;
+    --fons: #ffffff;
+    --panell: #ffffff;
+    --panell-suau: #f1f5f9;
+    --vora: #cbd5e1;
+    --tinta: #1e293b;
+    --tinta-inv: #ffffff;
+    --passa: #ebebeb;
+    --be: #047857; /* el repte, quan ja està fet */
+    --focus: #1d4ed8;
+    --ombra-figura: rgba(30, 41, 59, 0.18);
+    --clar: #ffffff; /* marques sobre una figura */
+    --sobre: #ffffff; /* text sobre una figura (to mig) */
+    --fosc: #0f172a; /* text sobre una figura clara */
+
+    --plana: #ffd23f;
+    --espai: #a5e6d6;
+    --mesura: #b2dcff;
+
+    /* el teló d'«Endevina»: vellut, llum i ombra */
+    --telo: #be123c;
+    --telo-llum: #fb7185;
+    --telo-ombra: #881337;
+    /* l'escenari, quan l'alumne l'endevina del tot o en part */
+    --llum: #fff0b3;
+    --raig: #ffe07a;
+
+    --radi: 14px;
+    --lletra: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, 'Helvetica Neue', Arial, sans-serif;
+}
+.h-blau {
+    --c: #2563eb;
+    --c1: #60a5fa;
+    --c2: #93c5fd;
+    --c3: #1e40af;
+    --ct: #1d4ed8;
+    --cf: #dbeafe;
+}
+.h-lila {
+    --c: #7c3aed;
+    --c1: #a78bfa;
+    --c2: #c4b5fd;
+    --c3: #5b21b6;
+    --ct: #6d28d9;
+    --cf: #ede9fe;
+}
+.h-rosa {
+    --c: #db2777;
+    --c1: #f472b6;
+    --c2: #f9a8d4;
+    --c3: #9d174d;
+    --ct: #be185d;
+    --cf: #fce7f3;
+}
+.h-mar {
+    --c: #0369a1;
+    --c1: #38bdf8;
+    --c2: #7dd3fc;
+    --c3: #0c4a6e;
+    --ct: #0369a1;
+    --cf: #e0f2fe;
+}
+.h-verd {
+    --c: #059669;
+    --c1: #34d399;
+    --c2: #6ee7b7;
+    --c3: #065f46;
+    --ct: #047857;
+    --cf: #d1fae5;
+}
+.h-taronja {
+    --c: #ea580c;
+    --c1: #fb923c;
+    --c2: #fdba74;
+    --c3: #9a3412;
+    --ct: #c2410c;
+    --cf: #ffedd5;
+}
+.h-vermell {
+    --c: #be123c;
+    --c1: #fb7185;
+    --c2: #fda4af;
+    --c3: #881337;
+    --ct: #be123c;
+    --cf: #ffe4e6;
+}
+.h-indi {
+    --c: #4f46e5;
+    --c1: #818cf8;
+    --c2: #a5b4fc;
+    --c3: #3730a3;
+    --ct: #4338ca;
+    --cf: #e0e7ff;
+}
+.h-ambre {
+    --c: #d97706;
+    --c1: #fbbf24;
+    --c2: #fcd34d;
+    --c3: #92400e;
+    --ct: #b45309;
+    --cf: #fef3c7;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --text: #f1f5f9;
+        --text-suau: #b6c2d2;
+        --fons: #0f172a;
+        --panell: #1b2539;
+        --panell-suau: #273349;
+        --vora: #47566e;
+        --tinta: #f1f5f9;
+        --tinta-inv: #0f172a;
+        --passa: #33425a;
+        --be: #6ee7b7;
+        --focus: #93c5fd;
+        --ombra-figura: rgba(0, 0, 0, 0.35);
+        --sobre: #0b1220;
+
+        --telo: #9f1239;
+        --telo-llum: #c9415f;
+        --telo-ombra: #6d0f2c;
+        --llum: #4a3b0c;
+        --raig: #5e4b10;
+
+        --plana: #4d3a02;
+        --espai: #0e443d;
+        --mesura: #143f63;
+    }
+    .h-blau {
+        --c: #3b82f6;
+        --c1: #93c5fd;
+        --c2: #bfdbfe;
+        --c3: #1d4ed8;
+        --ct: #93c5fd;
+        --cf: #1e3a8a;
+    }
+    .h-lila {
+        --c: #9b74f8;
+        --c1: #c4b5fd;
+        --c2: #ddd6fe;
+        --c3: #6d28d9;
+        --ct: #c4b5fd;
+        --cf: #4c1d95;
+    }
+    .h-rosa {
+        --c: #ec4899;
+        --c1: #f9a8d4;
+        --c2: #fbcfe8;
+        --c3: #be185d;
+        --ct: #f9a8d4;
+        --cf: #831843;
+    }
+    .h-mar {
+        --c: #0ea5e9;
+        --c1: #7dd3fc;
+        --c2: #bae6fd;
+        --c3: #0369a1;
+        --ct: #7dd3fc;
+        --cf: #0c4a6e;
+    }
+    .h-verd {
+        --c: #10b981;
+        --c1: #6ee7b7;
+        --c2: #a7f3d0;
+        --c3: #047857;
+        --ct: #6ee7b7;
+        --cf: #064e3b;
+    }
+    .h-taronja {
+        --c: #f97316;
+        --c1: #fdba74;
+        --c2: #fed7aa;
+        --c3: #c2410c;
+        --ct: #fdba74;
+        --cf: #7c2d12;
+    }
+    .h-vermell {
+        --c: #f43f5e;
+        --c1: #fda4af;
+        --c2: #fecdd3;
+        --c3: #be123c;
+        --ct: #fda4af;
+        --cf: #881337;
+    }
+    .h-indi {
+        --c: #6366f1;
+        --c1: #a5b4fc;
+        --c2: #c7d2fe;
+        --c3: #4338ca;
+        --ct: #a5b4fc;
+        --cf: #312e81;
+    }
+    .h-ambre {
+        --c: #f59e0b;
+        --c1: #fcd34d;
+        --c2: #fde68a;
+        --c3: #b45309;
+        --ct: #fcd34d;
+        --cf: #78350f;
+    }
+}

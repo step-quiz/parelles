@@ -1,0 +1,79 @@
+/*
+============================================================================
+PROJECTE: parelles (Step Quiz, vanilla JS)
+FITXER: tools/revisio/pagina.css
+ROL: Estils de la pàgina de revisió de textos (artifact). No és al web.
+DEPENDÈNCIES: css/tokens.css i css/figures.css (tools/textos.js els hi copia).
+============================================================================
+*/
+@font-face { font-family: 'Figtree'; font-display: swap; font-weight: 300 900; src: url('vendor/figtree.woff2') format('woff2'); }
+/* El visor posa data-theme a l'arrel: els dos temes, també forçats */
+:root { --canvi: #8a5a00; --canvi-fons: #fff4d6; --resposta: #dff5e8; --error: #b91c1c; --error-fons: #fee2e2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --canvi: #f0c069; --canvi-fons: #372c10; --resposta: #12382a; --error: #fca5a5; --error-fons: #571414; } }
+:root[data-theme='dark'] { --canvi: #f0c069; --canvi-fons: #372c10; --resposta: #12382a; --error: #fca5a5; --error-fons: #571414; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+body { margin: 0; background: var(--fons); color: var(--text); font: 17px/1.45 var(--lletra); overflow-x: clip; }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+h1, h2, h3, h4, p, ul { margin: 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.dins { max-width: 820px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+.plana { --terra: var(--plana); } .espai { --terra: var(--espai); } .mesura { --terra: var(--mesura); } .web { --terra: var(--panell-suau); }
+
+header { padding-top: 22px; padding-bottom: 14px; }
+h1 { font-size: clamp(32px, 8.6vw, 50px); line-height: 1.02; font-weight: 900; letter-spacing: -0.03em; text-wrap: balance; }
+#intro { margin-top: 10px; font-weight: 600; }
+header ul { margin-top: 10px; padding-left: 20px; }
+header li + li { margin-top: 4px; }
+
+.barra { position: sticky; top: 0; z-index: 3; background: var(--fons); border-bottom: 2px solid var(--vora); }
+.barra > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding-top: 8px; }
+#compta { font-weight: 800; font-variant-numeric: tabular-nums; }
+#estat { font-size: 0.88em; color: var(--text-suau); }
+#estat.mal { color: var(--error); font-weight: 700; }
+#filtre, #refetes, #copia { min-height: 44px; padding: 5px 15px; border: 2px solid var(--tinta); border-radius: 999px; background: var(--panell); font-weight: 600; }
+#index button[aria-pressed='true'] { background: var(--tinta); color: var(--tinta-inv); }
+#index { display: flex; gap: 7px; overflow-x: auto; padding-top: 6px; padding-bottom: 8px; scrollbar-width: none; }
+#index button { flex: none; font-size: 0.94em; }
+#index a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 13px; border-radius: 999px; background: var(--terra); color: inherit; font-size: 0.94em; font-weight: 600; text-decoration: none; }
+
+#avis, #cap { margin-top: 18px; }
+#avis p { padding: 12px 14px; border-radius: 12px; background: var(--error-fons); }
+
+.part { margin-top: 30px; padding: 26px 0 30px; background: var(--terra); }
+.part h2 { font-size: clamp(38px, 11vw, 66px); line-height: 0.98; font-weight: 300; letter-spacing: -0.035em; }
+.part h2 b { font-weight: 900; }
+.grup h3 { margin: 26px 0 10px; font-size: 1.5em; font-weight: 900; letter-spacing: -0.02em; }
+.bloc { margin-top: 10px; padding: 14px 14px 16px; border-radius: 14px; background: var(--panell); }
+.bloc h4 { font-size: 1em; font-weight: 800; }
+.dib { max-width: 210px; margin: 8px 0 4px; }
+.dib.dues { display: flex; max-width: 300px; }
+.dib.fons { padding: 6px; border-radius: 12px; background: var(--terra); }
+.frase { margin-top: 12px; }
+.fixa { margin-top: 10px; padding: 0 2px; color: var(--text-suau); }
+.etq { display: block; margin-bottom: 4px; font-size: 0.86em; color: var(--text-suau); }
+.vora { font-size: 0.95em; font-weight: 600; }
+.camp { display: block; width: 100%; min-height: 46px; padding: 10px 12px; border: 2px solid var(--vora); border-radius: 11px; background: var(--panell); line-height: 1.4; resize: none; overflow: hidden; field-sizing: content; }
+.canviada .camp { border-color: var(--canvi); background: var(--canvi-fons); }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 3px; font-size: 0.82em; color: var(--text-suau); font-variant-numeric: tabular-nums; }
+.meta b { color: var(--canvi); }
+.meta .marca-refeta { padding: 0 8px; border-radius: 999px; background: var(--tinta); color: var(--tinta-inv); font-weight: 600; }
+.abans { margin-top: 4px; font-size: 0.94em; color: var(--text-suau); }
+.revisada { margin-top: 12px; font-weight: 600; }
+.orig { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 4px; font-size: 0.94em; }
+.orig span { flex: 1 1 220px; }
+.orig button { min-height: 44px; padding: 4px 14px; border: 2px solid var(--vora); border-radius: 999px; background: var(--panell); font-weight: 600; }
+.rep { margin-top: 8px; padding: 9px 12px; border-radius: 11px; background: var(--resposta); white-space: pre-line; }
+.nota { margin-top: 10px; padding: 0 2px; font-size: 0.94em; }
+.com { margin-top: 14px; }
+.com label { display: block; margin-bottom: 4px; font-weight: 600; }
+.com textarea { background: var(--panell); }
+
+.nomes .frase:not(.canviada), .nomes .fixa, .nomes .bloc:not(.amb), .nomes .grup:not(.amb), .nomes .part:not(.amb), .nomes .nota { display: none; }
+.nomes-refetes .frase:not(.refeta), .nomes-refetes .fixa, .nomes-refetes .bloc:not(.te-refetes), .nomes-refetes .grup:not(.te-refetes), .nomes-refetes .part:not(.te-refetes), .nomes-refetes .nota { display: none; }
+.fi { margin-top: 28px; padding-bottom: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+#caixa { width: 100%; min-height: 11em; padding: 10px 12px; border: 2px solid var(--vora); border-radius: 11px; background: var(--panell); }
+@media (hover: hover) { :is(#index button, #copia, .orig button, #index a):hover { box-shadow: 0 0 0 2px var(--text); } .camp:hover { border-color: var(--text); } }
+@media (min-width: 700px) { .bloc { padding: 18px 20px 20px; } }

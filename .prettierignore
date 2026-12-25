@@ -1,0 +1,11 @@
+# Només el codi: els HTML, els Markdown i els fitxers de dades queden com estan
+*.html
+*.md
+*.svg
+_headers
+_uploads/
+*.json
+data/
+# Línies llargues a propòsit: cada dibuix i cada plantilla, en una línia
+js/motor/figures.js
+js/ui/

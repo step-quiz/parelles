@@ -1,0 +1,1122 @@
+/*
+============================================================================
+PROJECTE: parelles (Step Quiz, vanilla JS)
+FITXER: css/parelles.css
+ROL: Estils de totes les pantalles: la llista de cartells i, dins de cada
+     parella, la làmina de «Mira», l'escenari d'«Endevina» i la conversa
+     d'«Explica», més el mode projector i la impressió.
+ARQUITECTURA:
+- Cada parella omple la pantalla amb el color del seu bloc (body.plana,
+  body.espai, body.mesura). Els textos llargs van sobre targetes blanques.
+- Els controls són neutres (tinta): els colors vius són de les figures. Cap
+  verd ni vermell d'encert o d'error: no és un examen.
+- Mòbil primer; dues columnes a partir de 820 px.
+DEPENDÈNCIES: css/tokens.css i css/figures.css (es carreguen abans).
+============================================================================
+*/
+@font-face {
+    font-family: 'Figtree';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 900;
+    src: url('../vendor/lletres/figtree-latin-wght-normal.woff2') format('woff2');
+}
+* {
+    box-sizing: border-box;
+    min-width: 0;
+}
+html {
+    -webkit-text-size-adjust: 100%;
+}
+body {
+    --terra: var(--fons);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--terra);
+    color: var(--text);
+    font-family: var(--lletra);
+    font-size: 17px;
+    line-height: 1.45;
+    overflow-x: hidden;
+}
+.plana {
+    --terra: var(--plana);
+}
+.espai {
+    --terra: var(--espai);
+}
+.mesura {
+    --terra: var(--mesura);
+}
+button,
+input,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+button {
+    cursor: pointer;
+}
+h1,
+h2,
+h3,
+p,
+ul {
+    margin: 0;
+    padding: 0;
+}
+ul {
+    list-style: none;
+}
+[hidden] {
+    display: none !important;
+}
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+h1:focus-visible {
+    outline: none;
+}
+.barra,
+main,
+.peu {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+}
+main {
+    flex: 1;
+    padding-top: 10px;
+    padding-bottom: 40px;
+}
+.peu {
+    padding-top: 14px;
+    padding-bottom: 22px;
+    font-size: 0.8em;
+}
+.peu a {
+    color: inherit;
+}
+
+/* ── Títols ────────────────────────────────────────────────────────────── */
+.titol {
+    font-size: clamp(44px, 13.6vw, 92px);
+    line-height: 0.96;
+    letter-spacing: -0.035em;
+    font-weight: 300;
+    text-wrap: balance;
+}
+.titol b {
+    font-weight: 900;
+}
+.parella .titol b,
+.parella .titol span {
+    display: block;
+}
+.titol.llarg {
+    font-size: clamp(34px, 10.6vw, 84px);
+}
+.lema {
+    max-width: 34ch;
+    margin-top: 10px;
+    font-size: 1.18em;
+    line-height: 1.3;
+    font-weight: 500;
+    text-wrap: pretty;
+}
+
+/* l'accent de les majúscules necessita aire */
+.parella .cap {
+    padding-top: 6px;
+}
+
+/* ── Peces comunes ─────────────────────────────────────────────────────── */
+.panell {
+    padding: 16px;
+    border-radius: var(--radi);
+    background: var(--panell);
+}
+.nota {
+    font-size: 0.9em;
+    color: var(--text-suau);
+}
+.accions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 14px;
+}
+.btn {
+    display: inline-block;
+    min-height: 48px;
+    padding: 9px 22px;
+    border: 2.5px solid var(--tinta);
+    border-radius: 999px;
+    background: var(--panell);
+    color: inherit;
+    font-weight: 700;
+    line-height: 1.45;
+    text-decoration: none;
+}
+.btn.ple {
+    background: var(--tinta);
+    color: var(--tinta-inv);
+}
+.frase {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    border: 2.5px solid var(--tinta);
+    border-radius: 18px;
+    background: var(--panell);
+    font-size: 18px;
+    line-height: 1.4;
+    resize: vertical;
+}
+.frase::placeholder {
+    color: var(--text-suau);
+    opacity: 1;
+}
+
+/* Una bafarada blanca; la punta apunta a qui parla */
+.bafarada {
+    position: relative;
+    padding: 13px 17px 15px;
+    border-radius: 20px;
+    background: var(--panell);
+    overflow-wrap: anywhere;
+}
+.bafarada::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+}
+
+/* ── La barra d'una parella ────────────────────────────────────────────── */
+.barra {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+}
+.enrere {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--panell);
+    color: inherit;
+}
+.enrere svg {
+    width: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.modes {
+    flex: 1 1 auto;
+    display: flex;
+    gap: 3px;
+    max-width: 350px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--panell);
+}
+/* les tres pestanyes, amb la marca de fetes, caben en una línia des de 320 px */
+.mode {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 5px clamp(5px, 2vw, 12px);
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font-size: clamp(14px, 4.3vw, 17px);
+    font-weight: 600;
+    white-space: nowrap;
+}
+.mode[aria-selected='true'] {
+    background: var(--tinta);
+    color: var(--tinta-inv);
+}
+.btn-projector {
+    display: none;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 5px 16px;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: none;
+    font-weight: 600;
+}
+
+/* ── La llista de cartells ─────────────────────────────────────────────── */
+.pastilles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 18px 0 16px;
+}
+.pastilla {
+    min-height: 44px;
+    padding: 5px 16px;
+    border: 2.5px solid transparent;
+    border-radius: 999px;
+    background: var(--terra);
+    font-weight: 600;
+}
+.pastilla:not(.plana):not(.espai):not(.mesura) {
+    background: var(--panell-suau);
+}
+.pastilla[aria-pressed='true'] {
+    border-color: var(--tinta);
+}
+.curs {
+    margin-top: 8px;
+    font-weight: 700;
+}
+.cartells {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 12px;
+}
+@media (min-width: 700px) {
+    .cartells {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+    }
+}
+.cartell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--terra);
+    color: inherit;
+    text-decoration: none;
+}
+.cartell-nom {
+    padding: 8px 13px 13px;
+    font-size: clamp(18px, 5.1vw, 25px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+}
+.cartell-nom b {
+    font-weight: 900;
+}
+.cartell-nom b,
+.cartell-nom span {
+    display: block;
+}
+.marques {
+    margin-top: auto;
+    padding: 0 13px 11px;
+    font-size: 0.82em;
+    font-weight: 600;
+    white-space: pre-wrap;
+}
+.aviat {
+    position: absolute;
+    right: 9px;
+    top: 9px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--panell);
+    font-size: 0.8em;
+    font-weight: 700;
+}
+.meves {
+    margin-top: 26px;
+}
+.meves .nota {
+    margin-top: 8px;
+}
+.meves textarea {
+    margin-top: 10px;
+    min-height: 11em;
+}
+
+/* ── «Mira»: la làmina ─────────────────────────────────────────────────── */
+.duo {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    row-gap: 2px;
+    margin: 14px -4px 0;
+}
+.fA {
+    grid-area: 1 / 1 / 2 / 8;
+}
+.cA {
+    grid-area: 1 / 8 / 2 / 13;
+}
+.cB {
+    grid-area: 2 / 1 / 3 / 6;
+}
+.fB {
+    grid-area: 2 / 6 / 3 / 13;
+}
+.carta {
+    padding: 12px 13px;
+    border-radius: var(--radi);
+    background: var(--panell);
+}
+.carta h2 {
+    font-size: 1.16em;
+    line-height: 1.2;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--ct, inherit);
+}
+.carta p {
+    margin-top: 3px;
+    font-size: 0.95em;
+    line-height: 1.38;
+}
+.lamina {
+    display: grid;
+    gap: 16px;
+}
+.comuns {
+    padding: 14px 16px 15px;
+    border-radius: var(--radi);
+    background: var(--tinta);
+    color: var(--tinta-inv);
+}
+.comuns h2 {
+    font-size: 1.16em;
+    font-weight: 900;
+}
+.comuns ul {
+    display: grid;
+    gap: 3px 26px;
+    margin-top: 4px;
+}
+.comuns li {
+    padding-left: 18px;
+    position: relative;
+}
+.comuns li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 9px;
+    height: 3px;
+    border-radius: 2px;
+    background: currentColor;
+}
+.repte h2 {
+    font-size: 1.5em;
+    line-height: 1.12;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+}
+.repte > h2 + p {
+    margin-top: 4px;
+}
+.escena-marc {
+    margin: 12px -16px 0;
+    overflow: hidden;
+}
+.control {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 3.4em;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+.control.ample {
+    grid-template-columns: auto minmax(0, 1fr) 5.8em;
+}
+.control label {
+    font-weight: 700;
+}
+.control output {
+    font-weight: 800;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+input[type='range'] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+}
+input[type='range']::-webkit-slider-runnable-track {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--vora);
+}
+input[type='range']::-moz-range-track {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--vora);
+}
+input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 34px;
+    height: 34px;
+    margin-top: -12px;
+    border: 5px solid var(--panell);
+    border-radius: 50%;
+    background: var(--tinta);
+    box-shadow: 0 0 0 2.5px var(--tinta);
+}
+input[type='range']::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border: 5px solid var(--panell);
+    border-radius: 50%;
+    background: var(--tinta);
+    box-shadow: 0 0 0 2.5px var(--tinta);
+}
+.repte-diu {
+    display: grid;
+    margin-top: 2px;
+    font-weight: 600;
+}
+/* el text més llarg reserva l'alçada: res no es mou en acabar el repte */
+.repte-diu p {
+    grid-area: 1 / 1;
+}
+.reserva {
+    visibility: hidden;
+}
+.repte.fet .repte-diu {
+    color: var(--be);
+}
+
+/* Solapes: una pregunta; la resposta, a sota quan l'obres */
+.solapes {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+}
+.solapa {
+    overflow: hidden;
+    border: 2.5px dashed currentColor;
+    border-radius: 18px;
+}
+.solapa h3 {
+    font-size: 1.12em;
+    line-height: 1.22;
+    font-weight: 800;
+}
+.solapa button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    min-height: 62px;
+    padding: 12px 15px;
+    border: 0;
+    background: none;
+    font-weight: inherit;
+    text-align: left;
+}
+.solapa i {
+    flex: none;
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--tinta);
+}
+.solapa i::before,
+.solapa i::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 13.5px;
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--tinta-inv);
+}
+.solapa i::after {
+    transform: rotate(90deg);
+}
+.solapa.oberta i::after {
+    display: none;
+}
+.solapa.oberta {
+    border-style: solid;
+    border-color: transparent;
+    background: var(--panell);
+}
+.solapa-r {
+    padding: 0 15px 15px;
+}
+.solapa-r .solapa-dib {
+    max-width: 380px;
+    margin: 2px auto 10px;
+}
+
+/* Com es relacionen */
+.relacio {
+    display: grid;
+    gap: 14px;
+    align-items: center;
+    margin-top: 8px;
+}
+.relacio-dib {
+    max-width: 440px;
+}
+.relacio-frase {
+    max-width: 24ch;
+    font-size: clamp(24px, 6.6vw, 34px);
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    text-wrap: pretty;
+}
+.relacio-detall {
+    max-width: 56ch;
+    margin-top: 8px;
+}
+.relacio-detall + .relacio-frase {
+    margin-top: 20px;
+}
+.relacio .accions {
+    margin-top: 18px;
+}
+.llibre {
+    color: inherit;
+    font-weight: 500;
+    text-underline-offset: 4px;
+}
+
+/* ── «Endevina»: una veu darrere del teló ──────────────────────────────── */
+.en-endevina .titol,
+.en-explica .titol {
+    font-size: clamp(26px, 7.4vw, 44px);
+}
+.en-endevina .titol b,
+.en-endevina .titol span,
+.en-explica .titol b,
+.en-explica .titol span {
+    display: inline;
+}
+.en-endevina #pantalla,
+.en-explica #pantalla {
+    margin-top: 12px;
+}
+.endevinalla {
+    font-size: clamp(23px, 6.4vw, 34px);
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    text-wrap: balance;
+}
+.joc {
+    display: grid;
+    gap: 12px;
+}
+.veu .bafarada {
+    margin-bottom: 13px;
+}
+.veu .bafarada::after {
+    left: calc(50% - 8px);
+    bottom: -17px;
+    width: 34px;
+    height: 18px;
+    clip-path: polygon(0 0, 100% 0, 22% 100%);
+}
+.qui {
+    margin-top: 5px;
+    font-size: clamp(26px, 7.4vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-weight: 900;
+    color: var(--ct, inherit);
+}
+/* «Sempre, de vegades o mai?» en una sola línia, amb la mateixa alçada */
+.qui.llarga {
+    font-size: clamp(21px, 5.75vw, 34px);
+    line-height: 1.44;
+}
+.escenari {
+    position: relative;
+    aspect-ratio: 360 / 186;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--panell);
+}
+.telo {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+}
+.meitat {
+    transform-origin: 0 0;
+}
+.meitat.dreta {
+    transform-origin: 100% 0;
+}
+.obert .meitat {
+    transform: scaleX(0.17);
+}
+.actors {
+    position: absolute;
+    inset: 12% 11% 1%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+.actors svg {
+    width: 65%;
+}
+.actors svg:first-child:not(:last-child),
+.actors svg + svg {
+    width: 50%;
+}
+.actors.dibuix {
+    inset: 17% 11% 0;
+    align-items: center;
+}
+.actors.dibuix svg {
+    width: 100%;
+}
+/* Qui treu el cap per davant del teló, i el que diu */
+.prosceni {
+    position: absolute;
+    bottom: 3%;
+    left: 4%;
+    display: grid;
+    justify-items: start;
+    gap: 9px;
+}
+.cares {
+    display: flex;
+}
+.cares svg {
+    width: clamp(62px, 17vw, 96px);
+}
+.cares svg + svg {
+    margin-left: -14px;
+}
+.dita {
+    position: relative;
+    padding: 5px 12px 6px;
+    border-radius: 14px;
+    background: var(--tinta);
+    color: var(--tinta-inv);
+    font-size: clamp(16px, 4.4vw, 22px);
+    font-weight: 800;
+    line-height: 1.2;
+}
+.dita::after {
+    content: '';
+    position: absolute;
+    left: 24px;
+    bottom: -8px;
+    width: 16px;
+    height: 9px;
+    background: inherit;
+    clip-path: polygon(0 0, 100% 0, 25% 100%);
+}
+
+/* Sí: de bat a bat i amb tota la llum */
+.escenari.si,
+.escenari.mig {
+    background: var(--llum);
+}
+.llum {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+}
+.llum path {
+    fill: var(--raig);
+}
+/* Gairebé: el teló es queda a mitges */
+.mig .meitat.dreta {
+    transform: scaleX(0.44);
+}
+.mig .actors {
+    inset: 12% 23% 1% 9%;
+}
+.mig .prosceni {
+    left: auto;
+    right: 3%;
+}
+.mig .prosceni.dalt {
+    bottom: auto;
+    top: 21%;
+}
+/* No: el teló s'aixeca i surt qui havia triat l'alumne */
+.no .meitat {
+    transform: scaleY(0.27);
+}
+.no .actors:not(.dibuix) {
+    inset: 14% 3% 1% 32%;
+}
+
+/* S'obre una sola vegada, en tocar (app.js hi posa .obrint) */
+.obrint .meitat {
+    animation: obre 0.5s ease-in-out;
+}
+.obrint.mig .meitat.dreta {
+    animation: obre 0.55s 0.25s ease-in-out backwards;
+}
+.obrint.mig .prosceni {
+    animation: apareix 0.3s 0.65s ease-out backwards;
+}
+.obrint.no .prosceni {
+    animation: apareix 0.25s ease-out;
+}
+.obrint.no .meitat {
+    animation: puja 0.5s 0.7s ease-in-out backwards;
+}
+@keyframes obre {
+    from {
+        transform: scaleX(1);
+    }
+}
+@keyframes puja {
+    from {
+        transform: scaleY(1);
+    }
+}
+@keyframes apareix {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+.tries {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+.tria {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 58px;
+    padding: 9px 2px 10px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--panell);
+    font-size: clamp(14px, 3.95vw, 18px);
+    font-weight: 700;
+    line-height: 1.12;
+}
+.tria-dib {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 52px;
+}
+.tria-dib svg {
+    flex: none;
+    width: 50px;
+}
+.tria-dib svg:first-child:not(:last-child),
+.tria-dib svg + svg {
+    width: 40px;
+}
+.tria-dib svg + svg {
+    margin-left: -5px;
+}
+.tries.paraules {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.paraules .tria {
+    justify-content: center;
+    min-height: 68px;
+    font-size: clamp(17px, 4.6vw, 21px);
+}
+.platea .panell > p {
+    font-size: 1.06em;
+}
+.platea .panell > .btn {
+    margin-top: 12px;
+}
+
+/* ── «Explica»: una conversa amb les dues figures ──────────────────────── */
+.conversa,
+#contesta {
+    display: grid;
+    gap: 12px;
+}
+.replica {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 15px;
+    align-items: start;
+}
+.cara {
+    display: flex;
+    justify-content: center;
+}
+.cara svg {
+    flex: none;
+    width: 50px;
+}
+.cara.dues svg {
+    width: 36px;
+}
+.cara.dues svg + svg {
+    margin: 13px 0 0 -13px;
+}
+.replica .bafarada {
+    justify-self: start;
+    font-size: 1.06em;
+    line-height: 1.36;
+}
+.replica .bafarada::after {
+    left: -13px;
+    top: 17px;
+    width: 15px;
+    height: 20px;
+    clip-path: polygon(100% 0, 100% 100%, 0 18%);
+}
+.model {
+    margin-top: 4px;
+    font-weight: 600;
+}
+.meva {
+    display: grid;
+    gap: 9px;
+    margin: 2px 0 4px 34px;
+}
+.meva .btn {
+    justify-self: end;
+}
+#contesta .nota {
+    margin-left: 73px;
+    color: inherit;
+}
+#contesta .accions {
+    margin: 2px 0 0 73px;
+}
+/* Les dues figures, al costat: només en pantalles amples */
+.figures-costat {
+    display: none;
+}
+
+/* ── Vora negra en passar-hi el ratolí, sense moure res ─────────────────── */
+@media (hover: hover) {
+    html:not(.tacte) :is(a.cartell, .btn, .tria, .pastilla, .mode, .enrere, .btn-projector, .solapa button):hover {
+        box-shadow: 0 0 0 2px var(--text);
+    }
+    html:not(.tacte) :is(.btn:not(.ple), .tria, .mode:not([aria-selected='true']), .enrere):hover {
+        background: var(--passa);
+    }
+    html:not(.tacte) .solapa button:hover {
+        box-shadow: none;
+        text-decoration: underline;
+        text-decoration-thickness: 2.5px;
+        text-underline-offset: 4px;
+    }
+}
+
+/* ── Pantalles amples ──────────────────────────────────────────────────── */
+@media (min-width: 620px) {
+    .comuns ul {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .relacio {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .panell {
+        padding: 22px;
+    }
+    .escena-marc {
+        margin-left: -22px;
+        margin-right: -22px;
+    }
+    .carta {
+        padding: 15px 18px;
+    }
+    .carta p {
+        font-size: 1em;
+    }
+}
+@media (min-width: 820px) {
+    .btn-projector {
+        display: block;
+    }
+    .en-endevina .btn-projector,
+    .en-explica .btn-projector {
+        display: none;
+    }
+    .parella .titol b,
+    .parella .titol span {
+        display: inline;
+    }
+    .parella.en-mira .titol {
+        font-size: clamp(56px, 8.4vw, 92px);
+    }
+    .lema {
+        max-width: 60ch;
+    }
+    .duo {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+        column-gap: 6px;
+        margin-right: 0;
+    }
+    .duo .fA {
+        grid-area: 1 / 1;
+    }
+    .duo .cA {
+        grid-area: 1 / 2;
+    }
+    .duo .fB {
+        grid-area: 1 / 3;
+    }
+    .duo .cB {
+        grid-area: 1 / 4;
+    }
+    .lamina {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr auto;
+        gap: 20px;
+    }
+    .duo,
+    .relacio {
+        grid-column: 1 / -1;
+    }
+    .repte {
+        grid-area: 2 / 1 / 4 / 2;
+    }
+    .comuns {
+        grid-area: 2 / 2;
+        padding: 18px 22px 20px;
+    }
+    .solapes {
+        grid-area: 3 / 2;
+    }
+    .solapa-r .solapa-dib {
+        max-width: 420px;
+    }
+    /* a l'esquerra, l'escenari; a la dreta, el públic */
+    .joc {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 26px;
+    }
+    .platea {
+        align-self: end;
+    }
+    .tries {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    .tria {
+        padding: 18px 8px 16px;
+        gap: 8px;
+    }
+    .tria-dib {
+        height: 84px;
+    }
+    .tria-dib svg {
+        width: 80px;
+    }
+    .tria-dib svg:first-child:not(:last-child),
+    .tria-dib svg + svg {
+        width: 64px;
+    }
+    .tries.paraules {
+        grid-template-columns: 1fr;
+    }
+    .en-explica main {
+        display: grid;
+        grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        column-gap: 40px;
+    }
+    .en-explica .cap {
+        grid-column: 1 / -1;
+    }
+    .figures-costat {
+        display: grid;
+        align-content: start;
+        gap: 10px;
+        margin-top: 12px;
+    }
+}
+
+/* ── Mode projector: només la làmina, més gran ─────────────────────────── */
+.projector {
+    font-size: clamp(20px, 1.75vw, 32px);
+}
+.projector .barra,
+.projector main {
+    max-width: none;
+    padding-left: 3vw;
+    padding-right: 3vw;
+}
+.projector .modes,
+.projector .enrere,
+.projector .peu,
+.projector .llibre,
+.projector .relacio .accions {
+    display: none;
+}
+.projector .btn-projector {
+    display: block;
+    font-size: 17px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+@media print {
+    body {
+        background: #fff;
+        color: #000;
+        font-size: 12pt;
+    }
+    .barra,
+    .peu,
+    .accions,
+    .control,
+    .pastilles {
+        display: none !important;
+    }
+    .solapa-r[hidden] {
+        display: block !important;
+    }
+    .panell,
+    .carta,
+    .solapa,
+    .comuns {
+        border: 1px solid #000;
+        background: none;
+        color: #000;
+        break-inside: avoid;
+    }
+}
