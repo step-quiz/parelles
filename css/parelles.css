@@ -388,6 +388,11 @@ main {
     letter-spacing: -0.01em;
     color: var(--ct, inherit);
 }
+/* «Circumferència» no hi cabria */
+.carta.llarg h2 {
+    font-size: clamp(12.5px, 3.75vw, 21px);
+    letter-spacing: -0.03em;
+}
 .carta p {
     margin-top: 3px;
     font-size: 0.95em;
@@ -842,10 +847,32 @@ input[type='range']::-moz-range-thumb {
 }
 .tria-dib svg:first-child:not(:last-child),
 .tria-dib svg + svg {
-    width: 40px;
+    width: min(40px, 10.2vw);
 }
 .tria-dib svg + svg {
     margin-left: -5px;
+}
+/* Amb noms llargs («Circumferència»), dues files i el dibuix al costat */
+.tries.llargues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.llargues .tria {
+    flex-direction: row;
+    gap: clamp(4px, 2vw, 10px);
+    padding: 5px clamp(6px, 2.4vw, 14px);
+    font-size: clamp(12.5px, 3.9vw, 18px);
+    letter-spacing: -0.015em;
+    text-align: left;
+}
+.llargues .tria-dib {
+    flex: none;
+    width: auto;
+    height: 46px;
+}
+.llargues .tria-dib svg,
+.llargues .tria-dib svg:first-child:not(:last-child),
+.llargues .tria-dib svg + svg {
+    width: clamp(26px, 8.4vw, 44px);
 }
 .tries.paraules {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1044,6 +1071,22 @@ input[type='range']::-moz-range-thumb {
     }
     .tria-dib svg:first-child:not(:last-child),
     .tria-dib svg + svg {
+        width: 64px;
+    }
+    .llargues .tria {
+        flex-direction: column;
+        gap: 8px;
+        padding: 18px 8px 16px;
+        text-align: center;
+    }
+    .llargues .tria-dib {
+        height: 84px;
+    }
+    .llargues .tria-dib svg {
+        width: 80px;
+    }
+    .llargues .tria-dib svg:first-child:not(:last-child),
+    .llargues .tria-dib svg + svg {
         width: 64px;
     }
     .tries.paraules {

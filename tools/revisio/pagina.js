@@ -10,6 +10,8 @@
  *      vegada per document; el que s'escriu ara guanya sobre el que arriba.
  *        canvis/<clau>      { original, nou, vegades, estat: 'pendent' | 'aplicat', quan }
  *        comentaris/<grup>  { text, quan }
+ *        revisades/<parella> { quan }  ho marca ell quan n'ha acabat una: les frases que no hi ha
+ *                                      tocat són aprovades
  *        de_claude/<clau>   { text }   la resposta de l'assistent
  * DEPENDÈNCIES: dades.js (window.REVISIO), figures.js (window.Figures)
  * ============================================================================
@@ -24,6 +26,7 @@
         };
     var canvis = {}, // clau → text nou
         coment = {}, // grup → text
+        revis = {}, // parella → 1 quan diu que ja l'ha revisada
         pendents = {}, // camí → 1 mentre no és a la base
         fixes = {}, // clau → els altres llocs on surt, en gris
         caixes = {}; // clau o grup → elements de la pàgina
@@ -51,6 +54,7 @@
             if (D.claus[k] && D.claus[k].s === v.canvis[k][0]) canvis[k] = String(v.canvis[k][1]);
         });
         coment = v.coment || {};
+        revis = v.revis || {};
         pendents = v.pendents || {};
     } catch (e) {
         /* sense emmagatzematge també va */
@@ -61,7 +65,7 @@
             c[k] = [D.claus[k].s, canvis[k]];
         });
         try {
-            localStorage.setItem(COPIA, JSON.stringify({ canvis: c, coment: coment, pendents: pendents }));
+            localStorage.setItem(COPIA, JSON.stringify({ canvis: c, coment: coment, revis: revis, pendents: pendents }));
         } catch (e) {
             /* res */
         }
@@ -184,7 +188,8 @@
             a = nou('a', p.bloc || 'web', p.a + ' ' + p.b);
         s.id = p.id;
         a.href = '#' + p.id;
-        $('index').append(a);
+        $(p.revisada ? 'velles' : 'parelles').append(a);
+        if (p.revisada) $('velles').hidden = false;
         h.append(nou('b', '', p.a), ' ' + p.b);
         dins.append(h);
         var r = quantesRefetes(p.id);
@@ -220,9 +225,32 @@
             caixes[g.id] = { camp: t, rep: rep };
             dins.append(x);
         });
+        if (!p.revisada) {
+            // amb aquest botó sé quines parelles ha acabat: les frases que no hi ha tocat són bones
+            var b = nou('button', 'acaba'),
+                y = nou('div', 'fi-part');
+            b.type = 'button';
+            b.addEventListener('click', function () {
+                if (revis[p.id]) delete revis[p.id];
+                else revis[p.id] = 1;
+                pintaRevisada(p.id);
+                desa('revisades/' + p.id, 0);
+            });
+            y.append(b, nou('p', 'nota', ''));
+            dins.append(y);
+            caixes['r-' + p.id] = { boto: b, nota: y.lastChild, enllac: a, nom: p.a + ' ' + p.b };
+        }
         s.append(dins);
         $('parts').append(s);
     });
+    function pintaRevisada(id) {
+        var c = caixes['r-' + id];
+        if (!c) return;
+        c.boto.setAttribute('aria-pressed', String(!!revis[id]));
+        c.boto.textContent = revis[id] ? '✓ Ja l’he revisada' : 'Ja l’he revisada';
+        c.nota.textContent = revis[id] ? 'Dono per bones les frases que no has tocat. Quan vulguis que ho apliqui, escriu «Revisa artifact» al xat.' : 'Toca-ho quan hagis acabat amb aquesta parella.';
+        c.enllac.textContent = (revis[id] ? '✓ ' : '') + c.nom;
+    }
     [].forEach.call(document.querySelectorAll('.frase.refeta'), function (f) {
         for (var x = f.parentNode; x && x.id !== 'parts'; x = x.parentNode) if (/\b(bloc|grup|part)\b/.test(x.className)) x.classList.add('te-refetes');
     });
@@ -235,8 +263,9 @@
                 return esDe(k, p.id);
             });
         }).length;
+    var noves = D.parts.length - fetes.length;
     $('intro').textContent =
-        'Lot 1: ' + (!queden ? 'ja ho has revisat tot. Si vols canviar alguna frase més, ho pots fer aquí.' : fetes.length ? 'queden ' + queden + ' frases per revisar.' : 'són ' + queden + ' frases.') + (refetes ? ' N’he refet ' + refetes + ' amb el que he après de les teves.' : '');
+        (!queden ? 'Ja ho has revisat tot. Si vols canviar alguna frase més, ho pots fer aquí.' : noves ? 'Hi ha ' + noves + ' parelles noves. Comença per la que vulguis: del que hi canviïs, n’aprendré per a les altres.' : 'Queden ' + queden + ' frases per revisar.') + (refetes ? ' N’he refet ' + refetes + ' amb el que he après de les teves.' : '');
     $('marcades').hidden = $('refetes').hidden = !refetes;
     $('refetes').textContent = 'Les refetes (' + refetes + ')';
 
@@ -292,7 +321,8 @@
             diu();
         }
         try {
-            if (col === 'canvis') p = canvis[id] === undefined ? bd.doc(cami).delete() : bd.doc(cami).set({ original: D.claus[id].s, nou: canvis[id], vegades: D.claus[id].n, estat: 'pendent', quan: q });
+            if (col === 'revisades') p = revis[id] ? bd.doc(cami).set({ quan: q }) : bd.doc(cami).delete();
+            else if (col === 'canvis') p = canvis[id] === undefined ? bd.doc(cami).delete() : bd.doc(cami).set({ original: D.claus[id].s, nou: canvis[id], vegades: D.claus[id].n, estat: 'pendent', quan: q });
             else p = (coment[id] || '').trim() ? bd.doc(cami).set({ text: coment[id], quan: q }) : bd.doc(cami).delete();
         } catch (e) {
             fi(false);
@@ -345,7 +375,7 @@
         var vist = {};
         function primera(c) {
             vist[c] = 1;
-            if (!vist.canvis || !vist.comentaris || bd) return;
+            if (!vist.canvis || !vist.comentaris || !vist.revisades || bd) return;
             clearTimeout(tm);
             bd = x;
             posa('nuvol');
@@ -393,6 +423,20 @@
                 });
                 mirall();
                 primera('comentaris');
+            }, mal);
+            x.collection('revisades').onSnapshot(function (s) {
+                var hi = {};
+                s.docs.forEach(function (d) {
+                    hi[d.id] = 1;
+                });
+                D.parts.forEach(function (p) {
+                    if (!lliure('revisades/' + p.id)) return;
+                    if (hi[p.id]) revis[p.id] = 1;
+                    else if (!(s.metadata && s.metadata.fromCache)) delete revis[p.id];
+                    pintaRevisada(p.id);
+                });
+                mirall();
+                primera('revisades');
             }, mal);
             x.collection('de_claude').onSnapshot(
                 function (s) {
@@ -456,6 +500,9 @@
     Object.keys(D.claus).forEach(function (k) {
         pintaFrase(k);
         creix(caixes[k].camp);
+    });
+    D.parts.forEach(function (p) {
+        pintaRevisada(p.id);
     });
     pintaCompte();
     diu();

@@ -58,7 +58,7 @@ for (const [nom, t] of [['clar', clar], ['fosc', fosc]]) {
         mira(`${h} fosc/c1`, R.fosc, t[h].c1, 4.5);
     }
     // text a sobre d'una figura: només els tons que en porten
-    for (const h of ['.h-blau', '.h-lila', '.h-rosa']) mira(`${h} sobre/c`, R.sobre, t[h].c, 4.5);
+    for (const h of ['.h-blau', '.h-lila', '.h-rosa', '.h-vermell', '.h-mar']) mira(`${h} sobre/c`, R.sobre, t[h].c, 4.5);
     mira('.h-verd fosc/c', R.fosc, t['.h-verd'].c, 4.5);
     ok(`${tons.length} tons: tot el text es llegeix`, !mal.length, mal.join(' · '));
     const fluix = [];

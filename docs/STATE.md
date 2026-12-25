@@ -6,8 +6,8 @@ Agent memory. English. Update on every change. Spec: [`SPEC.md`](SPEC.md); where
 
 | Lot | Content | State |
 |---|---|---|
-| 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | built 2026-12-25; all texts approved by the owner; ZIP delivered to him the same day (see «Deployment» and «Pending») |
-| 2 | The other nine pairs of `data/cataleg.js` | not started |
+| 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | all texts approved by the owner; **online since 2026-12-25** at https://parelles.step-quiz.net |
+| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25; **texts not reviewed yet, so not in the repository**: the site there still says «Aviat» |
 | 3 | The remaining 25 pairs of the approved catalogue (list below) | not started |
 
 ## Decisions taken by the owner (artifact «Proposta de Parelles»)
@@ -38,21 +38,29 @@ He had tried the site: «m'agrada». «Tria» is now **Endevina** and «Escriu»
   llibres de text"». → SPEC §4. This also removed «Volia dir una altra cosa», which led straight to the solution from the first attempt.
 - Purpose and priorities he added in chat: SPEC §1. His style: SPEC §7.
 
-## Text review (lot 1)
+## Text review
 
 Artifact «Textos de Parelles, frase per frase» (one field per sentence, same format as `pau/ccss/pistes/editor`):
 https://claude.ai/artifact/8b6BWPmhZvmxGpVPpnTNWZ (slug `3d7273a9-0511-4d28-8778-eee03501d766`). Built by `node tools/textos.js pagina <dir> [previous.json]`
 (template in `tools/revisio/`), capability `db`. Collections `canvis/<key>` {original, nou, vegades, estat, quan},
-`comentaris/<group>` {text, quan}, `de_claude/<key or group>` {text}. When he says «Revisa artifact»: `db_list` canvis (only `estat: 'pendent'`) and comentaris →
+`comentaris/<group>` {text, quan}, `de_claude/<key or group>` {text}, `revisades/<pair id>` {quan} (he taps «Ja l’he revisada» at the end of a pair).
+When he says «Revisa artifact»: `db_list` canvis (only `estat: 'pendent'`), comentaris and revisades →
 check the mathematics → `[{id, original, nou}]` to a file → `node tools/textos.js aplica <file>` → `python3 tools/versio.py` →
 `node tests/run-all.js` → `docs/REVISIO.md` → replies → rebuild and republish → set `estat: 'aplicat'` on the
 applied `canvis` (never delete them: they are the record of his style). An untouched sentence is approved. His wording is final except for mathematical errors. Keys are derived from the data path, so renaming a data field changes
 them: read and apply pending `canvis` **before** restructuring data.
 
+A pair counts as approved when it is in `revisades`, or when he says so in chat. If he has edited a pair without closing it, apply the edits and ask. For each
+approved pair: add it to `REVISADES` in `tools/textos.js`, fill its row in `docs/REVISIO.md`, and put its data file in the next ZIP. Pairs are independent
+(no data file → «Aviat»), so they can go online one at a time.
+
+`previous.json` decides which sentences are marked «refeta» (previous wording below). It holds, for each pair, the texts he last saw or decided: his approved
+texts for the reviewed pairs and, for pairs he has not opened yet, the current texts (nothing to compare with). After a review, rewrite the pending pairs
+with what was learned and pass the texts **from before that rewrite**.
+
 Round 2 (2026-12-25): he reviewed only `quadrat-rombe`, on purpose, so that the assistant would learn his style. His 15 edits are applied (one
 capital after a colon normalised). With the same rules the assistant rewrote the explanations of `con-cilindre` and `area-perimetre`; the page marks
 them («refeta», previous wording below, filter «Les refetes»). `REVISADES` in `tools/textos.js` lists the pairs already reviewed: they go last.
-`previous.json` = output of `node tools/textos.js` **after applying his edits and before the assistant's own rewrite**, so that only the latter is marked.
 
 Round 3 (2026-12-25): he reviewed `con-cilindre` («Aprèn del meu estil i modifica els teus propis textos pendents»). His 15 edits are applied («enlloc
 d’» → «en lloc d’», spelling). The assistant then rewrote:
@@ -73,7 +81,8 @@ assistant did next:
 His answers in chat, the same day: «tot i que» in the challenge of `area-perimetre`; «Fet!» out of `quadrat-rombe` too; the interface and the 9 sentences
 rewritten afterwards are approved («Dóna'ls per bons i fes el ZIP»).
 
-Marks on the review page: `previous.json` = the texts he had last seen or decided for each pair, so a rewritten sentence stays marked until he reviews it.
+Round 5 (2026-12-25): «Ja funciona la web. Continua». The assistant built the nine pairs of lot 2 (about 88 sentences each) with the rules of SPEC §7. He has not
+seen them yet. Two interface sentences are new and marked «refeta»: `conversa.iQueAMi` and `conversa.iAMiCurt`.
 
 Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbENZPCn8vrM8KS (slug `8e288ad5-e975-48cd-a504-09b504c3e8b9`)
 (rebuild and republish after changes).
@@ -86,16 +95,19 @@ Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbEN
   `banderes` (flag copies every 9°, solid at 360°), `camp` (index into `CAMPS`, all 12 m²).
 - `Figures.telo()`: curtain in two halves. The final state is CSS only: `.obert` scales both to 17 % of their width, `.mig` keeps the right one at 44 %,
   `.no` lifts both to 27 % of their height. `.obrint`, added only on the tap, animates it. `Figures.llum()` draws the rays, only for `.si`.
-- `Resposta.conversa` output was read in full for the 243 test sentences. Whole dialogues are tested against strings built from the data, so
-  the owner can reword any text without breaking the tests.
+- `Resposta.conversa` output was read in full for the 243 test sentences of lot 1 and the 330 of lot 2. Whole dialogues are tested against strings built from
+  the data, so the owner can reword any text without breaking the tests.
 - Navigation: real `<a href="?parella=…">` links; plain clicks use `history.pushState`, and if it throws the screen still changes.
-- Reader first-pass results on unseen sentences (written by the agent, never by students): 44/45, then 50/60 and 33/45 on
-  sentences written to break it. After fixing, all pass. **No real student sentence has been tested.**
+- Reader, first pass on unseen sentences (written by the agent, never by students). Lot 1: 44/45, then 50/60 and 33/45 on sentences written to break it. Lot 2:
+  312 sentences, half of them false on purpose, gave 51 bad replies, 33 of them a «Sí» or a «Vas bé» to something false; that led to the rules of SPEC §4.
+  Afterwards, first pass on new batches: 208/216, 138/144, 113/120. All fixed and kept in `tests/frases-noves.js`. **No real student sentence has been
+  tested**, in any lot.
+- Never tried on an iPhone or in Safari: only Chromium at 320, 360, 390, 720, 1100 and 1280 px, light and dark.
 
 ## Deployment
 
-Repository `step-quiz/parelles` (branch `main`), created by the owner on 2026-12-25. The workflows cannot come in a ZIP (`unzip-upload.yml`
-ignores `.github/`), so he pastes them on the GitHub website, copied verbatim from `step-quiz/peces`:
+Repository `step-quiz/parelles` (branch `main`), created by the owner on 2026-12-25; checked that day against this project: identical. The workflows cannot come
+in a ZIP (`unzip-upload.yml` ignores `.github/`), so he pasted them on the GitHub website, copied verbatim from `step-quiz/peces`:
 
 - `unzip-upload.yml`: a ZIP dropped in `_uploads/` is extracted at the root, committed, and then `tests.yml` is started.
 - `tests.yml`: `node tests/run-all.js` on every push.
@@ -103,20 +115,28 @@ ignores `.github/`), so he pastes them on the GitHub website, copied verbatim fr
 `comuns.yml` is not needed: the only files shared with `step-quiz-commons` are `LICENSE` and `LLICENCIA.md` (identical today). If the site ever takes a
 shared module, add the workflow here and an entry in `step-quiz-commons/comuns.json`.
 
+**Partial deliveries.** This project also holds pairs he has not reviewed, and the repository is public, so never zip the folder as it is. Use
+`eines/fes-zip.py <out.zip> <approved pair ids…>` (kept with the snapshot, see below): it leaves out the data file, the `<script>` and the «built» of every other
+pair, and runs the whole suite on the result. The tests work with any set of pairs. Checked by unzipping over a clone of the repository.
+
+`parelles-lector.zip` (2026-12-25) carries the three pairs that are online with the corrected reader: before it, figures could say «Sí» or «És veritat» to a
+false sentence («Cap rombe és un quadrat»). Offered to him as optional; if `js/motor/lector.js` in the repository lacks `relacioFalsa`, he has not uploaded it,
+and the fix will go with the next ZIP.
+
 Cloudflare Pages: connected to the repository, no framework, no build command, no output directory, custom domain `parelles.step-quiz.net`. It publishes
 every commit of `main`.
 
 ## Snapshot
 
-The repository wins. The artifact «Proposta de Parelles» keeps a full copy of these files, as they were delivered for lot 1, under `copia/`
+The repository wins for what is online. The artifact «Proposta de Parelles» keeps a full copy of the project, **including lot 2**, under `copia/`
 (`read_file`; names without a known extension carry an extra `.txt`, a leading dot becomes `punt-`), plus the agent's own checks in
 `copia/eines/` (Playwright walkthroughs; `llegeix.js` prints what the figures answer to every test sentence).
 
 ## Pending
 
-- User: the two workflows, the ZIP and the Cloudflare Pages project (steps given in the delivery message; see «Deployment»). Done when
-  `.github/workflows/` holds both files and https://parelles.step-quiz.net answers: then delete this line.
-- Then: lot 2, the nine pairs of `data/cataleg.js` that say «Aviat», with his style (SPEC §7) and the same sentence-by-sentence review.
+- Owner: review the nine pairs of lot 2 in the artifact «Textos de Parelles, frase per frase», in any order.
+- Then, for every pair he closes: apply, learn, rewrite the pairs still pending, deliver a ZIP with the approved pairs (upload to `_uploads/`).
+- Lot 3 only when he asks for it.
 
 ## Catalogue for lot 3 (approved with C1; ids are stable)
 

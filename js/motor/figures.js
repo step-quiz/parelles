@@ -8,6 +8,8 @@
  *      - cartell(nom, hA, hB)   el dibuix de cada targeta de la llista
  *      - mini(nom, h)           icona de 72 × 72 (qui pot parlar, qui parla)
  *      - repte(nom, valor, hA, hB)  l'escena que es mou amb el control
+ *      - dades(nom, valor)      els nombres del repte per a aquell valor: els que surten als
+ *                               textos ({a}, {P}…) i el que es llegeix al costat del control
  *      - dibuix(nom, hA, hB)    els de les solapes, les endevinalles i «Com es relacionen»
  *      - telo(), llum()         el teló d'«Endevina», en dues meitats que s'obren, i la llum
  *                               de quan l'alumne l'endevina
@@ -15,14 +17,21 @@
  *      (la CSP no els deixaria): el color ve de classes (f0 mig, f1 clar, f3 fosc…)
  *      que fan servir les variables del to que toca (classe h-blau, h-lila…; css/tokens.css).
  *      Script clàssic; amb Node, s'exporta (tests).
+ *      Aquí hi ha les peces de dibuix i els dibuixos de les tres primeres parelles. Els de les
+ *      altres són a figures-plana.js, figures-espai.js i figures-mesura.js, que s'hi afegeixen
+ *      amb Figures.afegeix(funció) i reben les mateixes peces.
  * DEPENDÈNCIES: cap
  * ============================================================================
  */
 (function (arrel, fabrica) {
     'use strict';
     var api = fabrica();
-    if (typeof module === 'object' && module.exports) module.exports = api;
-    else arrel.Figures = api;
+    if (typeof module === 'object' && module.exports) {
+        module.exports = api;
+        ['plana', 'espai', 'mesura'].forEach(function (b) {
+            api.afegeix(require('./figures-' + b + '.js'));
+        });
+    } else arrel.Figures = api;
 })(typeof self !== 'undefined' ? self : this, function () {
     'use strict';
     var RAD = Math.PI / 180;
@@ -143,6 +152,93 @@
             cam('M' + n(a) + ' ' + n(y0) + ' L' + n(a) + ' ' + n(y1 + ya) + ' A' + R + ' ' + ry + ' 0 0 0 ' + n(b) + ' ' + n(y1 + yb) + ' L' + n(b) + ' ' + n(y0) + 'Z', 'f1') +
             ell(cx, y0, R, ry, 'f2')
         );
+    }
+
+    // ── Cossos de cares planes ───────────────────────────────────────────────
+    // Punts [x, y, z]: x cap a la dreta, y cap a qui mira, z cap amunt.
+    function resta(a, b) {
+        return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    }
+    function escalar(a, b) {
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    }
+    function centre(ps) {
+        return [0, 1, 2].map(function (i) {
+            return ps.reduce(function (s, p) { return s + p[i]; }, 0) / ps.length;
+        });
+    }
+    function normal(c) {
+        var u = resta(c[1], c[0]),
+            v = resta(c[2], c[0]),
+            q = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+            l = Math.hypot(q[0], q[1], q[2]) || 1;
+        return [q[0] / l, q[1] / l, q[2] / l];
+    }
+    /** Càmera sense perspectiva, una mica des de dalt. o: x, y (on cau l'origen), e (elevació, en graus), gir (graus), k (escala). */
+    function camera(o) {
+        var s = Math.sin(o.e * RAD),
+            c = Math.cos(o.e * RAD),
+            a = Math.cos((o.gir || 0) * RAD),
+            b = Math.sin((o.gir || 0) * RAD),
+            k = o.k || 1;
+        function gira(p) {
+            return [p[0] * a - p[1] * b, p[0] * b + p[1] * a, p[2]];
+        }
+        return {
+            gira: gira,
+            vista: [0, c, s],
+            punt: function (p) {
+                var q = gira(p);
+                return [o.x + k * q[0], o.y + k * (q[1] * s - q[2] * c)];
+            },
+            /** Com més gran, més a prop de qui mira. */
+            prop: function (p) {
+                return escalar(gira(p), [0, c, s]);
+            },
+        };
+    }
+    /** El to d'una cara segons cap on mira: la de dalt, f2; la de l'esquerra, f1; la del davant, f0; la de la dreta, f3. */
+    function to3(q) {
+        return q[2] > 0.8 ? 'f2' : q[0] < -0.3 ? 'f1' : q[0] > 0.3 ? 'f3' : 'f0';
+    }
+    /** Un cos convex: només les cares que es veuen. classe(i, normal), si cal, en tria el to. */
+    function convex(c, cares, classe) {
+        var m = centre([].concat.apply([], cares));
+        return cares
+            .map(function (f, i) {
+                var q = normal(f);
+                if (escalar(q, resta(centre(f), m)) < 0) q = [-q[0], -q[1], -q[2]];
+                q = c.gira(q);
+                return escalar(q, c.vista) > 1e-6 ? pol(f.map(c.punt), classe ? classe(i, q) : to3(q)) : '';
+            })
+            .join('');
+    }
+    /** Polígon regular de n costats, a l'altura z. */
+    function base3(n, R, z, f) {
+        for (var k = 0, r = []; k < n; k++) r.push([R * Math.cos((f + (k * 360) / n) * RAD), R * Math.sin((f + (k * 360) / n) * RAD), z]);
+        return r;
+    }
+    /** Prisma (t = 1), piràmide (t = 0) o tronc de piràmide: les n cares laterals i, després, les bases. */
+    function cares3(n, R, H, t, f) {
+        var a = base3(n, R, 0, f),
+            b = base3(n, R * t, H, f),
+            r = a.map(function (p, i) {
+                var j = (i + 1) % n;
+                return t ? [p, a[j], b[j], b[i]] : [p, a[j], [0, 0, H]];
+            });
+        r.push(a);
+        if (t) r.push(b);
+        return r;
+    }
+    /** Caixa de a × b × c amb un vèrtex a p. */
+    function caixa3(p, a, b, c) {
+        function v(i, j, k) {
+            return [p[0] + i * a, p[1] + j * b, p[2] + k * c];
+        }
+        return [
+            [v(0, 1, 0), v(1, 1, 0), v(1, 1, 1), v(0, 1, 1)], [v(1, 0, 0), v(1, 1, 0), v(1, 1, 1), v(1, 0, 1)], [v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)],
+            [v(0, 0, 0), v(1, 0, 0), v(1, 0, 1), v(0, 0, 1)], [v(0, 0, 0), v(0, 1, 0), v(0, 1, 1), v(0, 0, 1)], [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0)],
+        ];
     }
 
     // ── Un camp vist de biaix: gespa i tanca ─────────────────────────────────
@@ -478,11 +574,33 @@
         },
     };
 
+    /** Els nombres de cada repte. valor: el que es llegeix al costat del control. */
+    var DADES = {
+        paret: function (v) {
+            return { a: v, b: 180 - v, valor: v + '°' };
+        },
+        banderes: function (v) {
+            return { a: v, valor: v + '°' };
+        },
+        camp: function (v) {
+            return { P: 2 * (CAMPS[v][0] + CAMPS[v][1]), valor: CAMPS[v][0] + ' m × ' + CAMPS[v][1] + ' m' };
+        },
+    };
+
     // ══ Solapes i relacions ══════════════════════════════════════════════════
     function costats(cx, cy, r, k) {
         return [0, 1, 2].map(function (i) {
             return [cx + r * Math.sin((i * 2 * Math.PI) / 3), cy - r * Math.cos((i * 2 * Math.PI) / 3) + k];
         });
+    }
+    /** Un grup dins d'un altre: «Tot quadrat és un rombe». fora i dintre són els dibuixos de cada grup. */
+    function dins(hA, hB, aria, nomFora, nomDins, fora, dintre) {
+        return svg(
+            'rel', 320, 176, aria,
+            g(hB, '<rect class="fp" x="4" y="4" width="312" height="168" rx="30"/>' + fora) +
+                g(hA, '<rect class="blanc" x="166" y="36" width="138" height="122" rx="24"/>' + dintre) +
+                txt(24, 34, nomFora, 17, 'txt', 'start') + txt(nomDins.length > 11 ? 176 : 184, 64, nomDins, nomDins.length > 11 ? 14.5 : 17, 'txt', 'start')
+        );
     }
     var DIBUIX = {
         /** El mateix quadrat, girat tres vegades: els angles, sempre rectes. */
@@ -583,11 +701,10 @@
             function q(x, y, s, a, f, cl) {
                 return pol(rombe(x, y, s, a, f), cl);
             }
-            return svg(
-                'rel', 320, 176, 'Dins del grup dels rombes hi ha el grup dels quadrats',
-                g(hB, '<rect class="fp" x="4" y="4" width="312" height="168" rx="30"/>' + q(52, 68, 38, 60, -30, 'f0') + q(46, 128, 34, 35, 10, 'f0') + q(110, 124, 36, 72, 0, 'f0') + q(118, 66, 30, 48, 66, 'f0')) +
-                    g(hA, '<rect class="blanc" x="166" y="36" width="138" height="122" rx="24"/>' + q(200, 100, 32, 90, 0, 'f0') + q(248, 88, 24, 90, 45, 'f0') + q(270, 130, 22, 90, 20, 'f0')) +
-                    txt(24, 34, 'rombes', 17, 'txt', 'start') + txt(184, 64, 'quadrats', 17, 'txt', 'start')
+            return dins(
+                hA, hB, 'Dins del grup dels rombes hi ha el grup dels quadrats', 'rombes', 'quadrats',
+                q(52, 68, 38, 60, -30, 'f0') + q(46, 128, 34, 35, 10, 'f0') + q(110, 124, 36, 72, 0, 'f0') + q(118, 66, 30, 48, 66, 'f0'),
+                q(200, 100, 32, 90, 0, 'f0') + q(248, 88, 24, 90, 45, 'f0') + q(270, 130, 22, 90, 20, 'f0')
             );
         },
         separats: function (hA, hB) {
@@ -645,7 +762,17 @@
         }
         return '<svg class="llum" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>';
     }
-    return {
+    /** Les peces que reben els fitxers figures-*.js. */
+    var EINES = {
+        RAD: RAD, n: n, punts: punts, pol: pol, lin: lin, cam: cam, cer: cer, ell: ell, txt: txt, g: g, svg: svg, mou: mou, etiqueta: etiqueta,
+        rombe: rombe, angles: angles, con: con, cilindre: cilindre, caixa: caixa, hexagon: hexagon,
+        camera: camera, convex: convex, cares3: cares3, base3: base3, caixa3: caixa3, normal: normal, centre: centre, to3: to3, escalar: escalar, dins: dins,
+        GRAN: GRAN, MINI: MINI, REPTE: REPTE, DADES: DADES, DIBUIX: DIBUIX,
+    };
+    function noms() {
+        return { gran: Object.keys(GRAN), mini: Object.keys(MINI), cartell: Object.keys(CARTELL), repte: Object.keys(REPTE), dibuix: Object.keys(DIBUIX) };
+    }
+    var api = {
         telo: telo,
         llum: llum,
         gran: function (nom, h, nu) {
@@ -656,10 +783,19 @@
         repte: function (nom, v, hA, hB, fet) {
             return REPTE[nom](v, hA, hB, fet);
         },
+        dades: function (nom, v) {
+            return DADES[nom](v);
+        },
         dibuix: function (nom, hA, hB) {
             return DIBUIX[nom](hA, hB);
         },
+        /** Hi afegeix els dibuixos d'un altre fitxer (figures-plana.js…). */
+        afegeix: function (f) {
+            f(EINES);
+            api.noms = noms();
+        },
         CAMPS: CAMPS,
-        noms: { gran: Object.keys(GRAN), mini: Object.keys(MINI), cartell: Object.keys(CARTELL), repte: Object.keys(REPTE), dibuix: Object.keys(DIBUIX) },
+        noms: noms(),
     };
+    return api;
 });

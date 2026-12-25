@@ -22,6 +22,7 @@ const path = require('path');
 const ARREL = path.resolve(__dirname, '..');
 const T = require('../js/ui/textos.js');
 const Taula = require('../js/motor/taula.js');
+const Figures = require('../js/motor/figures.js');
 const CATALEG = require('../data/cataleg.js');
 const FETES = CATALEG.filter(c => fs.existsSync(path.join(ARREL, 'data', 'parelles', c.id + '.js'))).map(c => require('../data/parelles/' + c.id + '.js'));
 
@@ -46,21 +47,37 @@ const QUAN = {
     'quadrat-rombe': ['Si diu que un rombe és un quadrat girat', 'Si només diu que el rombe és un quadrat'],
     'con-cilindre': ['Si diu que el con és un triangle o el cilindre, un rectangle', 'Si diu que el volum del con és la meitat'],
     'area-perimetre': ['Si diu que l’un és més gran que l’altre', 'Si parla de volum', 'Si diu que són el mateix', 'Si diu que, en doblar els costats, l’àrea també es dobla', 'Si diu que, amb la mateixa àrea, el perímetre pot canviar'],
+    'circumferencia-ellipse': ['Si diu que l’el·lipse és com un ou', 'Si diu que la circumferència és un cercle', 'Si només diu que l’el·lipse és una circumferència'],
+    'aresta-costat': ['Si diu que les arestes són els costats de les cares', 'Si diu que són el mateix'],
+    'altura-costat': ['Si diu que l’altura és vertical', 'Si diu que són iguals'],
+    'hexagon-regular-irregular': ['Si diu que l’irregular està tort, deforme o mal fet'],
+    'prisma-piramide': ['Si diu que la base és rodona'],
+    'longitud-area-cercle': ['Si diu que són el mateix'],
+    'circumferencia-cercle': ['Si parla d’una pilota o una esfera', 'Si diu que són el mateix'],
+    'cub-ortoedre': ['Si només diu que l’ortoedre és un cub', 'Si diu que el cub és un quadrat'],
+    'area-volum': ['Si diu que l’un és més gran que l’altre', 'Si diu que són el mateix', 'Si diu que el volum és el que pesa', 'Si diu que, en doblar l’aresta, el volum també es dobla'],
 };
+/** A quins valors del control surt cada tram d'un repte. */
+function quanTram(r, i) {
+    const de = i ? r.trams[i - 1].fins + r.pas : r.min,
+        a = r.trams[i].fins,
+        v = x => Figures.dades(r.dibuix, x).valor;
+    return de >= a ? `Quan és a ${v(a)}` : `De ${v(r.bo.includes(de) ? de + r.pas : de)} a ${v(a)}`;
+}
 function grupsParella(p) {
     const m = p.mira;
     const L = (titol, linies, dib) => ({ titol, dib, linies });
     const l = (cami, etq, abans, despres) => ({ cami, etq, abans, despres });
     const tons = [p.A.to, p.B.to];
     const X = T.endevina;
-    const QUI = { A: p.A.El, B: p.B.El, AB: T.mira.comuns };
-    const contesta = qui => (qui === 'AB' ? 'Contesten tots dos.' : `Contesta ${qui === 'A' ? p.A.el : p.B.el}.`);
+    const QUI = { A: p.A.El, B: p.B.El, AB: T.tots(p, T.mira.comuns) };
+    const contesta = qui => (qui === 'AB' ? T.tots(p, 'Contesten tots dos.') : `Contesta ${qui === 'A' ? p.A.el : p.B.el}.`);
     const mira = [
         L('Sota el títol', [l('mira.lema')]),
         L('Targeta: ' + p.A.nom, [l('mira.cartes.0.text')], ['gran', p.A.gran, p.A.to]),
         L('Targeta: ' + p.B.nom, [l('mira.cartes.1.text')], ['gran', p.B.gran, p.B.to]),
-        L(T.mira.comuns, m.comuns.map((c, i) => l(`mira.comuns.${i}.text`))),
-        L('El repte', [l('mira.repte.titol', 'Títol'), l('mira.repte.text', 'Què ha de fer'), l('mira.repte.control', 'Nom del control'), l('mira.repte.diu', 'Mentre no ho té')], ['repte', m.repte.dibuix, m.repte.inici, ...tons]),
+        L(T.tots(p, T.mira.comuns), m.comuns.map((c, i) => l(`mira.comuns.${i}.text`))),
+        L('El repte', [l('mira.repte.titol', 'Títol'), l('mira.repte.text', 'Què ha de fer'), l('mira.repte.control', 'Nom del control'), ...(m.repte.trams || []).map((t, i) => l(`mira.repte.trams.${i}.diu`, quanTram(m.repte, i))), l('mira.repte.diu', m.repte.trams ? 'A la resta de valors' : 'Mentre no ho té')], ['repte', m.repte.dibuix, m.repte.inici, ...tons]),
         L('El repte, quan ja ho té', [l('mira.repte.fet')], ['repte', m.repte.dibuix, m.repte.bo[0], ...tons, true]),
         ...m.solapes.map((s, i) => L('Solapa ' + (i + 1), [l(`mira.solapes.${i}.p`, 'Pregunta'), l(`mira.solapes.${i}.r`, 'Resposta')], s.dibuix && ['dibuix', s.dibuix, ...tons])),
         L('Com es relacionen', m.relacio.punts.flatMap((x, i) => [l(`mira.relacio.punts.${i}.frase`)].concat(x.detall ? [l(`mira.relacio.punts.${i}.detall`, 'A sota, en lletra petita')] : [])), ['dibuix', m.relacio.dibuix, ...tons]),
@@ -68,17 +85,17 @@ function grupsParella(p) {
     // qui parla darrere del teló i com es presenta
     const endevina = p.endevina.endevinalles.map((q, i) => {
         const k = Taula.solucio(p, q);
-        const surt = q.smm ? X.respostesSmm[k] + '!' : k === 2 ? X.som : T.omple(X.soc, { x: k === 3 ? q.altre.nom : (k ? p.B : p.A).el });
-        const dib = q.smm ? ['dibuix', q.dibuix, ...tons] : k === 3 ? ['gran', q.altre.gran, q.altre.to] : k === 2 ? ['dues', p.A.gran, p.A.to, p.B.gran, p.B.to] : k ? ['gran', p.B.gran, p.B.to] : ['gran', p.A.gran, p.A.to];
+        const surt = q.smm ? X.respostesSmm[k] + '!' : k === 2 ? T.tots(p, X.som) : T.omple(X.soc, { x: k === 3 ? q.altre.nom : (k ? p.B : p.A).el });
+        const dib = q.smm ? ['dibuix', q.dibuix, ...tons] : k === 3 ? ['gran', q.altre.gran, q.altre.to] : k === 2 ? ['dues', p.A.gran, p.A.to, p.B.gran, p.B.to] : k ? ['gran', q.gran || p.B.gran, p.B.to] : ['gran', q.gran || p.A.gran, p.A.to];
         return L('Endevinalla ' + (i + 1), [l(`endevina.endevinalles.${i}.diu`, `La veu darrere del teló. Després pregunta: «${q.smm ? X.smm : X.qui}»`), l(`endevina.endevinalles.${i}.per`, `Quan s’obre el teló: «${surt}»`)], dib);
     });
     endevina.push(L('L’últim acte, una curiositat', [l('endevina.final.p', 'La veu'), l('endevina.final.r', 'Quan s’obre el teló')], ['dibuix', p.endevina.final.dibuix, ...tons]));
     const de = t => (t.val[0] === 'S' ? (t.val[1] === 'S' ? 'AB' : 'A') : 'B');
     const explica = [
         L('La solució dels llibres de text', [l('explica.model', 'Només després de tres frases que no ho expliquen')]),
-        L('Quan la frase no diu res o es queda a mitges', [l('explica.vague', 'Si no hi troben cap idea. Contesten tots dos.'), ...(p.explica.relacio ? [l('explica.relacio.diu', `Si només diu que tot ${p.A.nom} és un ${p.B.nom}. ${contesta(p.explica.relacio.qui)}`)] : []), ...p.trets.filter(t => t.feble).map(t => l(`trets.${t.id}.feble`, `Si només diu «${t.diu.replace(/^em /, 'es ')}». Contesten tots dos.`))]),
+        L('Quan la frase no diu res o es queda a mitges', [l('explica.vague', 'Si no hi troben cap idea. Contesten tots dos.'), ...(p.explica.relacio ? [l('explica.relacio.diu', `Si només diu que ${p.femeni ? 'tota' : 'tot'} ${p.A.nom} és ${p.femeni ? 'una' : 'un'} ${p.B.nom}. ${contesta(p.explica.relacio.qui)}`)] : []), ...p.trets.filter(t => t.feble).map(t => l(`trets.${t.id}.feble`, `Si només diu «${t.diu.replace(/^em /, 'es ')}». ${contesta('AB')}`))]),
         L('Errors típics', p.lector.confusions.map((c, i) => l(`lector.confusions.${i}.diu`, `${QUAN[p.id] ? QUAN[p.id][i] : ''}. ${contesta(c.qui)}`))),
-        L('Com parlen d’elles mateixes: «Sí, …», «Que …?»', p.trets.filter(t => !t.feble).flatMap(t => [l(`trets.${t.id}.diu`, t.val.includes('S') ? QUI[de(t)] : 'Només quan s’estranyen: «Que …?»'), ...(t.nosaltres ? [l(`trets.${t.id}.nosaltres`, 'Tots dos alhora')] : [])])),
+        L('Com parlen d’elles mateixes: «Sí, …», «Que …?»', p.trets.filter(t => !t.feble).flatMap(t => [l(`trets.${t.id}.diu`, t.val.includes('S') ? QUI[de(t)] : 'Només quan s’estranyen: «Que …?»'), ...(t.nosaltres ? [l(`trets.${t.id}.nosaltres`, T.tots(p, 'Tots dos alhora'))] : [])])),
         L('Un afegit quan ho ha explicat bé', [...p.trets.filter(t => t.matis).map(t => l(`trets.${t.id}.matis`, `Després de «I jo ${t.nega}.»`)), ...(p.lector.millor || []).map((c, i) => l(`lector.millor.${i}.diu`, `Si ha escrit «${c.si[0]}». ${contesta(c.qui)}`))]),
         L('Quan diu una cosa falsa: primer, una pista', p.trets.filter(t => t.pista && !t.feble).map(t => l(`trets.${t.id}.pista`, `Després de «Que ${t.val.includes('N') || t.val.includes('V') ? '' : 'no '}${t.diu}?»`))),
         L('El segon cop, què passa de debò', p.trets.filter(t => t.nega).map(t => l(`trets.${t.id}.nega`, (t.val[0] === 'S' ? p.B : p.A).El))),
@@ -125,6 +142,8 @@ const ON = {
     'conversa.iQueJo': '«I que jo tinc una sola base?» (el segon que s’estranya)',
     'conversa.sou.igual': '«Que som iguals en els angles?»',
     'conversa.sou.diferent': '«Que som diferents en els costats?»',
+    'conversa.iQueAMi': '«I que a mi em calculen amb 2πr?» (el segon que s’estranya)',
+    'conversa.iAMiCurt': '«I a mi no em calculen amb 2πr. Em calculen amb πr².»',
     'conversa.iAMi': 'L’altre, després de «Mira’m bé els angles.»',
     'conversa.iAMiEm': '«I a mi em calculen sumant.»',
     'conversa.noIguals': '«En les bases no som iguals.»',
@@ -225,7 +244,7 @@ function pagina(desti, abans) {
     copia('tools/revisio/pagina.css', 'pagina.css');
     copia('tools/revisio/pagina.js', 'pagina.js');
     copia('css/figures.css', 'figures.css');
-    copia('js/motor/figures.js', 'figures.js');
+    for (const f of ['figures', 'figures-plana', 'figures-espai', 'figures-mesura']) copia(`js/motor/${f}.js`, f + '.js');
     copia('vendor/lletres/figtree-latin-wght-normal.woff2', 'vendor/figtree.woff2');
     fs.writeFileSync(path.join(desti, 'tokens.css'), temaDelVisor(fs.readFileSync(path.join(ARREL, 'css/tokens.css'), 'utf8')));
     for (const k of Object.keys(D.claus)) D.claus[k] = { s: D.claus[k].s, n: D.claus[k].llocs.length, abans: D.claus[k].abans };

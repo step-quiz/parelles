@@ -88,6 +88,7 @@
             potserDiferents: 'en {nom} podem ser diferents',
             que: 'Que {x}?',
             iQueJo: 'I que jo {x}?',
+            iQueAMi: 'I que a mi {x}?',
             sou: { igual: 'som iguals en', diferent: 'som diferents en' },
             iAMi: 'I a mi.',
             iAMiEm: 'I a mi {x}.',
@@ -96,6 +97,7 @@
             noSempreIguals: 'En {nom} no sempre som iguals.',
             siIguals: 'En {nom} som iguals.',
             iJoCurt: 'I jo',
+            iAMiCurt: 'I a mi',
             siQue: 'sí que',
             sempre: 'sempre',
             vegades: 'només de vegades',
@@ -117,6 +119,10 @@
             titol: 'Parelles: les meves frases',
         },
 
+        /** «Tots dos» → «Totes dues», «un… l'altre» → «una… l'altra» si les dues paraules de la parella són femenines (p.femeni). */
+        tots: function (p, s) {
+            return p.femeni ? s.replace('Tots dos', 'Totes dues').replace('tots dos', 'totes dues').replace(/ un (i )?que l’altre /, ' una $1que l’altra ') : s;
+        },
         /** omple('{a} de {b}', { a: 1, b: 2 }) → '1 de 2' */
         omple: function (s, v) {
             return s.replace(/\{(\w+)\}/g, function (tot, k) {

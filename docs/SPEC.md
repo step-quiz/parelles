@@ -51,21 +51,22 @@ One table of traits feeds the three modes. `val: [A, B]` with `S` (always), `V` 
 
 ```js
 { id, bloc: 'plana'|'espai'|'mesura', cursos: ['2ESO'], inclusio: true,   // inclusio only if every A is a B
+  femeni: true,                                                          // only if both nouns are feminine: «Totes dues», «l’altra» (Textos.tots)
   A: { nom, el, del, El, to: 'h-blau', gran, mini, formes },             // to: hue class; gran/mini: names in figures.js;
   B: { … },                                                              // formes: accent-free word forms for the reader
   llibre: { text, url },                                                 // link to the author's textbook activity
-  trets: [{ id, val, diu, nosaltres?, nega?, no?, pista, pregunta?, contra?, nom?, matis?, revers?, dins?, feble?, nomesSi? }],
+  trets: [{ id, val, diu, nosaltres?, nega?, no?, pista, pregunta?, contra?, nom?, matis?, revers?, dins?, feble?, nomesSi?, possible? }],
   mira: { lema /* '' = no line under the title */, cartes: [{ text, trets }, { text, trets }], comuns: [{ text, tret }],
-          repte: { dibuix, titol, text, control, min, max, pas, inici, bo: [values], diu, fet },   // {a} value, {b} 180 − value, {P} perimeter
+          repte: { dibuix, titol, text, control, min, max, pas, inici, bo: [values], fet, trams?: [{ fins, diu }], diu },  // see «Challenges» below
           solapes: [{ p, r, dibuix?, abans? }],                          // abans: the drawing shows while closed
           relacio: { dibuix, punts: [{ frase, detall? }] } },            // frase: big statement; detall: its explanation, below
-  endevina: { endevinalles: [ { diu, tret, per }                         // speaker computed: who satisfies the trait always
+  endevina: { endevinalles: [ { diu, tret, per, gran? }                  // speaker computed: who satisfies the trait always; gran: another drawing of it
                             | { diu, altre: { nom, gran, to }, val?, per } // somebody else speaks: «un cub», «la capacitat»; val: what A and
                                                                          // B do about it ('N' never, 'V' sometimes; default ['N','N'])
                             | { diu, smm: true, ok: 0|1|2, dibuix, per } ],  // «Sempre, de vegades o mai?»
               final: { p, r, dibuix } },                                 // last act: a curiosity, nothing to guess
   explica: { model, vague, relacio?: { qui, diu } },
-  lector: { mots, expressions, noms, adjs, sols, temes, compara, tapa, anula, ortografia, escriptura, conceptes,
+  lector: { mots, expressions, noms, adjs, sols, temes, compara, tapa, anula, ortografia, escriptura, conceptes, negaTot?,
             confusions: [{ si(reading, text), qui, diu, ver? }], millor?: [{ si: [words], qui, diu }] } }
 ```
 
@@ -84,6 +85,12 @@ Trait fields. The figure that has the trait says them, so everything is **first 
 | `revers` | id of the trait the other figure satisfies instead (or `[forA, forB]`) | `una` ↔ `dues` |
 | `dins` | ids that already imply it: not repeated if one of them was said | `quatre` in `costats` |
 | `feble` | reply when the student only gives a true but secondary fact | how it is computed |
+| `possible` | the trait itself says «puc …», so «pot» in the student’s sentence is not read as «sometimes» | «puc quedar fora del triangle» |
+
+**Challenges.** `Figures.repte(dibuix, value, …)` draws the scene and `Figures.dades(dibuix, value)` returns every number that a text may show: `{a}`, `{b}`,
+`{c}`, `{P}`, `{L}`, `{A}`, `{V}`, `{capes}`, plus `valor`, the text beside the slider. A number that is not exact already carries «uns» («uns 9,8 cm»). Text for a
+value: `fet` if it is in `bo`; else the first `trams` entry with value ≤ `fins`; else `diu`. `mira.js` reserves the height of the longest of them.
+Never compute a number inside a data file: the tests compare `dades` with the drawing.
 
 Speakers in Endevina: 0 A · 1 B · 2 both · 3 somebody else. Never write the answer by hand when a trait can give it. Every pair needs
 at least one riddle for «tots dos» and one for «algú altre»; a riddle must not contain the name of its speaker.
@@ -97,6 +104,28 @@ assertions (who, concept, sign, modality; ellipsis «i el rombe no», «també»
 each assertion checked against the trait table → verdict. `lector.conceptes` maps `noun:adjective`, `noun:number` or a bare lemma to
 `[trait, sign]`. `lector.confusions` are typical misconceptions detected on the raw reading, each with its own reply.
 
+**A figure never agrees with something false** («Sí», «És veritat», «Vas bé»), and never denies something true. When the reader does not understand, it stays
+neutral: the pair's `vague`, or the question about the topic without «Vas bé». Almost 800 sentences in `tests/frases-noves.js` check exactly this, for the
+twelve pairs. When in doubt between judging and not judging, do not judge.
+
+Rules added with lot 2 (they also serve lot 1), covered by both files of sentences:
+
+- A concept may mean something else depending on who it is said of: `rectangles: ['rectangles', 1, { B: ['quadrats', -1] }]` (third element, by subject).
+- The complement of a comparison is not a subject: in «el costat és més llarg que l’altura» only «costat» is, and the sentence counts as a contrast.
+- With `inclusio`, «B és un A + adjective» describes B («l’el·lipse és una circumferència aixafada»), except after «si», where the condition is about A.
+- `negaTot: true`: a negation covers its whole clause even if the noun comes first («un poliedre no té costats»).
+- In «X és (com) un Y …» what follows describes X, in every pair («el con és com un cilindre acabat en punta»); after «com», Y is not a subject. «Tant X com Y» is both.
+- «no pot», «no … mai» and «cap X» are universal: `mai` in the assertion. Against a `V` trait they are false («Que no tinc mai els quatre angles rectes?»).
+  «Pot no tenir» still means «sometimes», and «es pot + infinitive» says nothing about frequency.
+- «Un rombe no és mai un quadrat», «el quadrat no és un rombe»: `relacioFalsa`; the reply is `explica.relacio` without its «És veritat, ».
+- Conditions describe the consequence: «un rombe amb un angle recte és un quadrat», «si el con tingués dues bases, seria un cilindre».
+- A negated conjunction («té les sis cares iguals i l’ortoedre no») is true if one of its parts fails. «Ni … ni …» denies each part.
+- A count that is not in `conceptes` («vuit cares») is false if it is larger than the known one or closes the clause; «quatre arestes de cada mida» is not
+  judged. «Dos angles iguals» says that not all of them are.
+- `conceptes` may map to `null`, or to `null` for one subject: understood, but not judged. In `expressions`, a final `$` means «end of clause».
+- Dimensions count as one idea even across commas: `igualmida` («igual d’alt, ample i llarg») and `mesdunamida` («més alt que ample»).
+- Coordinated nouns share the adjective («els costats i els angles iguals»). `π` is read as «pi»; `el.lipse` and `el-lipse`, as «el·lipse».
+
 `Resposta.conversa(pair, reading, attempt, Textos)` → `[{ qui: 'A'|'B'|'AB', diu }]`, the lines the figures say, in the order in which
 they appear in the sentence. Rules:
 
@@ -106,7 +135,8 @@ they appear in the sentence. Rules:
 - If only one figure was described, the other asks for its half («I jo? Quantes bases tinc?»).
 - If the sentence is good, both have spoken and they close together («Ara ja no ens confondràs.»).
 - With inclusive definitions a `V` trait is never denied: «puc no tenir», «no sempre som iguals», «podem ser diferents».
-- Nobody speaks twice in a row; a line is at most 40 words.
+- Nobody speaks twice in a row; a line is at most 40 words. At most one `matis` per figure.
+- «I a mi em calculen amb 2πr» but «I jo em multiplico per 2»: `aMi()` in `resposta.js` tells what others do to the figure from what it does itself.
 
 **The solution is not given away** (owner, point B7): only after three different sentences that do not explain it (`COPS` in
 `js/ui/explica.js`; resending the same sentence does not count) the button «Veure la solució dels llibres de text» appears. It shows
@@ -120,6 +150,8 @@ gets wrong is added there first, then fixed.
 - **Mira**: duo (two big figures, one card each) · «Tots dos» · challenge with one slider · two flaps · relation (big statements, each with
   an optional explanation in body text). When a text says «aquest altre camp», the drawing must show it (`fet` argument of `Figures.repte`).
   `?projector=1` enlarges it and hides navigation. Opening a pair always lands here, straight on the poster.
+  A name with a word of more than 12 letters («Circumferència») gets smaller type in its card (`.llarg`) and 2 × 2 buttons with the icon beside the word in
+  Endevina (`.llargues`): both classes come from `Comu.llarg`.
 - **Endevina**: speech bubble whose tail points at the stage · curtain · four characters to tap (or three words). After tapping, the explanation
   replaces the characters and the curtain opens in one of three clearly different ways (`Taula.resultat`):
 
@@ -138,13 +170,20 @@ gets wrong is added there first, then fixed.
 
 Flat colours, light from the top left (`f1` light, `f0` middle, `f3` shaded plane), no outlines, flat cast shadow. Ground =
 block colour. Figure hues = those of `operacions/js/vocabulari` (same figure, same colour in both sites); when both members
-of a pair share a hue there, the second one changes. Controls are neutral ink so that colour belongs to the figures. The curtain (`--telo*`) is the
-only decorative element and the only one with its own colour. Type: Figtree variable (self-hosted, OFL): first member in weight 900, second in 300.
-Never copy drawings or texts from books.
+of a pair share a hue there, the second one changes. `h-gris` is for a figure that is neither of the two (the frustum between prism and pyramid).
+Controls are neutral ink so that colour belongs to the figures. The curtain (`--telo*`) is the only decorative element and the only one with its own
+colour. Type: Figtree variable (self-hosted, OFL): first member in weight 900, second in 300. Never copy drawings or texts from books.
+
+**What a text says about a drawing must be true in the drawing.** Solids are computed in three dimensions and projected (`E.camera`, `E.convex` in
+`figures.js`), and suite «3 bis» of `tests/parelles.test.js` measures the SVG: lengths, angles, areas, counts. A new drawing with numbers needs a check there.
+
+Drawings of the first three pairs live in `figures.js`, together with the drawing kit; the others, in `figures-plana.js`, `figures-espai.js` and
+`figures-mesura.js` (one per block). Each of these is a function that receives the kit (`E`) and adds to `E.GRAN`, `E.REPTE`, `E.DADES` and `E.DIBUIX`
+through `Figures.afegeix`. A new file has to be listed in `index.html`, in the Node branch of `figures.js` and in `tools/textos.js`.
 
 ## 7. Voice: the owner's style
 
-Learned from two reviews (2026-12-25). In `quadrat-rombe` he edited 15 of 73 sentences (11 in Mira, 4 in Endevina) and confirmed the rules drawn from
+Learned from three reviews (2026-12-25). In `quadrat-rombe` he edited 15 of 73 sentences (11 in Mira, 4 in Endevina) and confirmed the rules drawn from
 them: «Has entès bé el meu estil». In `con-cilindre`, already rewritten with those rules, he edited 15 of 85 (12 in Mira, 3 in Endevina): 4 deleted,
 11 reworded (10 → 14 words on average). In `area-perimetre`, rewritten with everything learned, he edited 8 of 88, all in Mira: none deleted, and longer
 (9 → 17 words on average) because he added **explanations and examples**. **None in Explica, and none in the first person**, in any pair. So:
@@ -202,6 +241,11 @@ asked for it («posa les cometes ben escrites i també el m^2»).
 When he corrects a claim in Mira, look for the same claim in Explica (`trets`, `vague`, `confusions`): he does not edit it there, but it must agree.
 
 What follows «perquè» must prove exactly what comes before it: unequal diagonals prove «no és un quadrat», not «és un rombe».
+
+**Sentences of his to reuse as templates** (lot 2 was drafted with them, and he has not reviewed it yet): «Tots dos …. Llavors, com podem diferenciar-los?» ·
+«Tot quadrat és un rombe. Un rombe només serà un quadrat si té tots els angles rectes.» · «Mou el control fins que …» · «Són … però no …, i ho pots
+veure perquè …» · «Un con no és mai un cilindre.» In a calculation, write the step that the student would have to guess: «hi ha (60 + 120) : 2 = 90
+costures», not «dividim 180 entre 2».
 
 The same style, drawn from the reviews of all his sites, was proposed to him on 2026-12-25 as the account skill `estil-textos-mates`. If it is
 listed, read it too; inside this repository, this section wins.

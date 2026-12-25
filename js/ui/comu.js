@@ -46,9 +46,15 @@
                 return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
             });
         },
-        /** Text d'una parella a punt per a la pantalla: «12 m²» o «12 × 1» no es parteixen mai entre dues línies. */
+        /** Text d'una parella a punt per a la pantalla: «12 m²», «5 vèrtexs», «6 · 2 = 12» o «πr · r = πr²» no es parteixen mai entre dues línies. */
         net: function (t) {
-            return t.replace(/ × /g, '\u00a0×\u00a0').replace(/(\d) (?=(?:[ck]?m[²³]?|anys|litres|minuts|què)(?![\wàèéíòóú]))/g, '$1\u00a0');
+            return t.replace(/ × /g, '\u00a0×\u00a0').replace(/([\d)²³°r]) ([+−·=:≈]) (?=[\d(πr])/g, '$1\u00a0$2\u00a0').replace(/(\d) (?=[a-zà-ú])/g, '$1\u00a0');
+        },
+        /** Si té una paraula massa llarga per a una casella estreta («Circumferència»). */
+        llarg: function (t) {
+            return t.split(' ').some(function (x) {
+                return x.length > 12;
+            });
         },
         maj: function (t) {
             return t.charAt(0).toUpperCase() + t.slice(1);

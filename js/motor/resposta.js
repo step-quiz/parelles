@@ -23,7 +23,7 @@
     // Els trets s'escriuen en primera persona («tinc una base»); aquí es posen en plural («tenim una base»)
     var PLURAL = {
         tinc: 'tenim', soc: 'som', surto: 'sortim', faig: 'fem', vaig: 'anem', puc: 'podem', dic: 'diem', acabo: 'acabem', giro: 'girem',
-        mesuro: 'mesurem', compto: 'comptem', creixo: 'creixem', ocupo: 'ocupem', omplo: 'omplim', cobreixo: 'cobrim', envolto: 'envoltem', em: 'ens',
+        mesuro: 'mesurem', compto: 'comptem', creixo: 'creixem', ocupo: 'ocupem', omplo: 'omplim', cobreixo: 'cobrim', depenc: 'depenem', necessito: 'necessitem', envolto: 'envoltem', em: 'ens',
     };
     var VERBS = Object.keys(PLURAL).concat(
         Object.keys(PLURAL).map(function (k) {
@@ -53,6 +53,7 @@
         }
         if (d.modal === 'V') return C.vegades + ' ' + tret(t, qui);
         if (d.pos !== false) return tret(t, qui);
+        if (d.mai && d.res === 'fals') return mai(tret(t, qui), C);
         // «puc no tenir…», «no tinc dues bases»: com ho diu qui no ho compleix sempre
         if (qui !== 'AB' && t.nega && t.val[qui === 'A' ? 0 : 1] !== 'S') return t.nega;
         return t.no ? diu(t.no) : C.no + ' ' + tret(t, qui);
@@ -63,8 +64,15 @@
             i = qui === 'A' ? 0 : 1,
             v = t.val[i];
         if (v === 'S') return (d.pos === false ? C.siQue : C.sempre) + ' ' + tret(t, qui) + '.';
+        if (d.mai && d.pos === false) return C.vegades + ' ' + tret(t, qui) + '.' + (t.matis ? ' ' + t.matis : '');
         var z = revers(p, t, i);
         return (t.nega || C.no + ' ' + tret(t, qui)) + '.' + (z ? ' ' + maj(tret(z, qui)) + '.' : '') + (v === 'V' && t.matis ? ' ' + t.matis : '');
+    }
+    /** «tinc els quatre angles rectes» → «no tinc mai els quatre angles rectes» */
+    function mai(s, C) {
+        var ms = s.split(' ');
+        if (VERBS.indexOf(ms[0]) >= 0 && !/^(em|ens|puc|podem)$/.test(ms[0])) ms.splice(1, 0, 'mai');
+        return C.no + ' ' + ms.join(' ');
     }
     /** El tret que l'altre compleix en lloc d'aquest: «una sola base» ↔ «dues bases iguals». */
     function revers(p, t, i) {
@@ -93,6 +101,10 @@
     }
     function maj(s) {
         return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+    /** «em calculen», «em pots dibuixar»: ho fan els altres («I a mi em calculen…»). En canvi, «I jo em multiplico…». */
+    function aMi(s) {
+        return /^(no )?em (\S+en|pots) /.test(s);
     }
 
     function conversa(p, r, intent, T) {
@@ -147,18 +159,17 @@
                 });
                 x = junta(l);
                 cmp = be[qui].every(function (d) { return d.cmp; });
-                if (qui === 'AB') diu(qui, omple(cmp ? (out.length ? C.i : C.si) : out.length ? C.iTots : C.siTots, { x: x }));
+                if (qui === 'AB') diu(qui, omple(cmp ? (out.length ? C.i : C.si) : T.tots(p, out.length ? C.iTots : C.siTots), { x: x }));
                 else if (parlat && x === dit) diu(qui, C.iJoTambe);
-                else if (/^em /.test(x)) diu(qui, omple(out.length ? C.iAMiEm : C.si, { x: x }));
-                else diu(qui, omple(out.length ? (parlat ? C.iJo : C.jo) : /^(puc )?no /.test(x) ? C.esVeritat : C.si, { x: x }));
+                else if (aMi(x)) diu(qui, omple(out.length ? C.iAMiEm : /^no /.test(x) ? C.esVeritat : C.si, { x: x }));
+                else diu(qui, omple(out.length ? (parlat ? C.iJo : C.jo) : /^(puc |als \S+ )?no /.test(x) ? C.esVeritat : C.si, { x: x }));
                 if (qui !== 'AB') {
                     parlat = qui;
                     dit = x;
                 }
-                // el matís l'afegeix qui el porta
-                be[qui].forEach(function (d) {
-                    if (d.res === 'matis' && d.tret.matis && !d.modal && out[out.length - 1].diu.indexOf(d.tret.matis) < 0) diu(qui, d.tret.matis);
-                });
+                // el matís l'afegeix qui el porta: només un, el de la primera cosa que n'ha dit
+                var m = be[qui].filter(function (d) { return d.res === 'matis' && d.tret.matis && !d.modal; })[0];
+                if (m) diu(qui, m.tret.matis);
             });
             /** S'estranya i dona una pista; el segon cop, diu què passa de debò. */
             function estranya(qui, d) {
@@ -170,8 +181,9 @@
                     diu('A', t.pista);
                     return diu('B', C.iAMi);
                 }
-                if (intent > 1) diu(qui, maj((jo ? C.iJoCurt + ' ' : '') + deDebo(d, qui, p, C)));
-                else diu(qui, omple(jo ? C.iQueJo : C.que, { x: afirma(d, qui, C) }) + (pistes[t.pista] ? '' : ' ' + t.pista));
+                var x = intent > 1 ? deDebo(d, qui, p, C) : afirma(d, qui, C);
+                if (intent > 1) diu(qui, maj((jo ? (aMi(x) ? C.iAMiCurt : C.iJoCurt) + ' ' : '') + x));
+                else diu(qui, omple(jo ? (aMi(x) ? C.iQueAMi : C.iQueJo) : C.que, { x: x }) + (pistes[t.pista] ? '' : ' ' + t.pista));
                 pistes[t.pista] = true;
                 parlat = qui;
                 dit = '';
@@ -180,6 +192,8 @@
 
         if (r.senseVerb) diu('AB', C.senseVerb);
         else if (r.confusio) diu(r.confusio.qui, r.confusio.diu);
+        // «cap rombe no és un quadrat»: el fet, sense donar-li la raó
+        else if (r.relacioFalsa && p.explica.relacio) diu(p.explica.relacio.qui, maj(p.explica.relacio.diu.replace(/^És veritat, /, '')));
         else if (r.ver === 'vague') diu('AB', p.explica.vague);
         else if (r.ver === 'fals') repliquen();
         else if (r.ver === 'mig') {
@@ -198,13 +212,13 @@
             else if (r.tema && r.tema.pregunta) {
                 r.dites = r.dites.filter(function (x) { return x.cmp; });
                 repliquen();
-                diu('A', (out.length ? '' : C.vasBe + ' ') + r.tema.pregunta);
+                diu('A', (out.length || r.diuAlgu ? '' : C.vasBe + ' ') + r.tema.pregunta);
                 diu('B', r.tema.contra || C.iJoQue);
             } else if (r.comu) {
                 repliquen();
-                if (out.length === 1 && out[0].qui !== 'AB') diu(altre[out[0].qui], C.joTambe + ' ' + C.comu);
-                else diu('AB', C.comu);
-            } else diu('AB', C.mig);
+                if (out.length === 1 && out[0].qui !== 'AB') diu(altre[out[0].qui], C.joTambe + ' ' + T.tots(p, C.comu));
+                else diu('AB', T.tots(p, C.comu));
+            } else diu('AB', T.tots(p, C.mig));
         } else {
             repliquen();
             // si la frase només en descrivia un, l'altre també diu com és

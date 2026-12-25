@@ -113,6 +113,15 @@ DEPENDÈNCIES: cap. Es carrega abans de css/parelles.css.
     --ct: #4338ca;
     --cf: #e0e7ff;
 }
+/* ni una cosa ni l'altra: el tronc de piràmide, a mig camí entre el prisma i la piràmide */
+.h-gris {
+    --c: #64748b;
+    --c1: #94a3b8;
+    --c2: #cbd5e1;
+    --c3: #334155;
+    --ct: #475569;
+    --cf: #f1f5f9;
+}
 .h-ambre {
     --c: #d97706;
     --c1: #fbbf24;
@@ -212,6 +221,14 @@ DEPENDÈNCIES: cap. Es carrega abans de css/parelles.css.
         --c3: #4338ca;
         --ct: #a5b4fc;
         --cf: #312e81;
+    }
+    .h-gris {
+        --c: #94a3b8;
+        --c1: #cbd5e1;
+        --c2: #e2e8f0;
+        --c3: #64748b;
+        --ct: #cbd5e1;
+        --cf: #334155;
     }
     .h-ambre {
         --c: #f59e0b;

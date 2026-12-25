@@ -28,11 +28,11 @@
         var a = F.mini(p.A.mini, p.A.to),
             b = F.mini(p.B.mini, p.B.to);
         return (
-            '<div class="tries">' +
+            '<div class="tries' + (C.llarg(p.A.nom) || C.llarg(p.B.nom) ? ' llargues' : '') + '">' +
             [
                 [a, C.maj(p.A.nom)],
                 [b, C.maj(p.B.nom)],
-                [a + b, T.endevina.tots],
+                [a + b, T.tots(p, T.endevina.tots)],
                 [F.mini('algu', 'neutre'), T.endevina.altre],
             ]
                 .map(function (x, i) {
@@ -53,9 +53,10 @@
             '</div>'
         );
     }
+    /** Qui surt a escena. Si l'endevinalla parla d'un cas especial (un hexàgon còncau), porta el seu dibuix (q.gran). */
     function gran(p, q, i) {
         var x = i === 3 ? q.altre : i ? p.B : p.A;
-        return F.gran(x.gran, x.to, true);
+        return F.gran((i < 3 && q.gran) || x.gran, x.to, true);
     }
     function dita(t) {
         return '<span class="dita">' + t + '</span>';
@@ -91,7 +92,7 @@
     function esPresenta(p, q, qui, com) {
         var X = T.endevina,
             nom = qui === 3 ? q.altre.nom : (qui ? p.B : p.A).el,
-            t = q.smm ? X.respostesSmm[qui] + '!' : qui === 2 ? X.som : T.omple(com === 'mig' ? X.nomes : X.soc, { x: nom });
+            t = q.smm ? X.respostesSmm[qui] + '!' : qui === 2 ? T.tots(p, X.som) : T.omple(com === 'mig' ? X.nomes : X.soc, { x: nom });
         return T.omple(X[com], { x: t.charAt(0).toLowerCase() + t.slice(1) });
     }
 

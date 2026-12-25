@@ -176,6 +176,156 @@ svg {
     stroke-linejoin: round;
 }
 
+/* Línies marcades a sobre d'una figura */
+.fort.prim {
+    stroke-width: 5;
+}
+.fort.gros {
+    stroke-width: 17;
+    stroke: var(--c1);
+}
+.traç.mig {
+    stroke-width: 5;
+}
+.recte {
+    fill: none;
+    stroke: var(--c3);
+    stroke-width: 2.5;
+}
+.eix {
+    stroke: var(--text);
+    stroke-width: 1.6;
+    stroke-dasharray: 7 5;
+}
+.eix.ple {
+    stroke-width: 1.2;
+    stroke-dasharray: none;
+}
+.marca-text {
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+/* el triangle dels dibuixos de l'altura: neutre, perquè el color sigui de les dues mides */
+.fons-figura {
+    fill: var(--panell-suau);
+}
+.base-tri {
+    stroke: var(--text);
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+.altre-costat {
+    stroke: var(--text-suau);
+    stroke-width: 2.5;
+}
+.prolonga {
+    stroke: var(--text);
+    stroke-width: 2.5;
+    stroke-dasharray: 7 6;
+}
+.barra {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 5;
+    stroke-linejoin: round;
+}
+.plat {
+    fill: var(--c1);
+}
+.cartro {
+    stroke: var(--c3);
+    stroke-width: 4;
+    stroke-linejoin: round;
+}
+.plec {
+    stroke: var(--c);
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+.peca {
+    fill: var(--clar);
+    stroke: var(--fosc);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+.peca.pentagon {
+    fill: var(--fosc);
+    stroke: var(--clar);
+}
+.fil {
+    stroke: var(--text);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+.llapis {
+    fill: #d97706;
+}
+.punt-fosc {
+    fill: var(--fosc);
+}
+.punta {
+    fill: #fcd34d;
+}
+
+/* Peces que es toquen: un filet del color del panell les separa */
+.junt {
+    stroke: var(--panell);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+}
+.radi-fort {
+    stroke: var(--fosc);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+}
+.primer {
+    fill: none;
+    stroke: var(--fosc);
+    stroke-width: 1.8;
+    stroke-dasharray: 5 5;
+}
+.sobra {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 8;
+}
+.guia.clara {
+    stroke: var(--sobre);
+}
+.punt-clar {
+    fill: var(--sobre);
+}
+.marca-text.buida {
+    fill: none;
+}
+
+.punt-mou {
+    fill: var(--fosc);
+    stroke: var(--clar);
+    stroke-width: 3.5;
+}
+.radi-fort.prim {
+    stroke-width: 2;
+}
+.traç.anell {
+    stroke-width: 9;
+}
+.cabra {
+    fill: var(--clar);
+    stroke: var(--fosc);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+}
+.pota {
+    stroke: var(--text);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+.plat-clar {
+    fill: var(--clar);
+}
+
 /* Els reptes */
 /* «aquest altre camp»: al costat del que ha trobat l'alumne */
 .altre {

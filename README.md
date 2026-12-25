@@ -63,7 +63,7 @@ checks them against the table, so «el rombe té els angles rectes i el quadrat 
 word. It handles synonyms, negation, ellipsis («i el rombe no»), comparisons («es diferencien en les bases»), typos and common
 Spanish interference. `js/motor/resposta.js` turns the reading into the figures' lines.
 
-It will misread some sentences. Hence no grade, and the figure repeats what it understood. When a real sentence fails, add it (anonymous) to `tests/frases.js`, then fix the reader.
+It will misread some sentences. Hence no grade, and the figure repeats what it understood. When a real sentence fails, add it (anonymous) to `tests/frases.js`, then fix the reader. What must never happen: a figure answering «Sí» to something false (`tests/frases-noves.js`).
 
 ## URLs and storage
 
@@ -89,7 +89,8 @@ data/parelles/*.js       one file per pair: traits, texts and reader vocabulary
 js/motor/lector.js       sentence → assertions → verdict
 js/motor/taula.js        what is computed from the trait table
 js/motor/resposta.js     what the figures answer
-js/motor/figures.js      every drawing (pure functions returning SVG)
+js/motor/figures.js      drawing primitives (2D, and solids projected from 3D) and the drawings of the first three pairs
+js/motor/figures-*.js    drawings of the other pairs, one file per block (`plana`, `espai`, `mesura`)
 js/ui/textos.js          interface texts
 js/ui/comu.js            progress and saved sentences
 js/ui/llista.js          list of posters
@@ -98,7 +99,7 @@ js/ui/endevina.js        the voice behind the curtain
 js/ui/explica.js         the conversation with the figures
 js/ui/app.js             routing, rendering, events
 vendor/lletres/          Figtree (OFL licence)
-tools/versio.py          refreshes the ?v= hashes of CSS and JS
+tools/versio.py          writes the ?v= hashes of CSS and JS (also where they are missing)
 tools/textos.js          extracts every text for review and applies the owner's edits
 ```
 
@@ -108,7 +109,7 @@ both members of a pair share a hue there, the second one changes.
 ### Add a pair
 
 1. Copy a file of `data/parelles/`, use the catalogue id, fill in traits, texts and vocabulary (format: `docs/SPEC.md` §3).
-2. New drawings go to `js/motor/figures.js`.
+2. New drawings go to `js/motor/figures-<block>.js` (`E.GRAN`, `E.MINI`, `E.REPTE` + `E.DADES`, `E.DIBUIX`).
 3. Add the `<script>` to `index.html`, sample sentences to `tests/frases.js`, a row to `docs/REVISIO.md`; switch `soon` to `built` above.
 4. `python3 tools/versio.py && node tests/run-all.js`
 
@@ -120,11 +121,11 @@ node tests/run-all.js
 
 | File | Checks |
 |---|---|
-| `tests/lector.test.js` | every sentence of `tests/frases.js` gets its verdict; reversed sentences never pass; 12,000 odd texts without exception; figures answer in turn, hint first and facts the second time; whole dialogues |
-| `tests/parelles.test.js` | trait tables are coherent, every riddle has one speaker and does not name it, numbers in challenges and drawings are recomputed, every drawing is well-formed SVG for every slider value, texts ≤ 40 words, no exam vocabulary, three distinct outcomes in Endevina, solution only after three attempts |
+| `tests/lector.test.js` | every sentence of `tests/frases.js` gets its verdict; reversed sentences never pass; 4,000 odd texts per pair without exception; figures answer in turn, hint first and facts the second time; whole dialogues; almost 800 more sentences in `tests/frases-noves.js`: no figure agrees with a false one or denies a true one |
+| `tests/parelles.test.js` | trait tables are coherent, every riddle has one speaker and does not name it, numbers and geometry in challenges and drawings are recomputed from the SVG, every drawing is well-formed SVG for every slider value, texts ≤ 40 words, no exam vocabulary, three distinct outcomes in Endevina, solution only after three attempts |
 | `tests/contrast.test.js` | text contrast ≥ 4.5:1 in light and dark |
 | `tests/repo.test.js` | cited files exist, script order, no network, no `Math.random`, no inline styles, file headers |
-| `tools/versio.py --comprova` | no stale `?v=` |
+| `tools/versio.py --comprova` | no stale or missing `?v=` |
 | `tests/docs_vs_codi.py` | this README matches the code (pairs, blocks, years, URLs, storage keys) |
 
 GitHub runs them on every push to `main` (`.github/workflows/tests.yml`).

@@ -9,16 +9,22 @@
  *   4. Milers de textos estranys: cap excepció, sempre un veredicte conegut i una rèplica.
  *   5. Les rèpliques: qui parla ho fa en primera persona i una sola vegada seguida; el
  *      primer cop dona una pista i el segon diu què passa; uns quants diàlegs sencers.
+ *   6. Cap figura no dona la raó a una frase falsa ni diu que no a una de certa (tests/frases-noves.js).
  * ÚS: node tests/lector.test.js
  * ============================================================================
  */
 'use strict';
+const fs = require('fs');
+const path = require('path');
 const { suite, ok, eq, finish } = require('./harness');
 const Lector = require('../js/motor/lector.js');
 const Resposta = require('../js/motor/resposta.js');
 const T = require('../js/ui/textos.js');
 const FRASES = require('./frases.js');
-const PARELLES = Object.keys(FRASES).map(id => require('../data/parelles/' + id + '.js'));
+const NOVES = require('./frases-noves.js');
+// només les parelles que ja tenen fitxer: les altres encara diuen «Aviat»
+const feta = id => fs.existsSync(path.join(__dirname, '..', 'data', 'parelles', id + '.js'));
+const PARELLES = Object.keys(FRASES).filter(feta).map(id => require('../data/parelles/' + id + '.js'));
 
 suite('1. Les frases de prova');
 for (const p of PARELLES) {
@@ -35,6 +41,15 @@ suite('3. Al revés no val');
         'quadrat-rombe': ['El rombe té els angles rectes i el quadrat no.', 'El quadrat pot no tenir els angles rectes i el rombe sempre els té rectes.'],
         'con-cilindre': ['El con té dues bases i el cilindre una.', 'El cilindre acaba en un vèrtex i el con no.'],
         'area-perimetre': ['El perímetre és el que hi ha a dins i l’àrea és la vora.', 'L’àrea va en cm i el perímetre en cm².'],
+        'circumferencia-ellipse': ['L’el·lipse té tots els diàmetres iguals i la circumferència no.', 'La circumferència està aixafada i l’el·lipse és rodona.'],
+        'aresta-costat': ['L’aresta és d’un polígon i el costat és d’un poliedre.', 'El costat és on es troben dues cares i l’aresta no.'],
+        'hexagon-regular-irregular': ['L’irregular té tots els costats iguals i el regular no.', 'El regular té els angles diferents i l’irregular els té tots iguals.'],
+        'prisma-piramide': ['El prisma té una sola base i la piràmide en té dues.', 'Les cares laterals del prisma són triangles i les de la piràmide, rectangles.'],
+        'longitud-area-cercle': ['La longitud és πr² i l’àrea és 2πr.', 'L’àrea del cercle és la vora i la longitud de la circumferència és la superfície.'],
+        'circumferencia-cercle': ['El cercle és la línia i la circumferència és tot el que hi ha a dins.', 'La circumferència es mesura en cm² i el cercle en cm.'],
+        'cub-ortoedre': ['L’ortoedre té totes les arestes iguals i el cub no.', 'Les cares de l’ortoedre són quadrades i les del cub no.'],
+        'area-volum': ['L’àrea mesura l’espai que ocupa un cos i el volum mesura una superfície.', 'L’àrea va en cm³ i el volum en cm².'],
+        'altura-costat': ['El costat inclinat és perpendicular a la base i l’altura no.', 'L’altura és més llarga que el costat inclinat.'],
     };
     for (const p of PARELLES) for (const f of REVES[p.id]) ok(`${p.id}: «${f}»`, Lector.llegeix(f, p).ver !== 'be', 'ha sortit «be»');
 }
@@ -116,6 +131,29 @@ suite('5. El que contesten les figures');
         const t = Object.fromEntries(p.trets.map(x => [x.id, x]));
         eq(`${id}: «${frase}»${intent > 1 ? ' (segon cop)' : ''}`, text(parla(p, frase, intent)), esperat(t).map(([qui, diu]) => `${qui}: ${diu}`).join(' / '));
     }
+}
+
+suite('6. Cap figura no dona la raó a una frase falsa');
+{
+    const C = T.conversa;
+    const inici = s => s.split('{')[0];
+    const donaRao = x => [C.si, C.esVeritat, C.vasBe].some(s => x.diu.startsWith(inici(s)));
+    const corregeix = x => [C.que, C.iQueJo, C.iQueAMi].some(s => x.diu.startsWith(inici(s))) || x.diu.startsWith(C.joTambe);
+    let enteses = 0,
+        total = 0;
+    for (const p of PARELLES) {
+        const { falses, certes } = NOVES[p.id];
+        const parla = (f, intent) => Resposta.conversa(p, Lector.llegeix(f, p), intent, T);
+        const mostra = f => `${f} → ${parla(f, 1).map(x => `${x.qui}: ${x.diu}`).join(' / ')}`;
+        // si la frase té una part certa i una de falsa, l'altra figura ha de corregir la falsa
+        const mal = falses.filter(f => parla(f, 1).some(donaRao) && !parla(f, 1).some(corregeix));
+        ok(`${p.id}: ${falses.length} frases falses`, !mal.length, mal.map(mostra).join('\n        '));
+        const no = certes.filter(f => Lector.llegeix(f, p).ver === 'fals');
+        ok(`${p.id}: ${certes.length} frases certes`, !no.length, no.map(mostra).join('\n        '));
+        total += certes.length;
+        enteses += certes.filter(f => !/^vague$/.test(Lector.llegeix(f, p).ver) && !Lector.llegeix(f, p).senseVerb).length;
+    }
+    ok(`n'entén ${enteses} de les ${total} certes (com a mínim, el 90 %)`, enteses >= total * 0.9);
 }
 
 finish('LECTOR');

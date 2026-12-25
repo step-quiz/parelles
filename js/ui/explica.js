@@ -22,7 +22,7 @@
     function diu(p, qui, contingut, cl) {
         var a = qui === 'B' ? '' : F.mini(p.A.mini, p.A.to),
             b = qui === 'A' ? '' : F.mini(p.B.mini, p.B.to),
-            nom = qui === 'AB' ? T.mira.comuns : (qui === 'A' ? p.A : p.B).El;
+            nom = qui === 'AB' ? T.tots(p, T.mira.comuns) : (qui === 'A' ? p.A : p.B).El;
         return '<div class="replica' + (cl || '') + '"><span class="cara' + (qui === 'AB' ? ' dues' : '') + '">' + a + b + '</span><div class="bafarada"><span class="sr">' + nom + ': </span>' + contingut + '</div></div>';
     }
 

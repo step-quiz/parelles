@@ -110,7 +110,7 @@
             superficie: 'superficie superficies',
             espai: 'espai espacio ocupa ocupen',
             quadret: 'quadret quadrets quadrat quadrats quadradet quadradets cuadrados cuadrats cuadrat',
-            omple: 'omple omplir ompla pinta pintes pintar pintura gespa cobreix cobrir',
+            omple: 'omple omplir ompla pinta pintes pintar pintura gespa cobreix cobrir rajola rajoles',
             vora: 'vora vores contorn contorno voltant voltan borde bordes fora exterior envolta envolten envoltar rodeja volta valla perfil marc resseguir ressegueixes resseguixes',
             linia: 'linia linies linea ratlla',
             dimensio: 'dimensio dimensions',
@@ -125,6 +125,7 @@
             mesura: 'mesura mesures mesurar medida medidas',
         },
         expressions: [
+            ['multiplicant els costats', 'producte'], ['multipliques els costats', 'producte'], ['multiplicar els costats', 'producte'], ['multiplicant costats', 'producte'], ['es multipliquen els costats', 'producte'],
             ['base per altura', 'producte'], ['base x altura', 'producte'], ['costat per costat', 'producte'], ['costat x costat', 'producte'], ['llarg per ample', 'producte'], ['base per alcada', 'producte'],
             ['centimetres quadrats', 'u2'], ['metres quadrats', 'u2'], ['cm quadrats', 'u2'], ['m quadrats', 'u2'], ['al quadrat', 'u2'], ['unitats quadrades', 'u2'], ['metros cuadrados', 'u2'], ['centimetros cuadrados', 'u2'],
             ['cm cubics', 'u3'], ['m cubics', 'u3'], ['centimetres cubics', 'u3'], ['metres cubics', 'u3'], ['una tanca', 'vora'], ['la tanca', 'vora'], ['part de fora', 'vora'], ['linia de fora', 'vora'],
@@ -135,7 +136,7 @@
         adjs: { igual: true, diferent: true },
         sols: { dins: 1, superficie: 1, espai: 1, quadret: 1, omple: 1, vora: 1, linia: 1, longitud: 1, suma: 1, costat: 1, producte: 1, u1: 1, u2: 1, u3: 1, mesura: 1 },
         temes: { costat: 'vora' },
-        tapa: { dins: ['vora', 'linia', 'costat', 'longitud', 'quadret'], superficie: ['quadret'] },
+        tapa: { dins: ['vora', 'linia', 'costat', 'longitud', 'quadret'], superficie: ['quadret'], quadret: ['u1'] },
         ortografia: { '@A': 'àrea', '@B': 'perímetre', vora: 'vora', superficie: 'superfície' },
         escriptura: { perimetro: 'perímetre', perimetros: 'perímetres', perimetra: 'perímetre', borde: 'vora', bordes: 'vores', contorno: 'contorn', voltan: 'voltant', dentro: 'dins', espacio: 'espai', lado: 'costat', lados: 'costats', linea: 'línia', longitut: 'longitud' },
         conceptes: {
@@ -148,7 +149,7 @@
             { si: function (r) { return r.mots.some(function (m) { return m.l === 'volum'; }); }, qui: 'AB', diu: 'El volum és una magnitud dels cossos geomètrics. Nosaltres som magnituds de les figures planes. Què mesurem cada un?' },
             { si: function (r, t) { return /(s[oó]n|[eé]s) (el mateix|iguals|igual|la mateixa cosa)/i.test(t) && !/\bno\b/i.test(t); }, qui: 'AB', diu: 'No som el mateix. Agafa un full i ressegueix la vora amb el dit. Quin dels dos mesura el que has resseguit?' },
             { si: function (r, t) { return /\bdobl/i.test(t) && r.mots.some(function (m) { return m.l === '@A'; }); }, qui: 'A', diu: 'Si els costats d’un quadrat fan el doble de llargada, jo em multiplico per 4. I què mesuro?' },
-            { ver: 'mig', si: function (r, t) { return /mateix[ao]? .{0,3}[aà]rea.*diferent.*per[ií]metre|mateix per[ií]metre.*diferent.*[aà]rea/i.test(t); }, qui: 'AB', diu: 'És veritat, i és important. Però què mesurem cada un?' },
+            { ver: 'mig', si: function (r, t) { return /mateixa? [aà]rea.*(per[ií]metres?.{0,14}diferents?|diferents? per[ií]metres?)|mateix per[ií]metre.*([aà]re(a|es).{0,14}diferents?|diferents? [aà]re(a|es))/i.test(t); }, qui: 'AB', diu: 'És veritat, i és important. Però què mesurem cada un?' },
         ],
     },
 });

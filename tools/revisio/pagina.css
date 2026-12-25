@@ -37,7 +37,11 @@ header li + li { margin-top: 4px; }
 #index button[aria-pressed='true'] { background: var(--tinta); color: var(--tinta-inv); }
 #index { display: flex; gap: 7px; overflow-x: auto; padding-top: 6px; padding-bottom: 8px; scrollbar-width: none; }
 #index button { flex: none; font-size: 0.94em; }
-#index a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 13px; border-radius: 999px; background: var(--terra); color: inherit; font-size: 0.94em; font-weight: 600; text-decoration: none; }
+nav a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 13px; border-radius: 999px; background: var(--terra); color: inherit; font-size: 0.94em; font-weight: 600; text-decoration: none; }
+#index a { --terra: var(--panell-suau); }
+#parelles, #velles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }
+#velles { margin-top: 10px; font-size: 0.92em; color: var(--text-suau); }
+#velles a { color: var(--text); }
 
 #avis, #cap { margin-top: 18px; }
 #avis p { padding: 12px 14px; border-radius: 12px; background: var(--error-fons); }
@@ -75,5 +79,10 @@ header li + li { margin-top: 4px; }
 .nomes-refetes .frase:not(.refeta), .nomes-refetes .fixa, .nomes-refetes .bloc:not(.te-refetes), .nomes-refetes .grup:not(.te-refetes), .nomes-refetes .part:not(.te-refetes), .nomes-refetes .nota { display: none; }
 .fi { margin-top: 28px; padding-bottom: 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 #caixa { width: 100%; min-height: 11em; padding: 10px 12px; border: 2px solid var(--vora); border-radius: 11px; background: var(--panell); }
-@media (hover: hover) { :is(#index button, #copia, .orig button, #index a):hover { box-shadow: 0 0 0 2px var(--text); } .camp:hover { border-color: var(--text); } }
+@media (hover: hover) { :is(#index button, #copia, .acaba, .orig button, nav a):hover { box-shadow: 0 0 0 2px var(--text); } .camp:hover { border-color: var(--text); } }
 @media (min-width: 700px) { .bloc { padding: 18px 20px 20px; } }
+/* Al final de cada parella nova: «Ja l'he revisada» */
+.fi-part { display: grid; justify-items: start; gap: 8px; margin-top: 26px; }
+.fi-part .nota { margin: 0; }
+.acaba { min-height: 48px; padding: 6px 18px; border: 2px solid var(--tinta); border-radius: 999px; background: var(--panell); font-weight: 700; }
+.acaba[aria-pressed='true'] { background: var(--tinta); color: var(--tinta-inv); }

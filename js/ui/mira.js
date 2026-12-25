@@ -16,17 +16,39 @@
         C = window.Comu,
         F = window.Figures;
 
+    /** El que diu el repte per al valor v: «fet», el del seu tram (trams: [{ fins, diu }]) o «diu». */
+    function text(r, v) {
+        var tram = (r.trams || []).filter(function (t) {
+            return v <= t.fins;
+        })[0];
+        return r.bo.indexOf(v) >= 0 ? r.fet : tram ? tram.diu : r.diu;
+    }
     /** El repte per al valor v: dibuix, el que diu i si ja està fet. */
     function mou(p, v) {
         var r = p.mira.repte,
             fet = r.bo.indexOf(v) >= 0,
-            q = r.dibuix === 'camp' ? F.CAMPS[v] : null;
-        return {
-            svg: F.repte(r.dibuix, v, p.A.to, p.B.to, fet),
-            fet: fet,
-            diu: C.net(T.omple(fet ? r.fet : r.diu, { a: v, b: 180 - v, P: q ? 2 * (q[0] + q[1]) : '' })),
-            valor: q ? C.net(q[0] + ' m × ' + q[1] + ' m') : v + '°',
-        };
+            d = F.dades(r.dibuix, v);
+        return { svg: F.repte(r.dibuix, v, p.A.to, p.B.to, fet), fet: fet, diu: C.net(T.omple(text(r, v), d)), valor: C.net(d.valor) };
+    }
+    /** Cada text del repte, amb els nombres que el fan més llarg: reserven l'alçada perquè res no es mogui. */
+    function reserves(r) {
+        var llargs = {},
+            v,
+            t,
+            s;
+        for (v = r.min; v <= r.max; v += r.pas) {
+            t = text(r, v);
+            s = T.omple(t, F.dades(r.dibuix, v));
+            if (!llargs[t] || s.length > llargs[t].length) llargs[t] = s;
+        }
+        return Object.keys(llargs).map(function (k) {
+            return llargs[k];
+        });
+    }
+    /** El valor més llarg que es llegirà al costat del control. */
+    function ample(r) {
+        for (var v = r.min, m = 0; v <= r.max; v += r.pas) m = Math.max(m, F.dades(r.dibuix, v).valor.length);
+        return m > 6;
     }
 
     function duo(p) {
@@ -34,7 +56,7 @@
             return '<div class="fig ' + cl + '">' + F.gran(X.gran, X.to) + '</div>';
         }
         function carta(X, i, cl) {
-            return '<div class="carta ' + cl + ' ' + X.to + '"><h2>' + C.maj(X.nom) + '</h2><p>' + C.net(p.mira.cartes[i].text) + '</p></div>';
+            return '<div class="carta ' + cl + ' ' + X.to + (C.llarg(X.nom) ? ' llarg' : '') + '"><h2>' + C.maj(X.nom) + '</h2><p>' + C.net(p.mira.cartes[i].text) + '</p></div>';
         }
         return '<div class="duo">' + fig(p.A, 'fA') + carta(p.A, 0, 'cA') + carta(p.B, 1, 'cB') + fig(p.B, 'fB') + '</div>';
     }
@@ -55,7 +77,7 @@
             q = mou(p, v);
         return (
             '<div class="lamina">' + duo(p) +
-            '<section class="comuns"><h2>' + T.mira.comuns + '</h2><ul>' +
+            '<section class="comuns"><h2>' + T.tots(p, T.mira.comuns) + '</h2><ul>' +
             m.comuns
                 .map(function (c) {
                     return '<li>' + C.net(c.text) + '</li>';
@@ -63,10 +85,10 @@
                 .join('') +
             '</ul></section>' +
             '<section class="panell repte' + (q.fet ? ' fet' : '') + '" id="repte"><h2>' + C.net(r.titol) + '</h2><p>' + C.net(r.text) + '</p><div class="escena-marc" id="escena">' + q.svg + '</div>' +
-            '<div class="control' + (r.dibuix === 'camp' ? ' ample' : '') + '"><label for="repte-control">' + r.control + '</label><input type="range" id="repte-control" min="' + r.min + '" max="' + r.max + '" step="' + r.pas + '" value="' + v + '" aria-valuetext="' + q.valor + '"><output id="repte-valor" for="repte-control">' + q.valor + '</output></div>' +
+            '<div class="control' + (ample(r) ? ' ample' : '') + '"><label for="repte-control">' + r.control + '</label><input type="range" id="repte-control" min="' + r.min + '" max="' + r.max + '" step="' + r.pas + '" value="' + v + '" aria-valuetext="' + q.valor + '"><output id="repte-valor" for="repte-control">' + q.valor + '</output></div>' +
             '<div class="repte-diu"><p id="repte-diu" aria-live="polite">' + q.diu + '</p>' +
-            // els dos textos, amagats, reserven l'alçada del més llarg
-            [r.fet, T.omple(r.diu, { a: r.max, b: 180 - r.min, P: 26 })]
+            // tots els textos del repte, amagats, reserven l'alçada del més llarg
+            reserves(r)
                 .map(function (t) {
                     return '<p class="reserva" aria-hidden="true">' + C.net(t) + '</p>';
                 })
