@@ -36,6 +36,7 @@ Suite 6 of `tests/parelles.test.js` enforces the vocabulary part.
 
 - HTML + CSS + classic scripts, no build, must work under `file://`. No network, no ES modules, no `fetch`, no Workers.
 - CSP `style-src 'self'`: no `style` attributes (SVG uses classes); widths set through CSSOM only if ever needed.
+- CSP `frame-ancestors 'self' https://step-quiz.net` (`_headers`): the teachers' tour (`tour.html` of `operacions`) shows this site in a frame.
 - No `Math.random`. Riddles come in a fixed order.
 - Student data never leaves the browser. `localStorage` always in `try/catch`; the site works without it.
 - Student-facing texts ≤ 40 words, typographic apostrophe `’`, `«…»`, decimal comma.

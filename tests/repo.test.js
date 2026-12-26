@@ -93,6 +93,7 @@ suite('5. Llicència, atribució i capçaleres de Cloudflare');
         "<!-- atribucio-centre:inici -->\n\n---\n\nMaterial desenvolupat per **David Arso Civil** per al Departament de Matemàtiques de l'INS Miquel Tarradell.\nContingut sota CC BY-NC-SA 4.0, codi sota llicència MIT. Vegeu [`LLICENCIA.md`](LLICENCIA.md).\n\n<!-- atribucio-centre:final -->";
     ok('el README acaba amb el bloc d’atribució', read('README.md').trimEnd().endsWith(bloc));
     ok("_headers: la CSP diu connect-src 'none'", /connect-src 'none'/.test(read('_headers')));
+    ok('_headers: només step-quiz.net (el tour) pot mostrar el web dins d’un marc', /frame-ancestors 'self' https:\/\/step-quiz\.net$/m.test(read('_headers')));
     ok('CLAUDE.md porta el bloc de regles comunes', /<!-- regles-comunes:inici -->[\s\S]+<!-- regles-comunes:fi -->/.test(read('CLAUDE.md')));
 }
 

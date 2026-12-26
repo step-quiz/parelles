@@ -21,6 +21,8 @@ Artifact: https://claude.ai/artifact/QLmqnV3gEK9gKWLG8yAUFU (slug `bd04f482-fd22
 - C1 first batch of 12 pairs as proposed. **C2 rejected**: no printed sheet to collect students' sentences.
 - D1 deep links and projector mode from lot 1. D2 no points and no code; three marks per pair and «Copia les meves frases».
 - E1 work in lots; the user reviews every text sentence by sentence before a lot is published.
+- 2026-12-26: the site is stop 4 of the teachers' tour (`https://step-quiz.net/tour`, `operacions/tour.html`); `_headers` lets `https://step-quiz.net`
+  show it in a frame. Before that, the stop was a grey error page.
 
 ### Withdrawn by the owner in chat (2026-12-25), after trying the site: do not bring them back
 
