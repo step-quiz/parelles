@@ -27,7 +27,7 @@ const CATALEG = require('../data/cataleg.js');
 const FETES = CATALEG.filter(c => fs.existsSync(path.join(ARREL, 'data', 'parelles', c.id + '.js'))).map(c => require('../data/parelles/' + c.id + '.js'));
 
 /** El que l'autor ja ha revisat o ha donat per bo («web»: botons i missatges): va al final (mira docs/REVISIO.md). */
-const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', 'altura-costat': '26 de desembre', 'hexagon-regular-irregular': '26 de desembre', 'prisma-piramide': '26 de desembre', web: '25 de desembre' };
+const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', 'altura-costat': '26 de desembre', 'hexagon-regular-irregular': '26 de desembre', 'prisma-piramide': '26 de desembre', 'longitud-circumferencia-area-cercle': '26 de desembre', 'circumferencia-cercle': '26 de desembre', 'cub-ortoedre': '26 de desembre', 'area-volum': '26 de desembre', web: '26 de desembre' };
 
 /** Talla un text en frases. Una sola paraula («Fet!») va amb la frase que ve, i un forat ({pista}) amb la d'abans. */
 function frases(t) {

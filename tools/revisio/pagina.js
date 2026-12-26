@@ -265,7 +265,7 @@
         }).length;
     var noves = D.parts.length - fetes.length;
     $('intro').textContent =
-        (!queden ? 'Ja ho has revisat tot. Si vols canviar alguna frase més, ho pots fer aquí.' : noves === 1 ? 'Només queda una parella per revisar.' : noves ? 'Queden ' + noves + ' parelles per revisar. Comença per la que vulguis: del que hi canviïs, n’aprendré per a les altres.' : 'Queden ' + queden + ' frases per revisar.') + (refetes ? ' He refet ' + (refetes === 1 ? 'una frase' : refetes + ' frases') + ' amb el que he après de les teves.' : '');
+        (!queden ? 'Ja ho has revisat tot. Si vols canviar alguna frase més, ho pots fer aquí.' : noves === 1 ? 'Només queda una parella per revisar.' : noves ? 'Queden ' + noves + ' parelles per revisar. Comença per la que vulguis: del que hi canviïs, n’aprendré per a les altres.' : 'Ja ho has revisat tot. Després he retocat ' + (queden === 1 ? 'una frase, que porta' : queden + ' frases, que porten') + ' la marca «refeta».') + (noves && refetes ? ' He refet ' + (refetes === 1 ? 'una frase' : refetes + ' frases') + ' amb el que he après de les teves.' : '');
     $('marcades').hidden = $('refetes').hidden = !refetes;
     $('refetes').textContent = 'Les refetes (' + refetes + ')';
 

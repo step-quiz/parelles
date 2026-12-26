@@ -104,7 +104,7 @@
         'surt surten gira giren gires girar girant ocupa ocupen envolta envolten omple omplen cobreix diferencien diferencia sembla semblen assemblen pot poden pots ' +
         'veu veuen veus vol diu diuen comptes compta compten sumes suma sumen sumar multipliques multiplica multiplicar pintes pinta pintar poses posa posar necessites necessita ' +
         'cal calen agafes agafa canvies canvia canvien va van vas saps serveix serveixen comenca pintaries caminaries recorres talla tallen toca toquen porta porten dona donen mous resseguixes ressegueixes hay ' +
-        'uneix uneixen forma formen calcula calcules calculen queda queden quedar entra entren arriba arriben arribar troba troben trobes trobem trobo sabem obtens obtenim obte ajunta ajunten limita limiten diem dius conte contenen correspon representa caben comparteixen creix creixen multiplica depen depenen passa passen compta quedaria forman tanquen tanca ' +
+        'uneix uneixen forma formen calcula calcules calculen queda queden quedar entra entren arriba arriben arribar troba troben trobes trobem trobo escolliria escolliries escullo escull triaria trio menja mengen sabem obtens obtenim obte ajunta ajunten limita limiten diem dius conte contenen correspon representa caben comparteixen creix creixen multiplica depen depenen passa passen compta quedaria forman tanquen tanca ' +
         'inclou inclouen conte dibuixa dibuixen dibuixes dibuixar divideix divideixen dividir parteix parteixen travessa travessen dobla doblen dobles augmenta augmenten disminueix disminueixen ' +
         'coincideix coincideixen encaixa encaixen separa separen segueix segueixen comencen neix neixen pesa pesen cobreixen cobrir omplir omples construeix construeixen equival equivalen ' +
         'indica indiquen expressa expressen descriu cauen cau tomba tomben redueix aprima estreny eixampla fes feu tenint tenia havia hagi hauria seria serien sigues baixa baixen puja pugen fos fossin sera seran tingues tinguessin tindria tindrien compleix compleixen complir falla fallen fallar quedi pertany pertanyen junta junten estreny duplica duplicar serveixi')
@@ -208,14 +208,16 @@
 
     /** «igual d'alt que d'ample», «més alt que ample», «llargada, amplada i altura diferents»: una sola idea, encara que hi hagi comes. */
     function mides(ls) {
-        var MIDA = /^(alts?|alta|altes|altura|amples?|ampla|amplada|llargs?|llarga|llargues|llargada)$/, LLIGA = /^(d|de|la|l|i|y|que|com|tan|,)$/, out = [], i, j, n, fi, que;
+        var MIDA = /^(alts?|alta|altes|altura|amples?|ampla|amplada|llargs?|llarga|llargues|llargada|longitud)$/, LLIGA = /^(d|de|la|l|i|y|que|com|tan|,)$/, out = [], i, j, n, fi, que;
         for (i = 0; i < ls.length; i++) {
             que = ls[i].l === 'igual' || ls[i].m === 'tan' ? 'igualmida' : ls[i].m === 'mes' ? 'mesdunamida' : '';
             for (j = que ? i + 1 : i, n = 0, fi = -1; ls[j]; j++) {
                 if (MIDA.test(ls[j].m) && ls[j].l.charAt(0) !== '@') { n++; fi = j; }
                 else if (!LLIGA.test(ls[j].m) || (!que && !n)) break;
             }
-            if (!que && n > 1 && ls[fi + 1] && /^(igual|diferent)$/.test(ls[fi + 1].l)) que = ls[++fi].l === 'igual' ? 'igualmida' : 'mesdunamida';
+            j = fi + 1; // «… iguals» o «… són iguals»
+            if (ls[j] && ls[j].l === 'es') j++;
+            if (!que && n > 1 && ls[j] && /^(igual|diferent)$/.test(ls[j].l)) que = ls[fi = j].l === 'igual' ? 'igualmida' : 'mesdunamida';
             if (que && n > 1) {
                 out.push({ m: que, l: que, de: ls[i].de, a: ls[fi].a });
                 i = fi;
@@ -400,6 +402,8 @@
                     if (n && n === nom && amb) posa(amb + ':' + l, i, i);
                     // «dos angles iguals»: només parla de dos
                     if (n) posa(n + ':' + l, i, i, n === nom && quants !== null ? { quants: quants } : {});
+                    // «les tres mides són iguals i a l'ortoedre poden ser diferents»: encara parla de les mides
+                    else if (/^(igual|diferent)$/.test(l) && grupAbans.some(function (e) { return /^(igualmida|mesdunamida)$/.test(e.c); })) posa(l === 'igual' ? 'igualmida' : 'mesdunamida', i, i);
                     else posa(':' + l, i, i);
                     continue;
                 }

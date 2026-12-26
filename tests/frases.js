@@ -565,6 +565,7 @@ module.exports = {
         ['circumferència línia cercle dins', 'mig|vague'],
         ['La circumferència és una línia corba i el cercle és la part de dins', 'be'],
         ['El cercle és la superfície formada per la circumferència i tots els punts de dins', 'mig'],
+        ['La circumferència no té gruix i el cercle és una superfície', 'be'],
     ],
     'cub-ortoedre': [
         ['El cub té totes les arestes iguals i l’ortoedre no.', 'be'],
@@ -646,5 +647,8 @@ module.exports = {
         ['L’àrea té llargada i amplada i el volum té llargada, amplada i altura', 'be'],
         ['L’exponent de l’àrea és un 2 i el del volum és un 3', 'be'],
         ['L’àrea té llargada, amplada i altura', 'fals'],
+        ['L’àrea només té longitud i amplada i el volum té longitud, amplada i altura', 'be'],
+        ['L’àrea és d’un rectangle i el volum és d’un ortoedre', 'be'],
+        ['Un rectangle té volum', 'fals'],
     ],
 };

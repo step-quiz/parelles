@@ -7,7 +7,7 @@ Agent memory. English. Update on every change. Spec: [`SPEC.md`](SPEC.md); where
 | Lot | Content | State |
 |---|---|---|
 | 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | all texts approved by the owner; **online since 2026-12-25** at https://parelles.step-quiz.net |
-| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and online; `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide` approved the same day and delivered in a ZIP. **The other four (`longitud-circumferencia-area-cercle`, `circumferencia-cercle`, `cub-ortoedre`, `area-volum`) are not reviewed yet, so they are not in the repository**: the site there says «Aviat» |
+| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and online; `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide`, the same day, and online too. The last four (`longitud-circumferencia-area-cercle`, `circumferencia-cercle`, `cub-ortoedre`, `area-volum`) approved that evening: **lot 2 is finished**, in `PARELLES-dotze-parelles.zip`. Nothing says «Aviat» any more |
 | 3 | The remaining 25 pairs of the approved catalogue (list below) | not started |
 
 ## Decisions taken by the owner (artifact «Proposta de Parelles»)
@@ -130,6 +130,16 @@ Round 9 (2026-12-26): he closed `altura-costat`, `hexagon-regular-irregular` and
   for the irregular hexagon. In the pair of the circle, «la longitud és de la circumferència i l’àrea és del cercle» is a good explanation, and who writes «la longitud del cercle» is told whose it is
   (`lector.millor`, both ways). The circle may have a perimeter. «I jo em mesuren…» → «I a mi em mesuren…». The keyboard focus of a flap was clipped by its box, in the whole site: fixed. The replies to the 1,419 earlier sentences did not change; now there are 1,483.
 
+Round 10 (2026-12-26, evening): «ja ho he revisat tot, em penso». 21 edits in the last four pairs. He closed three with the button; `longitud-circumferencia-area-cercle` has his edits but not the button, and
+counts as approved because he said so. He had uploaded the ZIP of round 9 at 19:14 (commit `64d70e2`): repository = ZIP. What the assistant did next:
+
+- All 21 applied; one number corrected (the round «plaça» of radius 10 m) and one word discussed (the perimeter), both in `docs/REVISIO.md`.
+- In chat: «no m'agrada que els exemples inicials siguin amb quadrat i cub, perquè jo prefereixo que comparis rectangle i ortoedre». New `areaQuadrats` and `volumCubs` (same base, and the highlighted
+  unit is now a whole small cube, not one of its faces) and new icons.
+- Same claim, other places: «longitud» instead of «llargada» in two explanations of `cub-ortoedre`, and «i per tots els punts» in the model answer of `circumferencia-cercle`. The page marks them.
+- Reader: his words «longitud, amplada i altura», «rectangle», «ortoedre», «gruix». It said no to «a l’àrea hi caben quadrats d’1 cm²», almost his own sentence: fixed (`hicap` is hidden by what fits).
+  1,515 sentences now; the replies to the earlier ones did not change.
+
 Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbENZPCn8vrM8KS (slug `8e288ad5-e975-48cd-a504-09b504c3e8b9`)
 (rebuild and republish after changes).
 
@@ -181,8 +191,7 @@ The repository wins for what is online. The artifact «Proposta de Parelles» ke
 
 ## Pending
 
-- Owner: upload `PARELLES-vuit-parelles.zip`, and review the four pairs of lot 2 that are left, in the artifact «Textos de Parelles, frase per frase», in any order.
-- Then, for every pair he closes: apply, learn, rewrite the pairs still pending, deliver a ZIP with the approved pairs (upload to `_uploads/`).
+- Owner: upload `PARELLES-dotze-parelles.zip`.
 - Lot 3 only when he asks for it.
 
 ## Catalogue for lot 3 (approved with C1; ids are stable)

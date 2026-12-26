@@ -204,11 +204,15 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
         const [c, b] = [caixa(2, 2, 2), caixa(7, 1, 1)];
         eq('area-volum: el cub i la barra', txts(D('cubIbarra', 'area-volum')).join(' '), [c, b].map(([v, a]) => `${v} cm³ ${a} cm²`).join(' '));
         ok('area-volum: més volum però menys àrea, i tallar un cub en vuit multiplica l’àrea per 2', c[0] > b[0] && c[1] < b[1] && 8 * caixa(1, 1, 1)[1] === 2 * c[1] && textos('area-volum', p => p.endevina.final.r.includes(`${c[1]} cm²`) && p.endevina.final.r.includes(`${8 * caixa(1, 1, 1)[1]} cm²`)));
+        // les dues figures grans: un rectangle i un ortoedre, amb la mateixa base de 4 × 3 (no un quadrat i un cub, que es confondrien amb la unitat)
+        const qs = [...Figures.gran('areaQuadrats', 'h-verd', true).matchAll(/<rect class="f[01]" x="(\d+)" y="(\d+)" width="(\d+)"/g)].map(m => m.slice(1).map(Number)), cols = new Set(qs.map(r => r[0])).size, files = new Set(qs.map(r => r[1])).size;
+        const sv = Figures.gran('volumCubs', 'h-mar', true), fv = costats(pols(sv, 'f0')[0]);
+        ok('area-volum: un rectangle de 4 × 3 quadrats petits i un ortoedre de 4 × 3 × 2 cubs petits', qs.length === 12 && cols === 4 && files === 3 && quasi(fv[0] / fv[1], 2, 0.001) && lins(sv, 'junta').length === 2 * 3 + 2 * 1 + 2 * 2);
         const [t, q] = [caixa(5, 10, 20), caixa(10, 10, 10)];
         ok('cub-ortoedre: dues capses d’1 litre, i el cub necessita menys cartró', t[0] === 1000 && q[0] === 1000 && txts(D('litre', 'cub-ortoedre')).join(' ') === `1 L ${t[1]} cm² 1 L ${q[1]} cm²` && textos('cub-ortoedre', p => p.endevina.final.r.includes(q[1] + ' cm²')));
         ok('cub-ortoedre: tres ortoedres amb vuit cubs', [[8, 1, 1], [4, 2, 1], [2, 2, 2]].every(x => x[0] * x[1] * x[2] === 8 && textos('cub-ortoedre', p => p.mira.solapes[0].r.includes(x.join(' × ')))));
         eq('prisma-piramide: arestes d’una piràmide de base 3, 4 i 5', txts(D('tresBases', 'prisma-piramide')).join(' '), [3, 4, 5].map(m => 2 * m + ' arestes').join(' '));
-        ok('longitud-circumferencia-area-cercle: 1 m de corda separa uns 16 cm; una plaça de 10 m de radi, uns 63 m', Math.round(100 / (2 * Math.PI)) === 16 && Math.round(20 * Math.PI) === 63 && textos('longitud-circumferencia-area-cercle', p => p.endevina.final.r.includes('16 cm') && p.endevina.endevinalles[2].per.includes('63 m')));
+        ok('longitud-circumferencia-area-cercle: 1 m de corda separa uns 16 cm; una plaça de 10 m de radi, entre 62 m i 63 m', Math.round(100 / (2 * Math.PI)) === 16 && Math.round(20 * Math.PI) === 63 && textos('longitud-circumferencia-area-cercle', p => p.endevina.final.r.includes('16 cm') && p.endevina.endevinalles[2].per.includes(`entre ${Math.floor(20 * Math.PI)} m i ${Math.ceil(20 * Math.PI)} m`)));
         // la franja entre la corda i la Terra, amb el radi de l'equador: 2πR·h + πh², amb h = 1/(2π) m
         const hT = 1 / (2 * Math.PI), franja = (Math.PI * ((6378137 + hT) ** 2 - 6378137 ** 2)) / 1e6;
         ok(`longitud-circumferencia-area-cercle: 1 m de corda afegeix ${franja.toFixed(2)} km², més de 6 i menys de 7`, franja > 6 && franja < 7 && textos('longitud-circumferencia-area-cercle', p => p.endevina.final.r.includes('més de 6 km²')) && D('cordaTerra', 'longitud-circumferencia-area-cercle').includes('de 6 km²'));
@@ -263,7 +267,7 @@ suite('5. Textos curts (≤ 40 paraules)');
         for (const [k, v] of Object.entries(o)) {
             if (k === 'lector' || k === 'formes') continue;
             if (typeof v === 'string') {
-                const n = v.split(/\s+/).filter(Boolean).length;
+                const n = v.split(/\s+/).filter(x => /[\wà-úÀ-Úπ]/.test(x)).length; // els signes sols (=, ·, ≈) no són paraules
                 if (n > 40) llargs.push(`${cami}.${k} (${n})`);
                 if (/[^\s] {2,}|\s$|'/.test(v)) llargs.push(`${cami}.${k}: espais de més o apòstrof recte`);
             } else if (v && typeof v === 'object') recorre(v, `${cami}.${k}`);
