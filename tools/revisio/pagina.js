@@ -193,7 +193,7 @@
         h.append(nou('b', '', p.a), ' ' + p.b);
         dins.append(h);
         var r = quantesRefetes(p.id);
-        if (p.revisada) dins.append(nou('p', 'revisada', 'Ja la vas revisar el ' + p.revisada + '. ' + (r ? 'Després només hi he refet ' + r + ' frases, i porten la marca «refeta».' : 'No cal que hi tornis.')));
+        if (p.revisada) dins.append(nou('p', 'revisada', 'Ja la vas revisar el ' + p.revisada + '. ' + (r ? (r === 1 ? 'Després només hi he refet una frase, i porta' : 'Després només hi he refet ' + r + ' frases, i porten') + ' la marca «refeta».' : 'No cal que hi tornis.')));
         p.grups.forEach(function (g) {
             var x = nou('div', 'grup');
             if (g.nom) x.append(nou('h3', '', g.nom));

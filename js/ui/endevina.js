@@ -4,8 +4,8 @@
  * FITXER: js/ui/endevina.js
  * ROL: El mode «Endevina»: una veu darrere del teló diu què és («Tinc dues bases iguals.
  *      Qui soc?») i l'alumne toca qui creu que parla. El teló s'obre, surt qui parlava i
- *      explica per què. L'últim acte és una curiositat. No hi ha nota ni comptador, però ha
- *      de quedar clar de seguida com ha anat: el teló s'obre de tres maneres.
+ *      explica per què. L'últim acte, si la parella en té, és una curiositat. No hi ha nota ni
+ *      comptador, però ha de quedar clar de seguida com ha anat: el teló s'obre de tres maneres.
  *        Sí        de bat a bat i amb tota la llum
  *        Gairebé   a mitges: ha dit un dels dos i eren tots dos, o a l'inrevés
  *        No        s'aixeca, i qui havia triat l'alumne diu «Jo no!» (ho diu la figura, no el
@@ -108,6 +108,10 @@
         return '<button type="button" class="btn ple" ' + attr + '>' + text + '</button>';
     }
 
+    /** Els botons amb què s'acaba el mode. */
+    function acabat(per) {
+        return '<div class="accions">' + ple('data-mode="explica" aria-describedby="' + per + '"', T.endevina.continua) + '<button type="button" class="btn" data-tornahi>' + T.endevina.torna + '</button></div>';
+    }
     /** L'últim acte: una curiositat, sense res a endevinar. */
     function comiat(p, st) {
         var X = T.endevina,
@@ -115,7 +119,7 @@
         if (!st.oberta) return escena(f.p, '', null, '', ple('data-obre', X.obre));
         return escena(
             f.p, '', { fons: '<div class="actors dibuix">' + F.dibuix(f.dibuix, p.A.to, p.B.to) + '</div>', davant: '' }, '',
-            '<div class="panell"><p id="per">' + C.net(f.r) + '</p><div class="accions">' + ple('data-mode="explica" aria-describedby="per"', X.continua) + '<button type="button" class="btn" data-tornahi>' + X.torna + '</button></div></div>'
+            '<div class="panell"><p id="per">' + C.net(f.r) + '</p>' + acabat('per') + '</div>'
         );
     }
 
@@ -134,7 +138,7 @@
             q.diu,
             '<p class="qui' + to + (t.length > 19 ? ' llarga' : '') + '" id="qui">' + t + '</p>',
             acte(p, q, qui, st.tria, com), com,
-            '<div class="panell"><p id="per">' + C.net(q.per) + '</p>' + ple('data-seguent aria-describedby="qui per"', queden > 1 ? X.unaAltra : queden ? X.ultima : X.acaba) + '</div>'
+            '<div class="panell"><p id="per">' + C.net(q.per) + '</p>' + (queden || p.endevina.final ? ple('data-seguent aria-describedby="qui per"', queden > 1 ? X.unaAltra : queden ? X.ultima : X.acaba) : acabat('qui per')) + '</div>'
         );
     }
 

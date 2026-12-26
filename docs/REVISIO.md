@@ -8,8 +8,8 @@ Parelles, frase per frase» (see `docs/STATE.md`) before a lot is published. If 
 | `quadrat-rombe` | 2026-12-25 | 2026-12-25 | 2026-12-25 | 2026-12-25 |
 | `con-cilindre` | 2026-12-25 | 2026-12-25 | 2026-12-25 | 2026-12-25 |
 | `area-perimetre` | 2026-12-25 | 2026-12-25 | 2026-12-25 | 2026-12-25 |
-| `circumferencia-ellipse` | 2026-12-25 | pending | pending | no |
-| `aresta-costat` | 2026-12-25 | pending | pending | no |
+| `circumferencia-ellipse` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
+| `aresta-costat` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
 | `altura-costat` | 2026-12-25 | pending | pending | no |
 | `hexagon-regular-irregular` | 2026-12-25 | pending | pending | no |
 | `prisma-piramide` | 2026-12-25 | pending | pending | no |
@@ -49,24 +49,29 @@ has to be a mathematical fact.
 - `area-perimetre`, last act: x² = 4x has only one positive solution, x = 4, so 4 m × 4 m is the only square whose area (m²) and perimeter (m) are the
   same number. The coincidence depends on the unit; the text says «si mesures en metres».
 
-### Lot 2 (drafted by the assistant, not yet reviewed)
+### Lot 2 (the table above says which pairs he has reviewed)
 
 - `circumferencia-ellipse`: inclusive definition (every circumference is an ellipse with equal diameters). The two-nail construction covers both because
   the nails may coincide. Rope 10 cm, nails at distance v: diameters 10 cm and √(100 − v²) cm. An egg has one axis of symmetry only because one end is
-  more pointed than the other (a hen's egg); an ellipse has at least two.
+  more pointed than the other (a hen's egg); an ellipse has at least two, hence his «sempre podem trobar DOS eixos» (a circumference has infinitely many).
 - `aresta-costat`: by his textbook's definition (2n 5.7) an edge is a **segment** where two faces meet, so a cylinder has none. The same segment is an
   edge of the polyhedron and a side of two faces: `poliedre`/`poligon` are therefore about what it is *called* («em dic així als poliedres»), never
   «l'aresta no és un costat». Net of the cube: 24 sides, 5 folds, 14 free sides, 12 edges. Football: (12 · 5 + 20 · 6) / 2 = 90 seams.
-  Euler's sum is claimed only for prisms and pyramids.
+  Flap 1: he wrote «un cilindre no té cap segment». The lateral surface is full of segments that go from one base to the other (his own textbook, 2n 5.9, calls the
+  one of the cone «generatriu»; the drawing shows two), so the assistant added «on es trobin dues cares»: the only edge-like curves of a cylinder are the two
+  circumferences. Euler's sum is out: he deleted the last act.
 - `altura-costat`: the height goes to the *line* of the base (it may fall outside). «Sempre més llarg» holds because the side is not perpendicular. The height is
   sometimes a side (right triangle, a leg as base), hence `perimetre: ['V', 'S']`. Big figure: base 7, height 4, side 5 (3-4-5), area 14 cm².
 - `hexagon-regular-irregular`: irregular = not all sides equal **or** not all angles equal; so an irregular hexagon may have equal sides, or equal angles, but not both.
-  The figure has integer angles 105, 135, 100, 125, 140, 115 (sum 720). Pentagons: 3 · 108° = 324° < 360° < 4 · 108°.
-- `prisma-piramide`: lateral faces of a prism are parallelograms, not always rectangles. A prism does have vertices: «el prisma no té vèrtexs» is answered as false.
+  The figure has integer angles 105, 135, 100, 125, 140, 115 (sum 720). Pentagons: 3 · 108° = 324° < 360° < 4 · 108°. Last act: with a compass opening a little
+  smaller than the radius, five equal chords subtend less than 60° each, so the sixth side is longer: 2r·sin(2.5θ) > 2r·sin(θ/2) for 0 < θ < 60°.
+- `prisma-piramide`: last act: a pyramid on an n-gon has n + 1 faces and a prism n + 2, so the least are 4 and 5; three planes never bound a solid.
+  Lateral faces of a prism are parallelograms, not always rectangles. A prism does have vertices: «el prisma no té vèrtexs» is answered as false.
   A cube splits into three congruent pyramids whose base is a face and whose height is the edge. Edges of a pyramid: 2n, always even.
 - `longitud-area-cercle`: rope around the Earth, 1 / (2π) = 0.159 m whatever the radius. «Més de tres vegades el diàmetre» is always true because π > 3.
   Flap 2: the rearranged sectors only tend to a rectangle πr × r; the text says «s’assemblarà … com més sectors tallem, més …».
 - `circumferencia-cercle`: the disc includes its boundary; the centre belongs to the disc and not to the circumference. Two different circumferences share 0, 1 or 2 points.
+  Last act: a line has no width, so whatever is cut out of paper is a ring (an annulus: his textbook, 1r 7.8, says «anell» and «corona»), and a ring has an area.
 - `cub-ortoedre`: inclusive definition; «totes les cares són rectangles» is said of both. The 11 nets were computed (11 of the 35 hexominoes fold into a cube) and
   a test folds them again. Among boxes of equal volume the cube has the least area (AM–GM): 600 cm² against 700 cm² for 5 × 10 × 20.
 - `area-volum`: «té la mateixa àrea que 12 quadrats d’1 m de costat junts», not «hi caben 12 quadrats» (false for a wall 0.5 m high). 2 × 2 × 2 has 8 cm³ and

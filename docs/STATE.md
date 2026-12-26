@@ -7,7 +7,7 @@ Agent memory. English. Update on every change. Spec: [`SPEC.md`](SPEC.md); where
 | Lot | Content | State |
 |---|---|---|
 | 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | all texts approved by the owner; **online since 2026-12-25** at https://parelles.step-quiz.net |
-| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25; **texts not reviewed yet, so not in the repository**: the site there still says «Aviat» |
+| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and delivered. **The other seven are not reviewed yet, so they are not in the repository**: the site there still says «Aviat» |
 | 3 | The remaining 25 pairs of the approved catalogue (list below) | not started |
 
 ## Decisions taken by the owner (artifact «Proposta de Parelles»)
@@ -81,8 +81,29 @@ assistant did next:
 His answers in chat, the same day: «tot i que» in the challenge of `area-perimetre`; «Fet!» out of `quadrat-rombe` too; the interface and the 9 sentences
 rewritten afterwards are approved («Dóna'ls per bons i fes el ZIP»).
 
-Round 5 (2026-12-25): «Ja funciona la web. Continua». The assistant built the nine pairs of lot 2 (about 88 sentences each) with the rules of SPEC §7. He has not
-seen them yet. Two interface sentences are new and marked «refeta»: `conversa.iQueAMi` and `conversa.iAMiCurt`.
+Round 5 (2026-12-25): «Ja funciona la web. Continua». The assistant built the nine pairs of lot 2 (about 88 sentences each) with the rules of SPEC §7. Two
+interface sentences are new and marked «refeta»: `conversa.iQueAMi` and `conversa.iAMiCurt` (not approved yet).
+
+Round 6 (2026-12-26): he closed `circumferencia-ellipse` with 10 edits («Què pots aprendre del que jo dic de "circumferència i el·lipse"?»). All applied; no
+mathematical error, only typesetting (’, «…»). What the assistant did next:
+
+- `explica.relacio.diu` of the same pair takes his «també»: same claim, other place.
+- 84 sentences of the eight pending pairs rewritten with the ten new rows of SPEC §7. The page marks them («refeta»).
+- Two fixes found on the way. Riddle 4 of `circumferencia-cercle` had cause and effect the wrong way round (radii are equal *because* the points are equidistant).
+  The conclusion of `longitud-area-cercle` repeated its cards; now it answers the question of its `lema` (which formula gives a length, which gives an area).
+- «Punt mig», his word, instead of «punt mitjà» (`altura-costat`, text and drawing).
+
+Round 7 (2026-12-26): he closed `aresta-costat` with 13 edits («aprèn del que he escrit a "Aresta i costat"»). All applied; one mathematical slip corrected and
+reported (the cylinder, see `docs/REVISIO.md`). What the assistant did next:
+
+- He emptied the four sentences of the last act (Euler's sum), so `endevina.final` is now optional and the mode can end with the last riddle (SPEC §3 and §5).
+- «En canvi» out of the model answers that are two definitions (it had put it there in round 6), and the other new rows of SPEC §7, in the seven pending
+  pairs: 27 sentences, marked on the page.
+- The four last acts he had approved are about both things of the pair, and the one he deleted was not. So three pending ones changed, with their drawings: `prisma-piramide`
+  (which of the two has the fewest faces), `circumferencia-cercle` (can you cut out only the line? the manhole covers are gone) and `hexagon-regular-irregular`
+  (what happens if you close the compass a little). `longitud-area-cercle` keeps the rope around the Earth, which is only about 2πr.
+- Reader: his words «en 3D», «en 2D», «a l’espai», «al pla» were already understood. New: an edge or a side that «travessa l’interior», is «una diagonal» or joins
+  «dos vèrtexs qualsevol» is false; whatever is said of a cylinder is not judged in this pair; «en té tres», «les té triangulars», «formada per la circumferència i…».
 
 Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbENZPCn8vrM8KS (slug `8e288ad5-e975-48cd-a504-09b504c3e8b9`)
 (rebuild and republish after changes).
@@ -117,11 +138,12 @@ shared module, add the workflow here and an entry in `step-quiz-commons/comuns.j
 
 **Partial deliveries.** This project also holds pairs he has not reviewed, and the repository is public, so never zip the folder as it is. Use
 `eines/fes-zip.py <out.zip> <approved pair ids…>` (kept with the snapshot, see below): it leaves out the data file, the `<script>` and the «built» of every other
-pair, and runs the whole suite on the result. The tests work with any set of pairs. Checked by unzipping over a clone of the repository.
+pair, and runs the whole suite on the result (the path of that staged copy is its last line of output). The tests work with any set of pairs. Then copy the staged
+folder over a fresh clone and run `scripts/fes_zip.py` of the owner's account skill `web-step-quiz` there: the ZIP carries only what differs from `main`, and the
+script prints the numbered steps he wants with every delivery. `eines/z1.js` checks the clone in a browser (`VIVES=<approved ids>`; the rest must say «Aviat»).
 
-`parelles-lector.zip` (2026-12-25) carries the three pairs that are online with the corrected reader: before it, figures could say «Sí» or «És veritat» to a
-false sentence («Cap rombe és un quadrat»). Offered to him as optional; if `js/motor/lector.js` in the repository lacks `relacioFalsa`, he has not uploaded it,
-and the fix will go with the next ZIP.
+Uploaded by him so far: the three pairs of lot 1, and on 2026-12-25 `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
+a false sentence such as «Cap rombe és un quadrat»). Checked the next day file by file: repository = ZIP, workflows green, site serving it.
 
 Cloudflare Pages: connected to the repository, no framework, no build command, no output directory, custom domain `parelles.step-quiz.net`. It publishes
 every commit of `main`.
@@ -134,7 +156,7 @@ The repository wins for what is online. The artifact «Proposta de Parelles» ke
 
 ## Pending
 
-- Owner: review the nine pairs of lot 2 in the artifact «Textos de Parelles, frase per frase», in any order.
+- Owner: review the seven pairs of lot 2 that are left, in the artifact «Textos de Parelles, frase per frase», in any order.
 - Then, for every pair he closes: apply, learn, rewrite the pairs still pending, deliver a ZIP with the approved pairs (upload to `_uploads/`).
 - Lot 3 only when he asks for it.
 

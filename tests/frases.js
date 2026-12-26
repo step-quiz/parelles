@@ -338,6 +338,15 @@ module.exports = {
         ['Un poliedre no té costats, té arestes', 'be|mig'],
         ['L’aresta és la línia que hi ha entre dues cares i el costat la línia del voltant d’un polígon', 'be'],
         ['Els polígons tenen costats i els cossos geomètrics tenen arestes', 'be'],
+        ['L’aresta és en 3D i el costat és en 2D', 'be'],
+        ['Una aresta és a l’espai i un costat és al pla', 'be'],
+        ['Diem aresta quan estem en 3D i diem costat quan estem en 2D', 'be'],
+        ['El costat uneix dos vèrtexs seguint la vora i l’aresta és on es troben dues cares', 'be'],
+        ['L’aresta és del pla i el costat de l’espai', 'fals'],
+        ['L’aresta travessa l’interior del cub', 'fals'],
+        ['El costat és una diagonal del polígon', 'fals'],
+        ['L’aresta no travessa l’interior del cub', 'mig'],
+        ['Un cilindre no té arestes perquè no té segments', 'vague'],
     ],
     'altura-costat': [
         ['L’altura és perpendicular a la base i el costat inclinat no.', 'be'],
@@ -450,6 +459,7 @@ module.exports = {
         ['la piramide te una base i el prisma dos', 'be'],
         ['El prisma té dues bases iguals. La piràmide, no.', 'be'],
         ['Són iguals però la piràmide acaba en un vèrtex', 'be|mig'],
+        ['El prisma té les cares laterals rectangulars i la piràmide les té triangulars', 'be'],
     ],
     'longitud-area-cercle': [
         ['La longitud és la vora i l’àrea és el que hi ha a dins.', 'be'],
@@ -524,6 +534,7 @@ module.exports = {
         ['El cercle no és només la línia', 'mig|be'],
         ['circumferència línia cercle dins', 'mig|vague'],
         ['La circumferència és una línia corba i el cercle és la part de dins', 'be'],
+        ['El cercle és la superfície formada per la circumferència i tots els punts de dins', 'mig'],
     ],
     'cub-ortoedre': [
         ['El cub té totes les arestes iguals i l’ortoedre no.', 'be'],
@@ -600,5 +611,7 @@ module.exports = {
         ['Per saber el volum comptes cubs i per saber l’àrea comptes quadrats', 'be'],
         ['àrea cm2 volum cm3', 'mig|vague'],
         ['Tots els cossos tenen àrea i volum', 'mig|be'],
+        ['L’àrea té dues dimensions i el volum en té tres', 'be'],
+        ['L’àrea en té tres i el volum dues', 'fals'],
     ],
 };

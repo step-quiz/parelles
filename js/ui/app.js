@@ -203,7 +203,9 @@
             caixa.classList.toggle('oberta', !r.hidden);
         } else if (d.tria) {
             st.endevina.tria = Number(d.tria);
-            pinta('[data-seguent]');
+            // sense últim acte, el mode s'acaba quan s'obre l'últim teló
+            if (!p.endevina.final && st.endevina.i === p.endevina.endevinalles.length - 1) C.marca(p.id, 'endevina');
+            pinta('[data-seguent], [data-mode="explica"].btn');
             obreElTelo();
         } else if ('obre' in d) {
             st.endevina.oberta = true;

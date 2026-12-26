@@ -146,7 +146,7 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
     });
     cada('cub-ortoedre', 'la base fa 4 × 4 i l’altura, v; només és un cub quan totes les arestes són iguals', (v, s, t) => {
         const Q = pols(s, 'f0')[0], c = costats(Q), k = c[0] / 4;
-        return quasi(c[1] / k, v, 0.01) && (v === 4 ? /és un cub\.$/.test(t) : t.includes(`4 cm × ${v} cm`) && /no un cub/.test(t));
+        return quasi(c[1] / k, v, 0.01) && (v === 4 ? /és un cub\.$/.test(t) : t.includes(`arestes laterals fan ${v} cm`) && /no és un cub/.test(t));
     });
     cada('area-volum', '4 × 3 × v cubs, i el text diu el volum', (v, s, t) => s.includes(`volum: ${4 * 3 * v} cm³`) && nums(t).includes(12 * v) && pols(s, 'f0').length === 1 && lins(s, 'junta').length === 2 * 3 + 2 * (v - 1) + 2 * 2);
     if (P('prisma-piramide')) ok('prisma-piramide: 100 % és un prisma, 0 % una piràmide i, entremig, cap de les dues coses', /és un prisma\./.test(diu('prisma-piramide', 100)) && /és una piràmide\./.test(diu('prisma-piramide', 0)) && valors(P('prisma-piramide').mira.repte).filter(v => v && v < 100).every(v => /ni un prisma ni una piràmide/.test(diu('prisma-piramide', v))));
@@ -167,6 +167,8 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
         ok('equiangular: tots els angles fan 120°, i només el primer té els costats iguals', E.length === 2 && E.every(q => angles(q).every(a => quasi(a, 120, 0.05))) && E.map(q => Math.max(...costats(q)) - Math.min(...costats(q)) < 0.05).join() === 'true,false');
         const H = pols(D('tresHexagons', 'hexagon-regular-irregular'), 'f0');
         ok('tresHexagons: tots tenen els costats iguals, i només el del mig els angles', H.length === 3 && H.every(q => Math.max(...costats(q)) - Math.min(...costats(q)) < 0.05) && H.map(q => Math.max(...angles(q)) - Math.min(...angles(q)) < 0.1).join() === 'false,true,false');
+        const [R, I] = pols(D('compas', 'hexagon-regular-irregular'), 'f1').map(costats), r = cers(D('compas', 'hexagon-regular-irregular'), 'traç-fi')[0][2];
+        ok('compas: amb l’obertura igual que el radi, sis costats iguals; si és més petita, cinc de curts i l’últim, més llarg', R.length === 6 && R.every(x => quasi(x, r, 0.1)) && I.length === 6 && I.slice(0, 5).every(x => quasi(x, I[0], 0.1) && x < r) && I[5] > r);
     }
     {
         // els 11 desenvolupaments: diferents (també girats i capgirats) i tots es dobleguen en un cub
@@ -183,6 +185,8 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
             }
             return new Set(Object.values(vist).map(t => t[0].map(a => a + 0).join())).size === 6;
         };
+        const poques = [0, 1].map(t => X.cares3(3, 1, 1, t, 0).length); // piràmide i prisma de base triangular
+        ok('prisma-piramide: la piràmide amb menys cares en té 4, i el prisma amb menys cares, 5', poques.join() === '4,5' && [...D('poquesCares', 'prisma-piramide').matchAll(/>(\d) cares</g)].map(m => m[1]).join() === '4,5' && textos('prisma-piramide', p => /triangular té quatre cares\. .*prisma sempre té cinc cares o més/.test(p.endevina.final.r)));
         const L = X.XARXES.map(cel);
         ok('cub-ortoedre: onze desenvolupaments diferents, i tots tanquen un cub', L.length === 11 && L.every(c => c.length === 6 && plega(c)) && new Set(L.map(canon)).size === 11);
         const ar = X.PILOTA, k = p => p.map(a => Math.round(a * 1000)).join(), aristes = new Set(ar.flatMap(c => c.map((p, i) => [k(p), k(c[(i + 1) % c.length])].sort().join('|'))));
@@ -227,7 +231,7 @@ suite('4. Els dibuixos');
     for (const p of PARELLES) {
         const r = p.mira.repte;
         for (let v = r.min; v <= r.max; v += r.pas) mira(`repte ${r.dibuix} ${v}`, Figures.repte(r.dibuix, v, p.A.to, p.B.to));
-        for (const d of p.mira.solapes.concat(p.mira.relacio, p.endevina.endevinalles).map(x => x.dibuix).filter(Boolean).concat(p.endevina.final.dibuix)) if (!Figures.noms.dibuix.includes(d)) mal.push(p.id + ': no hi ha el dibuix ' + d);
+        for (const d of p.mira.solapes.concat(p.mira.relacio, p.endevina.endevinalles).concat(p.endevina.final || []).map(x => x.dibuix).filter(Boolean)) if (!Figures.noms.dibuix.includes(d)) mal.push(p.id + ': no hi ha el dibuix ' + d);
         for (const q of p.endevina.endevinalles) {
             if (q.altre && !Figures.noms.gran.includes(q.altre.gran)) mal.push(p.id + ': no hi ha la figura ' + q.altre.gran);
             if (q.smm && !q.dibuix) mal.push(p.id + ': falta el dibuix de «' + q.diu + '»');
@@ -309,6 +313,12 @@ suite('7. Com ha anat, i quan surt la solució');
                 }
             }
         });
+    // un cop obert l'últim teló: els botons per acabar, si la parella no té últim acte
+    const acaba = PARELLES.filter(p => {
+        const h = Endevina.html(p, { i: p.endevina.endevinalles.length - 1, tria: 0 });
+        return h.includes('data-seguent') !== !!p.endevina.final || (h.includes('data-mode="explica"') && h.includes('data-tornahi')) !== !p.endevina.final;
+    });
+    ok('després de l’última endevinalla, l’últim acte o els botons per acabar', !acaba.length, acaba.map(p => p.id).join(', '));
     ok(`${n} tries: el teló, la paraula i qui treu el cap diuen com ha anat`, !mal.length, mal.slice(0, 6).join('\n        '));
     eq('tres paraules diferents', new Set([X.si, X.mig, X.no]).size, 3);
     const estils = fs.readFileSync(path.join(ARREL, 'css', 'parelles.css'), 'utf8');

@@ -23,7 +23,7 @@ is not given away. Suites 6 and 7 of `tests/parelles.test.js` enforce this; do n
 | Hash | Tab | Behaviour | Module |
 |---|---|---|---|
 | `#mira` (default) | Mira | One poster: two big figures with a card each, what both share, one challenge moved by a slider, two flaps with curious questions, how the two concepts relate. Projector variant for the whiteboard. | `js/ui/mira.js` |
-| `#endevina` | Endevina | A voice behind a stage curtain says what it is («Tinc dues bases iguals. Qui soc?»). The student taps who might be speaking (A, B, both, somebody else); the curtain opens in one of three ways (yes, almost, no), the speaker introduces itself («Sí, soc el cilindre!») and says why. Some acts ask «Sempre, de vegades o mai?». The last act is a curiosity with nothing to guess. | `js/ui/endevina.js` |
+| `#endevina` | Endevina | A voice behind a stage curtain says what it is («Tinc dues bases iguals. Qui soc?»). The student taps who might be speaking (A, B, both, somebody else); the curtain opens in one of three ways (yes, almost, no), the speaker introduces itself («Sí, soc el cilindre!») and says why. Some acts ask «Sempre, de vegades o mai?». The last act, if the pair has one, is a curiosity with nothing to guess. | `js/ui/endevina.js` |
 | `#explica` | Explica | The two figures complain that everybody confuses them; the student types how to tell them apart and **the figures answer in the first person**, without AI: «Sí, tinc un vèrtex.», «Que tinc dues bases iguals? Compta’m les bases.», «I jo? Quantes bases tinc?». Only after three failed sentences can the textbook solution be seen. | `js/ui/explica.js` |
 
 The list marks the modes already done and offers «Copia les meves frases» (clipboard) so that students can hand their sentences
@@ -36,8 +36,8 @@ in elsewhere. No points, no codes, no accounts.
 | `quadrat-rombe` | Quadrat i rombe | `plana` | 2ESO | built |
 | `con-cilindre` | Con i cilindre | `espai` | 2ESO | built |
 | `area-perimetre` | Àrea i perímetre | `mesura` | 1ESO | built |
-| `circumferencia-ellipse` | Circumferència i el·lipse | `plana` | 1ESO | soon |
-| `aresta-costat` | Aresta i costat | `espai` | 2ESO | soon |
+| `circumferencia-ellipse` | Circumferència i el·lipse | `plana` | 1ESO | built |
+| `aresta-costat` | Aresta i costat | `espai` | 2ESO | built |
 | `altura-costat` | Altura i costat inclinat | `mesura` | 1ESO | soon |
 | `hexagon-regular-irregular` | Hexàgon regular i irregular | `plana` | 1ESO | soon |
 | `prisma-piramide` | Prisma i piràmide | `espai` | 2ESO | soon |

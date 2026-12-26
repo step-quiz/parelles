@@ -27,7 +27,7 @@ const CATALEG = require('../data/cataleg.js');
 const FETES = CATALEG.filter(c => fs.existsSync(path.join(ARREL, 'data', 'parelles', c.id + '.js'))).map(c => require('../data/parelles/' + c.id + '.js'));
 
 /** El que l'autor ja ha revisat o ha donat per bo («web»: botons i missatges): va al final (mira docs/REVISIO.md). */
-const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', web: '25 de desembre' };
+const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', web: '25 de desembre' };
 
 /** Talla un text en frases. Una sola paraula («Fet!») va amb la frase que ve, i un forat ({pista}) amb la d'abans. */
 function frases(t) {
@@ -89,7 +89,7 @@ function grupsParella(p) {
         const dib = q.smm ? ['dibuix', q.dibuix, ...tons] : k === 3 ? ['gran', q.altre.gran, q.altre.to] : k === 2 ? ['dues', p.A.gran, p.A.to, p.B.gran, p.B.to] : k ? ['gran', q.gran || p.B.gran, p.B.to] : ['gran', q.gran || p.A.gran, p.A.to];
         return L('Endevinalla ' + (i + 1), [l(`endevina.endevinalles.${i}.diu`, `La veu darrere del teló. Després pregunta: «${q.smm ? X.smm : X.qui}»`), l(`endevina.endevinalles.${i}.per`, `Quan s’obre el teló: «${surt}»`)], dib);
     });
-    endevina.push(L('L’últim acte, una curiositat', [l('endevina.final.p', 'La veu'), l('endevina.final.r', 'Quan s’obre el teló')], ['dibuix', p.endevina.final.dibuix, ...tons]));
+    if (p.endevina.final) endevina.push(L('L’últim acte, una curiositat', [l('endevina.final.p', 'La veu'), l('endevina.final.r', 'Quan s’obre el teló')], ['dibuix', p.endevina.final.dibuix, ...tons]));
     const de = t => (t.val[0] === 'S' ? (t.val[1] === 'S' ? 'AB' : 'A') : 'B');
     const explica = [
         L('La solució dels llibres de text', [l('explica.model', 'Només després de tres frases que no ho expliquen')]),
@@ -212,16 +212,19 @@ function dades() {
 /**
  * Marca les frases que no hi eren abans. A la primera de cada text hi afegeix com era: només la
  * frase que ha canviat, o tot el text si n'han canviat unes quantes. «» vol dir que és nova.
+ * Es compara dins de cada parella: una altra pot fer servir la mateixa frase i no haver canviat.
  */
 function marca(claus, vell) {
     const text = k => k.replace(/_\d+$/, '');
-    const eren = new Set(Object.values(vell)),
-        son = new Set(Object.values(claus).map(c => c.s)),
+    const font = k => k.split('_')[0],
+        perFont = (o, s) => Object.entries(o).reduce((m, [k, x]) => ((m[font(k)] = m[font(k)] || new Set()).add(s(x)), m), {});
+    const eren = perFont(vell, x => x),
+        son = perFont(claus, c => c.s),
         noves = {}; // text → claus noves
-    for (const [k, c] of Object.entries(claus)) if (!eren.has(c.s)) (noves[text(k)] = noves[text(k)] || []).push(c);
+    for (const [k, c] of Object.entries(claus)) if (!eren[font(k)] || !eren[font(k)].has(c.s)) (noves[text(k)] = noves[text(k)] || []).push(c);
     for (const [t, l] of Object.entries(noves)) {
         const abans = Object.keys(vell).filter(v => text(v) === t).map(v => vell[v]);
-        l.forEach((c, i) => (c.abans = i ? null : (l.length > 1 ? abans : abans.filter(s => !son.has(s))).join(' ')));
+        l.forEach((c, i) => (c.abans = i ? null : (l.length > 1 ? abans : abans.filter(s => !son[font(t)].has(s))).join(' ')));
     }
 }
 /** El visor dels artifacts posa data-theme a l'arrel: els colors del mode fosc també li fan cas. */

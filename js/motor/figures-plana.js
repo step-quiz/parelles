@@ -261,17 +261,26 @@
     E.DIBUIX.tresHexagons = function (hA, hB) {
         return svg('dib', 320, 116, 'Tres hexàgons amb tots els costats iguals: només el del mig té també tots els angles iguals', g(hB, pol(equilater(56, 58, 34, 70), 'f0')) + g(hA, pol(equilater(166, 58, 34, 120), 'f0')) + g(hB, pol(equilater(268, 58, 34, 156), 'f0')));
     };
-    /** El radi del compàs hi cap sis vegades. */
+    /** Amb l'obertura del compàs igual que el radi, sis arcs fan la volta justa; si el tanques una mica, l'últim costat surt més llarg. */
     E.DIBUIX.compas = function (hA, hB) {
-        var P = E.hexagon(160, 64, 52),
-            r = cer(160, 64, 52, 'traç-fi');
-        P.forEach(function (p, i) {
+        var R = 46,
+            y = 56;
+        /** k: obertura del compàs respecte del radi. */
+        function volta(x, k, h, peu) {
+            var pas = 2 * Math.asin(k / 2),
+                P = [],
+                r = cer(x, y, R, 'traç-fi'),
+                i,
+                a;
+            for (i = 0; i < 6; i++) P.push([x + R * Math.sin(i * pas), y - R * Math.cos(i * pas)]);
             // un arc de compàs a cada vèrtex, amb el centre al vèrtex anterior
-            var a = Math.atan2(P[(i + 1) % 6][1] - p[1], P[(i + 1) % 6][0] - p[0]),
-                q = P[(i + 1) % 6];
-            r += cam('M' + n(p[0] + 52 * Math.cos(a - 0.22)) + ' ' + n(p[1] + 52 * Math.sin(a - 0.22)) + ' A52 52 0 0 1 ' + n(p[0] + 52 * Math.cos(a + 0.22)) + ' ' + n(p[1] + 52 * Math.sin(a + 0.22)), 'traç-fi') + cer(q[0], q[1], 3.5, 'guia-punt');
-        });
-        return svg('dib', 320, 128, 'Una circumferència amb un hexàgon regular a dins: el costat fa el mateix que el radi', g(hA, pol(P, 'f1')) + g(hB, r) + lin([160, 64], P[0], 'radi-fort') + lin(P[0], P[1], 'radi-fort') + cer(160, 64, 3.5, 'guia-punt') + txt(184, 58, 'r', 17, 'txt-fosc') + txt(210, 96, 'r', 17));
+            for (i = 0; i < 5; i++) {
+                a = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]);
+                r += cam('M' + n(P[i][0] + k * R * Math.cos(a - 0.24)) + ' ' + n(P[i][1] + k * R * Math.sin(a - 0.24)) + ' A' + n(k * R) + ' ' + n(k * R) + ' 0 0 1 ' + n(P[i][0] + k * R * Math.cos(a + 0.24)) + ' ' + n(P[i][1] + k * R * Math.sin(a + 0.24)), 'traç-fi');
+            }
+            return g(h, pol(P, 'f1') + r) + P.map(function (q) { return cer(q[0], q[1], 3.2, 'guia-punt'); }).join('') + (k === 1 ? lin([x, y], P[0], 'radi-fort') + lin(P[0], P[1], 'radi-fort') + txt(x - 11, y - 17, 'r', 16, 'txt-fosc') + txt(x + 32, y - 40, 'r', 16) : lin(P[5], P[0], 'radi-fort')) + cer(x, y, 3.2, 'guia-punt') + txt(x, 126, peu, 15);
+        }
+        return svg('dib', 320, 134, 'Dues circumferències amb un hexàgon a dins. Amb l’obertura del compàs igual que el radi, l’hexàgon és regular; amb una obertura més petita, l’últim costat és més llarg', volta(84, 1, hA, 'regular') + volta(236, 0.92, hB, 'irregular'));
     };
     E.DIBUIX.grupsHexagons = function (hA, hB) {
         function irr(x, y, k, f) {
@@ -343,12 +352,15 @@
             h = Math.sqrt(26 * 26 - u * u);
         return svg('dib', 320, 120, 'Dues circumferències que no es toquen, dues que es toquen en un punt i dues que es tallen en dos punts', un(58, 52, 'cap punt', []) + un(168, 44, 'un punt', [[4, 0]]) + un(268, d, 'dos punts', [[u - d / 2, -h], [u - d / 2, h]]));
     };
-    /** Una tapa rodona no pot caure pel forat; una de quadrada, sí, per la diagonal. */
-    E.DIBUIX.tapa = function (hA, hB) {
+    /** Tres anells de paper, cada cop més prims: tots tenen superfície. */
+    E.DIBUIX.anells = function (hA, hB) {
         return svg(
-            'dib', 320, 132, 'Un cercle, amb la mateixa amplada en totes les direccions, i un quadrat, amb la diagonal més llarga que el costat',
-            g(hB, cer(84, 54, 46, 'f1')) + [0, 60, 120].map(function (a) { return lin([84 - 46 * Math.cos(a * RAD), 54 - 46 * Math.sin(a * RAD)], [84 + 46 * Math.cos(a * RAD), 54 + 46 * Math.sin(a * RAD)], 'radi-fort prim'); }).join('') + txt(84, 124, 'amplades iguals', 14) +
-                g('h-ambre', '<rect class="f1" x="194" y="12" width="84" height="84"/>') + lin([194, 12], [278, 96], 'radi-fort') + lin([194, 96], [278, 96], 'radi-fort') + txt(275, 33, 'diagonal', 13, 'txt-fosc', 'end') + txt(236, 124, 'amplades diferents', 14)
+            'dib', 320, 122, 'Tres anells de paper cada cop més prims: per molt prim que sigui, un anell té superfície',
+            [[58, 24, '1 cm d’ample'], [160, 12, '5 mm d’ample'], [262, 4.8, '2 mm d’ample']].map(function (q) {
+                var x = q[0], d = q[1], R = 42, r = R - d;
+                // una sola peça amb un forat: el cercle gran menys el petit
+                return g(hB, cam('M' + n(x - R) + ' 50 a' + R + ' ' + R + ' 0 1 0 ' + 2 * R + ' 0 a' + R + ' ' + R + ' 0 1 0 ' + -2 * R + ' 0 z M' + n(x - r) + ' 50 a' + n(r) + ' ' + n(r) + ' 0 1 1 ' + n(2 * r) + ' 0 a' + n(r) + ' ' + n(r) + ' 0 1 1 ' + n(-2 * r) + ' 0 z', 'f1')) + txt(x, 114, q[2], 14);
+            }).join('')
         );
     };
     E.DIBUIX.voraIdins = function (hA, hB) {

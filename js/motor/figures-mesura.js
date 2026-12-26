@@ -49,7 +49,7 @@
         return triangle(
             h,
             g(h, lin(TRI[2], m, 'fort')) + lin([28 + 1.75 * K, 146], [28 + 1.75 * K, 158], 'marca-text') + lin([28 + 5.25 * K, 146], [28 + 5.25 * K, 158], 'marca-text'),
-            'Un triangle amb una mitjana: el segment que va del vèrtex de dalt al punt mitjà de la base'
+            'Un triangle amb una mitjana: el segment que va del vèrtex de dalt al punt mig de la base'
         );
     };
 

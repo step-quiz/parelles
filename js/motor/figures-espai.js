@@ -162,14 +162,6 @@
     E.DIBUIX.dosCares = function (hA, hB) {
         return arestaIcostat('dib', 14, hA, hB);
     };
-    /** Un cub i una piràmide, amb el que hi ha de cada cosa. */
-    E.DIBUIX.euler = function (hA, hB) {
-        var c = E.camera({ x: 238, y: 86, e: 20, gir: 20, k: 1 });
-        return svg(
-            'dib', 320, 142, 'Un cub: 6 cares més 8 vèrtexs menys 12 arestes fan 2. Una piràmide: 5 cares més 5 vèrtexs menys 8 arestes fan 2',
-            g(hA, caixa(46, 34, 56, 56, 22, 20)) + txt(82, 122, '6 + 8 − 12 = 2', 17) + g(hB, E.convex(c, E.cares3(4, 46, 74, 0, 45))) + txt(238, 122, '5 + 5 − 8 = 2', 17)
-        );
-    };
 
     // ══ Prisma i piràmide ════════════════════════════════════════════════════
     /** Prisma (t = 1), piràmide (t = 0) o tronc, de base pentagonal, i on cauen els punts de les bases. */
@@ -233,18 +225,12 @@
         });
         return svg('dib', 320, 130, 'Tres piràmides: la de base triangular té 6 arestes; la de base quadrada, 8; la de base pentagonal, 10', r);
     };
-    /** El tetraedre: quatre cares, el mínim per tancar un cos. */
-    E.DIBUIX.tetraedre = function (hA, hB) {
-        var R = 58,
-            c = E.camera({ x: 92, y: 84, e: 22, gir: 0, k: 1 }),
-            s = 46,
-            al = (s * Math.sqrt(3)) / 2,
-            r = '';
-        function t(x, y, amunt) {
-            return pol(amunt ? [[x, y + al], [x + s, y + al], [x + s / 2, y]] : [[x, y], [x + s, y], [x + s / 2, y + al]], 'f1 junt');
+    /** La piràmide i el prisma amb menys cares: els de base triangular. */
+    E.DIBUIX.poquesCares = function (hA, hB) {
+        function cos(x, t) {
+            return E.convex(E.camera({ x: x, y: 88, e: 20, gir: 0, k: 1 }), E.cares3(3, 46, 70, t, 78));
         }
-        r = t(196, 14 + al, true) + t(196 + s / 2, 14 + al, false) + t(196 + s, 14 + al, true) + t(196 + s / 2, 14, true);
-        return svg('dib', 320, 118, 'Una piràmide triangular i les seves quatre cares desplegades', g(hB, E.convex(c, E.cares3(3, R, R * Math.SQRT2, 0, 78)) + r));
+        return svg('dib', 320, 136, 'Una piràmide de base triangular, amb quatre cares, i un prisma de base triangular, amb cinc cares', g(hB, cos(88, 0)) + txt(88, 128, '4 cares', 16) + g(hA, cos(232, 1)) + txt(232, 128, '5 cares', 16));
     };
     E.DIBUIX.grupsPoliedres = function (hA, hB) {
         function cos(m, x, y, R, H, t, f) {

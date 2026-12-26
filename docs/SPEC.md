@@ -64,7 +64,7 @@ One table of traits feeds the three modes. `val: [A, B]` with `S` (always), `V` 
                             | { diu, altre: { nom, gran, to }, val?, per } // somebody else speaks: «un cub», «la capacitat»; val: what A and
                                                                          // B do about it ('N' never, 'V' sometimes; default ['N','N'])
                             | { diu, smm: true, ok: 0|1|2, dibuix, per } ],  // «Sempre, de vegades o mai?»
-              final: { p, r, dibuix } },                                 // last act: a curiosity, nothing to guess
+              final?: { p, r, dibuix } },                                // last act: a curiosity about both things, nothing to guess. Optional
   explica: { model, vague, relacio?: { qui, diu } },
   lector: { mots, expressions, noms, adjs, sols, temes, compara, tapa, anula, ortografia, escriptura, conceptes, negaTot?,
             confusions: [{ si(reading, text), qui, diu, ver? }], millor?: [{ si: [words], qui, diu }] } }
@@ -162,7 +162,9 @@ gets wrong is added there first, then fixed.
   | `no` | «No, soc el con!» | rises, plain background | the chosen one: «Jo no!», «Jo només de vegades!» (it holds sometimes), «Nosaltres no!» |
 
   `mig` = named one of two, or both when it was only one. «Sempre, de vegades o mai?» has only `si` and `no`. Button: «Una altra», then
-  «I l’última», then «I una curiositat»: this is the only progress cue. Last act: question, «Obre el teló», drawing and answer.
+  «I l’última», then «I una curiositat»: this is the only progress cue. Last act: question, «Obre el teló», drawing and answer. A pair without `final`
+  (`aresta-costat`, the owner deleted it) ends with the fifth riddle: its panel carries «Ara, explica-ho tu» and «Torna a jugar», and the mode is marked as
+  done when that curtain opens.
 - **Explica**: chat. Both figures open («Sempre ens confonen. Com ens distingeixes?»), the student's field is indented, «Digues-ho», replies with the
   speaker's icon. Spelling notes are one grey line («S’escriu: vèrtex.»).
 
@@ -183,10 +185,13 @@ through `Figures.afegeix`. A new file has to be listed in `index.html`, in the N
 
 ## 7. Voice: the owner's style
 
-Learned from three reviews (2026-12-25). In `quadrat-rombe` he edited 15 of 73 sentences (11 in Mira, 4 in Endevina) and confirmed the rules drawn from
+Learned from five reviews (2026-12-25 and 26). In `quadrat-rombe` he edited 15 of 73 sentences (11 in Mira, 4 in Endevina) and confirmed the rules drawn from
 them: «Has entès bé el meu estil». In `con-cilindre`, already rewritten with those rules, he edited 15 of 85 (12 in Mira, 3 in Endevina): 4 deleted,
 11 reworded (10 → 14 words on average). In `area-perimetre`, rewritten with everything learned, he edited 8 of 88, all in Mira: none deleted, and longer
-(9 → 17 words on average) because he added **explanations and examples**. **None in Explica, and none in the first person**, in any pair. So:
+(9 → 17 words on average) because he added **explanations and examples**. In `circumferencia-ellipse`, the first pair of lot 2, he edited 10 of 84: 9 in Mira
+and the model answer of Explica; none deleted, and longer again (13 → 17 words on average). In `aresta-costat` he edited 13 of 81: 6 in Mira, the model
+answer, one riddle, and the four sentences of the last act, deleted (the others, 11 → 14 words). That riddle is the only sentence in the first person he
+has ever touched. So:
 
 - **Figures speak in the first person**, like characters: brief, curious, a bit surprised, never teacherly. Keep that tone.
 - **Whenever the site explains something** (Mira, the explanation of each riddle), follow his rules. The assistant's drafts were too terse:
@@ -205,7 +210,23 @@ them: «Has entès bé el meu estil». In `con-cilindre`, already rewritten with
 | «Sometimes» is «no té per què» | «Els angles poden ser rectes o no.» | «Els angles no tenen per què ser de 90°.» |
 | Do not repeat what the student has just seen or done | «Fet! Has redreçat la paret. … Fixa’t que els costats no han canviat gens.» | «Fet!» + one fact |
 | Turn a dry answer into an explanation with a surprise | «No n’hi ha cap.» | «És un efecte 3D… Però són tot rombes!» |
-| Ask complete questions | «Llavors, què canvia?» | «Llavors, com podem diferenciar-los?» |
+| Ask complete questions, and name both things instead of «-los» or «-les» | «Llavors, què canvia?» · «Llavors, com podem diferenciar-les?» | «Com podem distingir una circumferència d’una el·lipse?» |
+| Two lengths are not «iguals»: they measure the same, or have the same length. Give the student something to do | «Per tant, tots els diàmetres són iguals.» | «Per tant, **si dibuixes** un diàmetre, sempre **mesura el mateix** en aquella circumferència.» |
+| Say whose | «Els diàmetres no tenen per què ser iguals.» | «Els diàmetres **d’una el·lipse** no tenen per què ser **de la mateixa longitud**.» |
+| The answer to a question repeats the noun, not «en» or «la de» | «el contorn d’un ou només en té un» | «el contorn d’un ou només té UN **eix de simetria**» |
+| General reason first; then the data, after a colon | «…, i ho pots veure perquè el diàmetre més llarg fa 10 cm i el més curt fa 8 cm.» | «…, i ho pots veure perquè **té diàmetres diferents:** el més llarg fa 10 cm i el més curt fa 8 cm.» |
+| Comma before «però», and a verb on each side | «És una el·lipse però no una circumferència» | «És una el·lipse**, però no és** una circumferència» |
+| After «En canvi», a long reason goes in a sentence of its own | «En canvi, …, perquè un extrem és més punxegut que l’altre.» | «En canvi, …. **El motiu és que** un extrem de l’ou és més «punxegut» que l’altre.» |
+| When a challenge is solved, close with the number that was being compared | «… per tant, és una circumferència.» | «… per tant, és una circumferència. **Tots els diàmetres valen 10 cm.**» |
+| «Sempre podem trobar», not «com a mínim» | «Una el·lipse té com a mínim dos eixos de simetria.» | «En una el·lipse **sempre podem trobar** DOS eixos de simetria.» |
+| «També» marks an inclusion | «Tota circumferència és una el·lipse.» | «Tota circumferència **també** és una el·lipse.» |
+| Say which world we are in: the everyday word, «o sigui», the mathematical one | «És el segment on es troben dues cares d’un poliedre.» | «… **Estem en 3D, o sigui, a l’espai.**» · «… **Estem en 2D, o sigui, al pla.**» |
+| An example is a whole sentence with its verb. Two unrelated examples carry different numbers | «Per exemple, una aresta de 3 cm o un costat de 3 cm.» | «Per exemple, **podem dir que** una aresta **fa** 3 cm, i també afirmar que un costat **fa 4 cm**.» |
+| Close the argument: both premises first, then the evidence | «No. Una aresta és un segment. En canvi, la vora de la base d’un cilindre és una circumferència.» | «No. Una aresta és un segment, **i un cilindre no té cap segment** on es trobin dues cares. En la base d’un cilindre tenim una circumferència.» («on es trobin dues cares» is the assistant's, see REVISIO) |
+| Say where a number comes from | «Els 24 costats s’han ajuntat de dos en dos.» | «Els 24 costats **que hi havia al principi** s’han unit, de dos en dos.» |
+| «Però» only for a real opposition. How something is done: a gerund | «Vaig d’un vèrtex a un altre, però travesso l’interior del cub.» | «Vaig d’un vèrtex a un altre **travessant** l’interior del cub.» |
+| A definition in one go: no «X és de Y: és Z», and no «En canvi» between two definitions | «L’aresta és d’un poliedre: és el segment on es troben dues cares. En canvi, el costat és d’un polígon: és…» | «L’aresta, **en un poliedre, és** el segment on es troben dues cares. El costat d’un polígon **és qualsevol dels** segments que uneixen dos vèrtexs, seguint la vora.» |
+| The last act is about the two things of the pair, and gives its reason | «Sumem les cares i els vèrtexs d’un cub, i en restem les arestes…» («sempre surt 2», with no why) | (nothing) |
 | Call each thing by its mathematical name. A comparison may explain a gesture, never rename an object | «cada bandera» · «és pla i no té volum» | «la figura» · «és una figura plana» · «com si fos un tornavís» |
 | State the concept, not a picture of it | «dins d’un con hi cap aigua!» | «el con és un cos geomètric que té volum» |
 | Every clause has its own verb; contrast in two sentences with «En canvi,» | «Del triangle rectangle ha sortit un con i del rectangle, un cilindre.» | «Girant el triangle ha sortit un con. En canvi, girant el rectangle ha sortit un cilindre.» |
@@ -227,11 +248,18 @@ Hooks he uses: «Fixa’t:», «Una curiositat:» (lower case after the colon), 
 gives two cones; 4 × 4 is the only square whose area and perimeter are the same number), not decoration. A name and a date are not a curiosity: he
 deleted Eudoxus and kept the two cones.
 
-«En canvi» marks **every** contrast between two facts, even if it is already on the same screen. The assistant had replaced it with «i» to avoid
-repeating it, and he put it back. Only avoid it twice in one sentence: «En canvi, aquest altre camp necessita 26 m de tanca, **tot i que** té la mateixa àrea» (his choice).
+«En canvi» marks a contrast between two facts that answer the same question, even if it is already on the same screen. The assistant had replaced it with «i» to
+avoid repeating it, and he put it back. It is **not a connector between parallel sentences**: in round 6 the assistant added it to every model answer and he took
+it out of `aresta-costat` twice (between two definitions, and after an answer that was already closed), leaving the three real contrasts of the pair. It goes after a semicolon too («…; en canvi, l’el·lipse pot tenir un diàmetre més llarg que un altre»). Only avoid it twice in one sentence: «En canvi, aquest altre camp necessita 26 m de tanca, **tot i que** té la mateixa àrea» (his choice).
 
 **Person**: «tu» for instructions and for where to look; the inclusive plural for what anybody does with mathematics («usem quan mesurem», «podem dir»,
 «si volem posar-hi nombres»), and for a shared situation («Tenim un cilindre ple d’aigua»).
+
+**Capitals** on the number or quantifier that decides, and only there: «sempre podem trobar DOS eixos… només té UN eix». He does the same on his other sites («té DUES
+solucions», «el MATEIX pendent», «Agafa TOTS els factors»). One contrast per pair at most: in `con-cilindre` he left «dues bases» and «una sola base» in lower case.
+
+**«Iguals»** is still right for sides, angles, edges and faces, and he left «si té tots els diàmetres iguals» in the same pair. **«En»** is right when its noun is in the
+sentence just before («aquí n’hi ha un de llarg i un de curt», left untouched). Quotes mark an everyday word: «més «punxegut»».
 
 **Superfície / àrea**: *superfície* is the thing, *àrea* is its measure. With a number and a unit, always *àrea*.
 
@@ -242,10 +270,10 @@ When he corrects a claim in Mira, look for the same claim in Explica (`trets`, `
 
 What follows «perquè» must prove exactly what comes before it: unequal diagonals prove «no és un quadrat», not «és un rombe».
 
-**Sentences of his to reuse as templates** (lot 2 was drafted with them, and he has not reviewed it yet): «Tots dos …. Llavors, com podem diferenciar-los?» ·
-«Tot quadrat és un rombe. Un rombe només serà un quadrat si té tots els angles rectes.» · «Mou el control fins que …» · «Són … però no …, i ho pots
-veure perquè …» · «Un con no és mai un cilindre.» In a calculation, write the step that the student would have to guess: «hi ha (60 + 120) : 2 = 90
+**Sentences of his to reuse as templates**: «Totes dues són …. Com podem distingir una … d’una …?» · «Tota circumferència també és una el·lipse. Una el·lipse només
+serà una circumferència si té tots els diàmetres iguals.» · «Mou el control fins que …» · «És …, però no és …, i ho pots veure perquè té … diferents: …» · «Un con
+no és mai un cilindre.» (`quadrat-rombe` keeps the wordings he approved before these: an approved text is never brought up to date with a later rule.) In a calculation, write the step that the student would have to guess: «hi ha (60 + 120) : 2 = 90
 costures», not «dividim 180 entre 2».
 
-The same style, drawn from the reviews of all his sites, was proposed to him on 2026-12-25 as the account skill `estil-textos-mates`. If it is
-listed, read it too; inside this repository, this section wins.
+The same style, drawn from the reviews of all his sites, is in his account skill `estil-textos-mates`. If it is listed, read it too; inside this repository, this
+section wins.
