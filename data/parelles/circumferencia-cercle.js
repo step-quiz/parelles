@@ -89,7 +89,7 @@
             {
                 diu: 'Soc un segment que va des del centre fins a la vora.',
                 altre: { nom: 'un radi', gran: 'radi', to: 'h-lila' },
-                per: 'Podem dibuixar infinits radis, i tots mesuren el mateix. El motiu és que tots els punts de la circumferència són a la mateixa distància del centre.',
+                per: 'Podem dibuixar tants radis com vulguem, i tots mesuren el mateix. El motiu és que tots els punts de la circumferència són a la mateixa distància del centre.',
             },
             { diu: 'Dues circumferències diferents es tallen en dos punts.', smm: true, ok: 1, per: 'O bé es tallen en dos punts, o bé es toquen en un sol punt, o bé no tenen cap punt en comú.', dibuix: 'dosCercles' },
         ],

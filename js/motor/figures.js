@@ -18,8 +18,8 @@
  *      que fan servir les variables del to que toca (classe h-blau, h-lila…; css/tokens.css).
  *      Script clàssic; amb Node, s'exporta (tests).
  *      Aquí hi ha les peces de dibuix i els dibuixos de les tres primeres parelles. Els de les
- *      altres són a figures-plana.js, figures-espai.js i figures-mesura.js, que s'hi afegeixen
- *      amb Figures.afegeix(funció) i reben les mateixes peces.
+ *      altres són a figures-plana.js, figures-espai.js, figures-mesura.js, figures-poligons.js i
+ *      figures-segments.js, que s'hi afegeixen amb Figures.afegeix(funció) i reben les mateixes peces.
  * DEPENDÈNCIES: cap
  * ============================================================================
  */
@@ -28,7 +28,7 @@
     var api = fabrica();
     if (typeof module === 'object' && module.exports) {
         module.exports = api;
-        ['plana', 'espai', 'mesura'].forEach(function (b) {
+        ['plana', 'espai', 'mesura', 'poligons', 'segments'].forEach(function (b) {
             api.afegeix(require('./figures-' + b + '.js'));
         });
     } else arrel.Figures = api;

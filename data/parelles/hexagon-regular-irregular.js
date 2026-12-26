@@ -48,7 +48,7 @@
         },
         { id: 'tot', val: ['S', 'N'], diu: 'tinc tots els costats iguals i tots els angles iguals', nega: 'no tinc tots els costats i tots els angles iguals alhora', pregunta: 'Com són els meus costats i els meus angles?', contra: 'I els meus?', pista: 'Mira’m bé els costats i els angles.' },
         { id: 'concau', val: ['N', 'S'], possible: true, diu: 'puc tenir un angle de més de 180°', nega: 'no puc tenir cap angle de més de 180°', pregunta: 'Puc tenir un angle de més de 180°?', contra: 'I jo?', pista: 'Pensa en un hexàgon amb un vèrtex que apunta cap endins.' },
-        { id: 'eixos', val: ['S', 'N'], diu: 'tinc sis eixos de simetria', nega: 'no tinc sis eixos de simetria', pregunta: 'Quants eixos de simetria tinc?', contra: 'I jo?', pista: 'Pensa de quantes maneres em pots doblegar per la meitat.' },
+        { id: 'eixos', val: ['S', 'N'], diu: 'tinc sis eixos de simetria', nega: 'no tinc sis eixos de simetria', pregunta: 'Quants eixos de simetria tinc?', contra: 'I jo?', pista: 'Pensa de quantes maneres diferents em pots doblegar per la meitat, de manera que els costats encaixin bé.' },
         { id: 'triangles', val: ['S', 'N'], diu: 'tinc diagonals que em divideixen en sis triangles equilàters', nega: 'no tinc diagonals que em divideixin en sis triangles equilàters', pregunta: 'Què surt si em traces les tres diagonals més llargues?', contra: 'I a mi?', pista: 'Traça’m les tres diagonals més llargues.' },
     ],
     mira: {
@@ -156,7 +156,7 @@
             ['120 graus', 's120'], ['720 graus', 's720'], ['cap endins', 'concau'], ['cap a dins', 'concau'], ['mal fet', 'tort'], ['mateixa mida', 'igual'], ['mateixa mesura', 'igual'], ['mateix nombre de', 'igual'], ['fan el mateix', 'igual'], ['mesuren el mateix', 'igual'], ['mesuren igual', 'igual'],
         ],
         noms: { angle: 'compta', costat: 'compta', vertex: 'compta', eix: 'compta' },
-        adjs: { igual: true, diferent: true, s120: 'angle', s720: 'angle', snoes: 'angle', varia: true, gran: true, petit: true, llarg: 'costat' },
+        adjs: { igual: true, diferent: true, s120: 'angle', s720: 'angle', saltre: 'angle', snoes: 'angle', varia: true, gran: true, petit: true, llarg: 'costat' },
         sols: { totigual: 1, fallauna: 1, concau: 1, hexagons: 1, striangles: 1 },
         temes: { angle: 'angles', costat: 'costats', eix: 'eixos' },
         compara: { angle: 'angles', costat: 'costats', eix: 'eixos' },
@@ -164,7 +164,7 @@
         escriptura: { angul: 'angle', anguls: 'angles', angulo: 'angle', angulos: 'angles', lado: 'costat', lados: 'costats', vertice: 'vèrtex', vertices: 'vèrtexs', arestes: 'costats', aresta: 'costat' },
         conceptes: {
             'costat:igual': ['costats', 1], 'costat:diferent': ['costats', -1], 'costat:varia': ['costats', -1], 'costat:gran': ['costats', -1], 'costat:petit': ['costats', -1], 'costat:llarg': ['costats', -1], 'costat:6': ['sis', 1], 'costat:5': ['sis', -1], 'costat:7': ['sis', -1], 'costat:8': ['sis', -1],
-            'angle:igual': ['angles', 1], 'angle:diferent': ['angles', -1], 'angle:varia': ['angles', -1], 'angle:gran': ['angles', -1], 'angle:petit': ['angles', -1], 'angle:s120': ['angles', 1], 'angle:s720': ['suma', 1], 'angle:snoes': ['suma', -1], 'angle:6': ['sis', 1], 'vertex:6': ['sis', 1],
+            'angle:igual': ['angles', 1], 'angle:diferent': ['angles', -1], 'angle:varia': ['angles', -1], 'angle:gran': ['angles', -1], 'angle:petit': ['angles', -1], 'angle:s120': ['angles', 1], 'angle:s720': ['suma', 1], 'angle:saltre': ['suma', -1], 'angle:snoes': ['suma', -1], 'angle:6': ['sis', 1], 'vertex:6': ['sis', 1],
             totigual: ['tot', 1], fallauna: ['tot', -1], hexagons: ['sis', 1], striangles: ['triangles', 1], concau: ['concau', 1], 'eix:6': ['eixos', 1],
         },
         confusions: [

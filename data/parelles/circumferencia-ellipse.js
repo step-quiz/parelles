@@ -57,7 +57,7 @@
             nega: 'puc tenir només dos eixos de simetria',
             nom: 'els eixos de simetria',
             pregunta: 'Quants eixos de simetria tinc?',
-            pista: 'Pensa de quantes maneres em pots doblegar per la meitat.',
+            pista: 'Pensa de quantes maneres diferents em pots doblegar per la meitat, de manera que les dues meitats encaixin bé.',
             matis: 'Però si en tinc infinits, també soc una circumferència.',
         },
     ],

@@ -25,15 +25,15 @@
         for (var i = 0; i < p.trets.length; i++) if (p.trets[i].id === id) return p.trets[i];
         return null;
     }
-    /** Qui compleix sempre el tret: 0 A, 1 B, 2 tots dos, 3 cap. */
-    function quiSempre(t) {
-        var a = t.val[0] === 'S',
-            b = t.val[1] === 'S';
+    /** Qui compleix sempre el tret: 0 A, 1 B, 2 tots dos, 3 cap. Amb nega, qui no el compleix mai («No soc mai…»). */
+    function quiSempre(t, nega) {
+        var a = t.val[0] === (nega ? 'N' : 'S'),
+            b = t.val[1] === (nega ? 'N' : 'S');
         return a && b ? 2 : a ? 0 : b ? 1 : 3;
     }
     /** Si l'endevinalla cita un tret, la solució surt de la taula: no s'escriu a mà. */
     function solucio(p, q) {
-        return q.smm ? q.ok : q.altre ? 3 : quiSempre(tret(p, q.tret));
+        return q.smm ? q.ok : q.altre ? 3 : quiSempre(tret(p, q.tret), q.nega);
     }
     /** 'mig': ha dit un dels dos i eren tots dos, o ha dit tots dos i només era un. */
     function resultat(p, q, tria) {
@@ -44,7 +44,8 @@
     }
     /** Quan parla algú altre no hi ha cap tret de la taula: ho diu l'endevinalla (val), i si no, mai. */
     function valor(p, q, i) {
-        return (q.tret ? tret(p, q.tret).val : q.val || ['N', 'N'])[i];
+        var v = (q.tret ? tret(p, q.tret).val : q.val || ['N', 'N'])[i];
+        return q.nega && v !== 'V' ? (v === 'S' ? 'N' : 'S') : v;
     }
     function errors(p) {
         var e = [],
@@ -74,7 +75,7 @@
             if (!!q.tret + !!q.altre + !!q.smm !== 1) e.push(on + ': ha de portar un tret, algú altre o «smm», i només una de les tres coses');
             else if (q.tret) {
                 hiEs(q.tret, on);
-                if (tret(p, q.tret) && quiSempre(tret(p, q.tret)) === 3) e.push(on + ': cap dels dos no ho compleix sempre; cal dir qui és (altre)');
+                if (tret(p, q.tret) && quiSempre(tret(p, q.tret), q.nega) === 3) e.push(on + ': cap dels dos no ho compleix sempre; cal dir qui és (altre)');
             } else if (q.altre && !(q.altre.nom && q.altre.gran && q.altre.to)) e.push(on + ': falta el nom, el dibuix o el to de qui parla');
             else if (q.altre && (valor(p, q, 0) === 'S' || valor(p, q, 1) === 'S')) e.push(on + ': si ho compleix sempre un dels dos, no pot parlar algú altre');
             else if (q.smm && [0, 1, 2].indexOf(q.ok) < 0) e.push(on + ': no té resposta');

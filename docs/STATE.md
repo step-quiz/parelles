@@ -7,8 +7,8 @@ Agent memory. English. Update on every change. Spec: [`SPEC.md`](SPEC.md); where
 | Lot | Content | State |
 |---|---|---|
 | 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | all texts approved by the owner; **online since 2026-12-25** at https://parelles.step-quiz.net |
-| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and online; `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide`, the same day, and online too. The last four (`longitud-circumferencia-area-cercle`, `circumferencia-cercle`, `cub-ortoedre`, `area-volum`) approved that evening: **lot 2 is finished**, in `PARELLES-dotze-parelles.zip`. Nothing says «Aviat» any more |
-| 3 | The remaining 25 pairs of the approved catalogue (list below) | not started |
+| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and online; `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide`, the same day, and online too. The last four (`longitud-circumferencia-area-cercle`, `circumferencia-cercle`, `cub-ortoedre`, `area-volum`) approved that evening and online since 19:38 UTC (commit `e6e5a03`): **lot 2 is finished**. Nothing says «Aviat» any more |
+| 3 | The remaining 24 pairs of the approved catalogue, in five groups (list below) | group 1 (`quadrat-rectangle`, `equilater-isosceles`, `radi-diametre`, `diametre-corda`) approved 2026-12-26, in `PARELLES-setze-parelles.zip`. A fifth pair, `rombe-romboide`, was built and he removed it |
 
 ## Decisions taken by the owner (artifact «Proposta de Parelles»)
 
@@ -21,6 +21,7 @@ Artifact: https://claude.ai/artifact/QLmqnV3gEK9gKWLG8yAUFU (slug `bd04f482-fd22
 - C1 first batch of 12 pairs as proposed. **C2 rejected**: no printed sheet to collect students' sentences.
 - D1 deep links and projector mode from lot 1. D2 no points and no code; three marks per pair and «Copia les meves frases».
 - E1 work in lots; the user reviews every text sentence by sentence before a lot is published.
+- **«Rombe i romboide» is out** (2026-12-26, after seeing it built): «elimina rombe i romboide, perquè no m'agrada, no el vull». Do not propose it again, nor any other pair with the word *romboide*.
 - 2026-12-26: the site is stop 4 of the teachers' tour (`https://step-quiz.net/tour`, `operacions/tour.html`); `_headers` lets `https://step-quiz.net`
   show it in a frame. Before that, the stop was a grey error page.
 
@@ -140,6 +141,23 @@ counts as approved because he said so. He had uploaded the ZIP of round 9 at 19:
 - Reader: his words «longitud, amplada i altura», «rectangle», «ortoedre», «gruix». It said no to «a l’àrea hi caben quadrats d’1 cm²», almost his own sentence: fixed (`hicap` is hidden by what fits).
   1,515 sentences now; the replies to the earlier ones did not change.
 
+Round 11 (2026-12-26, night): «Comencem el lot 3. Què he de fer, jo?». The assistant chose the order (figures first, then what is about space and measurement) and built group 1:
+
+- Two drawing files, `figures-poligons.js` and `figures-segments.js`, and suite «3 ter», which measures them. Romboide by his own definition (SPEC §7).
+- Reader. 250 sentences written after the pairs were built gave 12 bad replies; three later batches (120, 80 and 110, in the voice of a student: no accents, «xq», Spanish, fragments), 7, 2 and 7. All fixed and kept: 1,481
+  sentences in `tests/frases-noves.js`, 871 with a verdict in `tests/frases.js`. The new rules are in SPEC §4. The replies to the sentences of the twelve published pairs did not change, except «Sí, **a** tots dos ens mesuren…» (it lacked
+  the «a») and one «El regular té costats de 3 cm i de 5 cm», now neutral.
+- Four new interface sentences (`docs/REVISIO.md`), pending his review.
+- The titles of the posters were cut between 540 and 660 px («Circumferència» on a tablet), also on the published site: fixed, it goes in the next ZIP.
+- The catalogue mixes the new pairs with the old ones, so that two similar posters are never together.
+
+Round 12 (2026-12-26, late evening): «Revisa artifact». 15 edits in four of the five pairs of group 1; the fifth, removed (see the decisions). No mathematical error. What the assistant did next:
+
+- All 15 applied (typesetting only: ’). Answers in a dialog: `radi-diametre`, which had 5 edits but not the button, counts as reviewed; two of his corrections go to the same claim in other pairs (4 sentences, `docs/REVISIO.md`); group 2 goes ahead.
+- `equilater-isosceles.mira.solapes.0.r` has 41 words after his edit: the test of 40 words lists it as his (`SEUS`).
+- Reader: his «alguns costats iguals», which it read as «all of them». No reply to the 4,358 earlier sentences of the sixteen pairs changed.
+- The removed pair took with it its drawings (`familia`, `inscrita`, `puntsMitjos`…), its tests and its 173 sentences of the reader. The rules of the reader it had brought (`costats`, `duesMides`, `saltre`) stay: other pairs use them.
+
 Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbENZPCn8vrM8KS (slug `8e288ad5-e975-48cd-a504-09b504c3e8b9`)
 (rebuild and republish after changes).
 
@@ -177,7 +195,7 @@ pair, and runs the whole suite on the result (the path of that staged copy is it
 folder over a fresh clone and run `scripts/fes_zip.py` of the owner's account skill `web-step-quiz` there: the ZIP carries only what differs from `main`, and the
 script prints the numbered steps he wants with every delivery. `eines/z1.js` checks the clone in a browser (`VIVES=<approved ids>`; the rest must say «Aviat»).
 
-Uploaded by him so far: the three pairs of lot 1; the two approved on 2026-12-26 (`circumferencia-ellipse`, `aresta-costat`); and on 2026-12-25 `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
+Not uploaded yet: `PARELLES-setze-parelles.zip` (round 12). Uploaded by him so far: all twelve pairs of lots 1 and 2 (last ZIP, 2026-12-26 at 19:38 UTC, commit `e6e5a03`: repository = project at that moment). On 2026-12-25 he uploaded `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
 a false sentence such as «Cap rombe és un quadrat»). Checked the next day file by file: repository = ZIP, workflows green, site serving it.
 
 Cloudflare Pages: connected to the repository, no framework, no build command, no output directory, custom domain `parelles.step-quiz.net`. It publishes
@@ -185,18 +203,26 @@ every commit of `main`.
 
 ## Snapshot
 
-The repository wins for what is online. The artifact «Proposta de Parelles» keeps a full copy of the project, **including lot 2**, under `copia/`
+The repository wins for what is online. The artifact «Proposta de Parelles» keeps a full copy of the project, **including the pairs he has not reviewed yet**, under `copia/`
 (`read_file`; names without a known extension carry an extra `.txt`, a leading dot becomes `punt-`), plus the agent's own checks in
 `copia/eines/` (Playwright walkthroughs; `llegeix.js` prints what the figures answer to every test sentence).
 
 ## Pending
 
-- Owner: upload `PARELLES-dotze-parelles.zip`.
-- Lot 3 only when he asks for it.
+- Owner: upload `PARELLES-setze-parelles.zip`.
+- Assistant: build group 2 (he said yes in the dialog of round 12).
+
+## Order of lot 3 (the assistant's plan, 2026-12-26; he may change it)
+
+1. quadrat-rectangle, equilater-isosceles, radi-diametre, diametre-corda (approved 2026-12-26)
+2. convex-concau, recta-segment, secants-perpendiculars, complementaris-suplementaris, iguals-semblants
+3. poliedre-revolucio, piramide-con, cercle-esfera, piramide-tetraedre, cara-base
+4. volum-capacitat, metre-metre-quadrat, magnitud-unitat, massa-pes, area-lateral-total
+5. mediatriu-bisectriu, gir-simetria, central-inscrit, altura-generatriu, rao-longituds-arees
 
 ## Catalogue for lot 3 (approved with C1; ids are stable)
 
-Plana: quadrat-rectangle, rombe-romboide, equilater-isosceles, convex-concau, radi-diametre, diametre-corda, recta-segment,
+Plana: quadrat-rectangle, equilater-isosceles, convex-concau, radi-diametre, diametre-corda, recta-segment,
 secants-perpendiculars, complementaris-suplementaris, central-inscrit, iguals-semblants, mediatriu-bisectriu, gir-simetria.
 Espai: poliedre-revolucio, piramide-con, cercle-esfera, altura-generatriu, piramide-tetraedre, cara-base.
 Mesura: volum-capacitat, metre-metre-quadrat, magnitud-unitat, area-lateral-total, rao-longituds-arees, massa-pes.

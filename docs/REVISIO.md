@@ -13,12 +13,20 @@ Parelles, frase per frase» (see `docs/STATE.md`) before a lot is published. If 
 | `altura-costat` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
 | `hexagon-regular-irregular` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
 | `prisma-piramide` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
-| `longitud-circumferencia-area-cercle` | 2026-12-25 | 2026-12-26 | 2026-12-26 | in the ZIP of the twelve pairs |
-| `circumferencia-cercle` | 2026-12-25 | 2026-12-26 | 2026-12-26 | in the ZIP of the twelve pairs |
-| `cub-ortoedre` | 2026-12-25 | 2026-12-26 | 2026-12-26 | in the ZIP of the twelve pairs |
-| `area-volum` | 2026-12-25 | 2026-12-26 | 2026-12-26 | in the ZIP of the twelve pairs |
+| `longitud-circumferencia-area-cercle` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
+| `circumferencia-cercle` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
+| `cub-ortoedre` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
+| `area-volum` | 2026-12-25 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
+| `quadrat-rectangle` | 2026-12-26 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
+| `equilater-isosceles` | 2026-12-26 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
+| `radi-diametre` | 2026-12-26 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
+| `diametre-corda` | 2026-12-26 | 2026-12-26 | 2026-12-26 | 2026-12-26 |
 
 The texts of the interface (`js/ui/textos.js`) were approved on 2026-12-25, and the three added later for lot 2 (`conversa.iQueAMi`, `conversa.iAMiCurt`, `mira.perque`) on 2026-12-26.
+The four added with lot 3 (`conversa.siATots`, `conversa.iATots`, `conversa.iJoTampoc`, `conversa.joTampoc`) were on the page with the mark «nova», and he left them as they were (2026-12-26).
+
+Four sentences of approved pairs changed on 2026-12-26 because he had corrected the same claim in a new pair, with his yes in a dialog: `trets.eixos.pista` of `quadrat-rectangle`, `hexagon-regular-irregular` and
+`circumferencia-ellipse` (there «de manera que les dues meitats encaixin bé», since they have no sides), and riddle 4 of `circumferencia-cercle` («tants radis com vulguem»).
 
 ## Historical claims made in the texts
 
@@ -87,3 +95,18 @@ has to be a mathematical fact.
 - `area-volum`: the two big figures are a rectangle of 4 × 3 small squares and a cuboid of 4 × 3 × 2 small cubes on the same base (his request, 2026-12-26: never a square and a cube there). The units of the
   conclusion, 1 cm² and 1 cm³, are a square and a cube by definition. «Té la mateixa àrea que 12 quadrats d’1 m de costat junts», not «hi caben 12 quadrats» (false for a wall 0.5 m high). 2 × 2 × 2 has 8 cm³ and
   24 cm²; 7 × 1 × 1 has 7 cm³ and 30 cm².
+
+### Lot 3, group 1 (reviewed 2026-12-26)
+
+Every number below is computed again by suite «3 ter» of `tests/parelles.test.js` from the drawing.
+
+- `quadrat-rectangle`: a square is a rectangle (inclusive). Diagonals of a v × 4 rectangle meet at 2·atan(4/v), rounded to degrees («uns»), 90° only for v = 4. Grid of 2 × 2: 5 squares and 9 rectangles, the 5
+  squares among them. Frame with equal opposite sides, 68 × 51 cm: diagonals 85 and 85, or 97 and 71 when skewed (97² + 71² = 2 · (68² + 51²), parallelogram law). The question gives «costats oposats iguals» because
+  equal diagonals alone do not make a rectangle (an isosceles trapezium has them). «Cap angle no és recte»: in a parallelogram one right angle makes the four of them right.
+- `equilater-isosceles`: an equilateral triangle is isosceles. Nine equal sticks: 4-4-1 and 3-3-3 (2-2-5 does not close, since 2 + 2 < 5). An isosceles triangle with a 60° angle is equilateral, wherever that angle is (both
+  cases are in the text). Third side of the challenge: 10·sin(v/2) cm. The three heights are equal only in the equilateral one; an isosceles triangle always has two equal.
+  His edits: «alguns costats iguals» for what both share (true with two and with three), and «de manera que els costats encaixin bé» in the hint about folding: without it, a rectangle can be folded in half in infinitely many ways.
+- `radi-diametre`: «radi» is the segment and also its length, as in his 1r 6.2. Six coins around an equal one: centres at distance 2r, six equilateral triangles, 6 · 60° = 360°, so *exactly* six. Two parallel tangents are one
+  diameter apart (the plate between two books). «Un diàmetre mesura més que un radi» is «de vegades»: always in the same circumference, but a radius of 5 cm is longer than a diameter of 4 cm.
+- `diametre-corda`: a diameter is a chord. Chord at distance d from the centre with r = 5: 2·√(25 − d²) = 9.8, 9.2, 8 and 6 cm. Three straight cuts: 6 pieces if they share one point, 7 (the most) if they meet in three different points inside. The corner of
+  a sheet on the circumference marks a diameter, and the last act proves it with two isosceles triangles: 180° : 2 = 90°. «Una corda mesura més que un diàmetre» (same circumference): never, by the triangle inequality with the two radii.

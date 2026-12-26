@@ -48,6 +48,7 @@ svg {
     stroke: none;
 }
 .taca .traç,
+.taca .seg,
 .taca .fort {
     fill: none;
     stroke: var(--ombra-figura);
@@ -324,6 +325,115 @@ svg {
 }
 .plat-clar {
     fill: var(--clar);
+}
+
+/* Radi, diàmetre i corda: el color és del segment, i la circumferència només acompanya */
+.seg {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+.seg.prim {
+    stroke-width: 5.5;
+}
+
+/* Quadrilàters i triangles */
+.diagonal.forta {
+    stroke: var(--clar);
+    stroke-width: 2.4;
+    stroke-dasharray: none;
+}
+.radi-fort.clar {
+    stroke: var(--clar);
+}
+.radi-fort.tall {
+    stroke-dasharray: 8 9;
+}
+.aro {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 4;
+}
+/* com era abans de doblegar-la */
+.contorn {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.8;
+    stroke-dasharray: 5 5;
+}
+.gir {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.vel {
+    fill-opacity: 0.72;
+}
+.mescla {
+    fill-opacity: 0.6;
+}
+.vora {
+    stroke: var(--text-suau);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+.vora-forta {
+    stroke: var(--c);
+    stroke-width: 5;
+    stroke-linejoin: round;
+}
+/* la vora d'un grup de figures (la classe «barra» no serveix per a un rectangle: a css/parelles.css és la barra de dalt) */
+.limit {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 3;
+}
+.marca-tinta {
+    fill: none;
+    stroke: var(--fosc);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+}
+.marca-tinta.plena {
+    stroke-width: 5;
+}
+.barra.prima {
+    stroke-width: 3;
+}
+.barra.gran {
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+.barra.discontinua {
+    stroke-dasharray: 9 8;
+}
+.basto {
+    stroke: var(--c);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+.marca-text.prima {
+    stroke-width: 2;
+}
+.fil.gros {
+    stroke-width: 4.5;
+}
+.punt-text {
+    fill: var(--text);
+}
+.tall-pizza {
+    stroke: var(--fosc);
+    stroke-width: 2.6;
+}
+.paper {
+    fill: var(--clar);
+    fill-opacity: 0.55;
+    stroke: var(--text-suau);
+    stroke-width: 2;
+    stroke-linejoin: round;
 }
 
 /* Els reptes */
