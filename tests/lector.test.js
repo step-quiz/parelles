@@ -45,7 +45,7 @@ suite('3. Al revés no val');
         'aresta-costat': ['L’aresta és d’un polígon i el costat és d’un poliedre.', 'El costat és on es troben dues cares i l’aresta no.'],
         'hexagon-regular-irregular': ['L’irregular té tots els costats iguals i el regular no.', 'El regular té els angles diferents i l’irregular els té tots iguals.'],
         'prisma-piramide': ['El prisma té una sola base i la piràmide en té dues.', 'Les cares laterals del prisma són triangles i les de la piràmide, rectangles.'],
-        'longitud-area-cercle': ['La longitud és πr² i l’àrea és 2πr.', 'L’àrea del cercle és la vora i la longitud de la circumferència és la superfície.'],
+        'longitud-circumferencia-area-cercle': ['La longitud és πr² i l’àrea és 2πr.', 'L’àrea del cercle és la vora i la longitud de la circumferència és la superfície.'],
         'circumferencia-cercle': ['El cercle és la línia i la circumferència és tot el que hi ha a dins.', 'La circumferència es mesura en cm² i el cercle en cm.'],
         'cub-ortoedre': ['L’ortoedre té totes les arestes iguals i el cub no.', 'Les cares de l’ortoedre són quadrades i les del cub no.'],
         'area-volum': ['L’àrea mesura l’espai que ocupa un cos i el volum mesura una superfície.', 'L’àrea va en cm³ i el volum en cm².'],
@@ -131,6 +131,15 @@ suite('5. El que contesten les figures');
         const t = Object.fromEntries(p.trets.map(x => [x.id, x]));
         eq(`${id}: «${frase}»${intent > 1 ? ' (segon cop)' : ''}`, text(parla(p, frase, intent)), esperat(t).map(([qui, diu]) => `${qui}: ${diu}`).join(' / '));
     }
+    // «longitud del cercle», «àrea de la circumferència»: la figura entén la frase i diu de qui és cada mesura
+    const cerc = PARELLES.find(p => p.id === 'longitud-circumferencia-area-cercle');
+    if (cerc) for (const [k, frase] of [[0, 'La longitud del cercle és 2πr i l’àrea és πr²'], [1, 'L’àrea de la circumferència és πr² i la longitud és 2πr']]) {
+        const l = parla(cerc, frase, 1).filter(x => cerc.lector.millor.some(m => x.diu.includes(m.diu)));
+        ok(`${cerc.id}: «${frase}» → «${cerc.lector.millor[k].diu}»`, l.length === 1 && l[0].qui === cerc.lector.millor[k].qui && l[0].diu.includes(cerc.lector.millor[k].diu));
+    }
+    // «I a mi em mesuren», però «I jo em multiplico»
+    const malament = PARELLES.flatMap(p => FRASES[p.id].map(x => x[0]).concat(NOVES[p.id].falses, NOVES[p.id].certes).flatMap(f => [1, 2].map(i => text(parla(p, f, i))).filter(x => /\bjo (no )?em \S+en\b/i.test(x))));
+    ok('ningú no diu «I jo em mesuren…»', !malament.length, malament.slice(0, 3).join(' | '));
 }
 
 suite('6. Cap figura no dona la raó a una frase falsa');
@@ -154,6 +163,26 @@ suite('6. Cap figura no dona la raó a una frase falsa');
         enteses += certes.filter(f => !/^vague$/.test(Lector.llegeix(f, p).ver) && !Lector.llegeix(f, p).senseVerb).length;
     }
     ok(`n'entén ${enteses} de les ${total} certes (com a mínim, el 90 %)`, enteses >= total * 0.9);
+}
+
+suite('7. «Un té… i l’altre…» no diu quin és quin: ningú no ho nega');
+{
+    // cada tret que tenen de manera diferent, en tercera persona i sense dir de qui és
+    const VERB = { tinc: 'té', soc: 'és', surto: 'surt', faig: 'fa', vaig: 'va', puc: 'pot', dic: 'diu', acabo: 'acaba', giro: 'gira', mesuro: 'mesura', compto: 'compta', ocupo: 'ocupa', depenc: 'depèn', necessito: 'necessita', travesso: 'travessa', em: 'es', multiplico: 'multiplica', calculen: 'calcula', mesuren: 'mesura', trobes: 'troba', tenen: 'té' };
+    const tercera = s => s.split(' ').map(m => VERB[m] || m).join(' ');
+    let n = 0;
+    const neguen = [];
+    for (const p of PARELLES)
+        for (const t of p.trets.filter(x => !x.feble && x.nega && x.val[0] !== x.val[1])) {
+            const r = p.trets.find(x => x.id === [].concat(t.revers || [])[0]);
+            for (const y of ['no', tercera(t.nega)].concat(r ? tercera(r.diu) : []))
+                for (const f of [`Un ${tercera(t.diu)} i l’altre ${y}`, `${p.A.El} i ${p.B.el} es diferencien perquè un ${tercera(t.diu)} i l’altre ${y}`]) {
+                    n++;
+                    const x = Lector.llegeix(f, p);
+                    if (x.ver === 'fals' || Resposta.conversa(p, x, 1, T).some(c => /^(I q|Q)ue /.test(c.diu))) neguen.push(`${p.id}: ${f}`);
+                }
+        }
+    ok(`${n} frases, fetes amb els trets de cada parella`, !neguen.length, neguen.slice(0, 5).join('\n        '));
 }
 
 finish('LECTOR');

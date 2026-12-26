@@ -575,12 +575,53 @@ input[type='range']::-moz-range-thumb {
     border-color: transparent;
     background: var(--panell);
 }
+/* la caixa retalla el que en surt: el requadre del focus va per dins */
+.solapa button:focus-visible {
+    outline-offset: -5px;
+    border-radius: 16px;
+}
 .solapa-r {
     padding: 0 15px 15px;
 }
 .solapa-r .solapa-dib {
     max-width: 380px;
     margin: 2px auto 10px;
+}
+
+/* «Saps per què?»: una solapa dins de «Tots dos», per a qui en vulgui saber més */
+.comuns .solapa {
+    margin-top: 9px;
+    border-width: 2px;
+    border-radius: 14px;
+}
+.comuns .solapa h3 {
+    font-size: 1em;
+}
+.comuns .solapa button {
+    min-height: 52px;
+    padding: 8px 10px 8px 13px;
+}
+.comuns .solapa button:focus-visible {
+    outline-color: currentColor;
+    border-radius: 13px;
+}
+.comuns .solapa small {
+    display: block;
+    font-size: 1em;
+    font-weight: 500;
+}
+.comuns .solapa:not(.oberta) i {
+    background: var(--tinta-inv);
+}
+.comuns .solapa:not(.oberta) i::before,
+.comuns .solapa:not(.oberta) i::after {
+    background: var(--tinta);
+}
+.comuns .solapa.oberta {
+    color: var(--text);
+}
+.comuns .solapa-r {
+    padding: 0 13px 13px;
 }
 
 /* Com es relacionen */
@@ -972,6 +1013,9 @@ input[type='range']::-moz-range-thumb {
     .comuns ul {
         display: flex;
         flex-wrap: wrap;
+    }
+    .comuns .sencer {
+        flex-basis: 100%;
     }
     .relacio {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

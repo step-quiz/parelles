@@ -7,7 +7,7 @@ Agent memory. English. Update on every change. Spec: [`SPEC.md`](SPEC.md); where
 | Lot | Content | State |
 |---|---|---|
 | 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | all texts approved by the owner; **online since 2026-12-25** at https://parelles.step-quiz.net |
-| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and delivered. **The other seven are not reviewed yet, so they are not in the repository**: the site there still says «Aviat» |
+| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and online; `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide` approved the same day and delivered in a ZIP. **The other four (`longitud-circumferencia-area-cercle`, `circumferencia-cercle`, `cub-ortoedre`, `area-volum`) are not reviewed yet, so they are not in the repository**: the site there says «Aviat» |
 | 3 | The remaining 25 pairs of the approved catalogue (list below) | not started |
 
 ## Decisions taken by the owner (artifact «Proposta de Parelles»)
@@ -107,6 +107,29 @@ reported (the cylinder, see `docs/REVISIO.md`). What the assistant did next:
 - Reader: his words «en 3D», «en 2D», «a l’espai», «al pla» were already understood. New: an edge or a side that «travessa l’interior», is «una diagonal» or joins
   «dos vèrtexs qualsevol» is false; whatever is said of a cylinder is not judged in this pair; «en té tres», «les té triangulars», «formada per la circumferència i…».
 
+Round 8 (2026-12-26): «Tinc reflexions generals, abans d'entrar en detalls», in chat, about three pairs he had not closed yet (he closed the first two in round 9):
+
+- `altura-costat`: start with «l'altura sempre és menor o igual que un costat», because some students say they are equal; the uses (perimeter, area) come after. New `lema`, cards,
+  challenge (find when they measure the same), first flap (the base may be shorter than the height), conclusion with its drawing, first riddle and model answer.
+- `hexagon-regular-irregular`: he proposed the curiosity «an irregular hexagon may have equal sides, but not equal angles» and asked if it was right. The second half is false (see
+  `docs/REVISIO.md`); the text now gives the true version, with a hexagon of sides 1 to 6 cm, and links it to rhombus, rectangle and square.
+- `area-volum`: 2D and 3D, as he did in `aresta-costat`.
+- Reader: «menor o igual», «mesuren el mateix», «alhora», «les dues condicions»; one condition is not enough to be regular; anything compared with the base gets its own reply.
+
+He uploaded the ZIP of round 7 at 13:52 that day (commit `996c980`): repository = ZIP, and the site serves the five pairs.
+
+Round 9 (2026-12-26): he closed `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide` with 7 edits in all, and asked in chat whether «Longitud i àrea del cercle» is right («Jo crec que
+"longitud" sempre s'ha de dir amb "circumferència"»). It was not, and the proposal he approved did say it well. What the assistant did next:
+
+- His edits applied word for word (typesetting only: ’, …, a space before a full stop). No mathematical error; the heights are discussed in `docs/REVISIO.md`.
+- «Saps per què? Si vols, t’ho explico…» is a new piece: `mira.comuns[i].perque` (SPEC §3 and §5), with the drawing `quatreTriangles`. Its text is the explanation of riddle 1, which he had approved.
+- The pair is now «Longitud de la circumferència i àrea del cercle», id `longitud-circumferencia-area-cercle` (never published with the old one, so no redirect). «Longitud» is never alone in its texts and
+  drawings. New `perque` for π, with `mateixPi`. The last act is now about both things: 1 m more of rope, 16 cm of height, more than 6 km² of area.
+- Pending pairs, only where a rule really applied: `circumferencia-cercle` (3 sentences), `cub-ortoedre` (1), `area-volum` (1).
+- Reader. It answered «Que tinc dues bases iguals?» to «el con i el cilindre es diferencien perquè un té dues bases i l’altre una», in all twelve pairs: fixed (SPEC §4). «O les dues coses» is no longer false
+  for the irregular hexagon. In the pair of the circle, «la longitud és de la circumferència i l’àrea és del cercle» is a good explanation, and who writes «la longitud del cercle» is told whose it is
+  (`lector.millor`, both ways). The circle may have a perimeter. «I jo em mesuren…» → «I a mi em mesuren…». The keyboard focus of a flap was clipped by its box, in the whole site: fixed. The replies to the 1,419 earlier sentences did not change; now there are 1,483.
+
 Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbENZPCn8vrM8KS (slug `8e288ad5-e975-48cd-a504-09b504c3e8b9`)
 (rebuild and republish after changes).
 
@@ -144,7 +167,7 @@ pair, and runs the whole suite on the result (the path of that staged copy is it
 folder over a fresh clone and run `scripts/fes_zip.py` of the owner's account skill `web-step-quiz` there: the ZIP carries only what differs from `main`, and the
 script prints the numbered steps he wants with every delivery. `eines/z1.js` checks the clone in a browser (`VIVES=<approved ids>`; the rest must say «Aviat»).
 
-Uploaded by him so far: the three pairs of lot 1, and on 2026-12-25 `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
+Uploaded by him so far: the three pairs of lot 1; the two approved on 2026-12-26 (`circumferencia-ellipse`, `aresta-costat`); and on 2026-12-25 `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
 a false sentence such as «Cap rombe és un quadrat»). Checked the next day file by file: repository = ZIP, workflows green, site serving it.
 
 Cloudflare Pages: connected to the repository, no framework, no build command, no output directory, custom domain `parelles.step-quiz.net`. It publishes
@@ -158,7 +181,7 @@ The repository wins for what is online. The artifact «Proposta de Parelles» ke
 
 ## Pending
 
-- Owner: review the seven pairs of lot 2 that are left, in the artifact «Textos de Parelles, frase per frase», in any order.
+- Owner: upload `PARELLES-vuit-parelles.zip`, and review the four pairs of lot 2 that are left, in the artifact «Textos de Parelles, frase per frase», in any order.
 - Then, for every pair he closes: apply, learn, rewrite the pairs still pending, deliver a ZIP with the approved pairs (upload to `_uploads/`).
 - Lot 3 only when he asks for it.
 

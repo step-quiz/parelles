@@ -249,13 +249,62 @@
         });
         return svg('dib', 320, 116, 'Terres de triangles equilàters, de quadrats i d’hexàgons regulars, sense forats, i tres pentàgons regulars, que deixen un forat', finestra(2, hA, tri, 'triangles') + finestra(82, hA, qua, 'quadrats') + finestra(162, hA, hex, 'hexàgons') + finestra(244, hB, pen, 'pentàgons'));
     };
-    /** Tots els angles fan 120°, però els costats no són iguals. */
+    /** Si es tallen les puntes d'un triangle equilàter de 9 cm (1, 2 i 3 cm, en paral·lel als costats), queden sis angles de 120° i sis costats diferents. */
     E.DIBUIX.equiangular = function (hA, hB) {
-        function hexa(x, y, k, l, h, nom, cx) {
-            var P = ambAngles([120, 120, 120, 120, 120, 120], l.map(function (q) { return q * k; }), x, y, 0);
-            return g(h, pol(P, 'f0') + P.map(function (q, i) { return angle(P, i, 11, 0); }).join('')) + txt(cx, 126, nom, 14);
+        var k = 18.5,
+            y = 158,
+            T = [[160 - 4.5 * k, y], [160 + 4.5 * k, y], [160, y - 4.5 * Math.sqrt(3) * k]],
+            talls = [1, 2, 3],
+            P = [],
+            r = '';
+        /** El punt que és a d centímetres del vèrtex a, anant cap al vèrtex b. */
+        function a(p, q, d) {
+            return [p[0] + ((q[0] - p[0]) * d) / 9, p[1] + ((q[1] - p[1]) * d) / 9];
         }
-        return svg('dib', 320, 132, 'Dos hexàgons amb tots els angles de 120°: el primer té els costats iguals i el segon, no', hexa(54, 10, 52, [1, 1, 1, 1], hA, 'costats iguals', 80) + hexa(186, 16, 30, [2.7, 1, 2, 1.7], hB, 'costats diferents', 232));
+        T.forEach(function (v, i) {
+            var abans = a(v, T[(i + 2) % 3], talls[i]),
+                despres = a(v, T[(i + 1) % 3], talls[i]);
+            P.push(abans, despres);
+            r += lin(v, abans, 'prolonga') + lin(v, despres, 'prolonga');
+        });
+        return svg(
+            'dib', 320, 168, 'Un hexàgon amb els sis angles de 120° i els costats d’1, 2, 3, 4, 5 i 6 centímetres, tret d’un triangle equilàter amb les puntes tallades',
+            r + g(hB, pol(P, 'f1') + P.map(function (q, i) { return angle(P, i, 9, 0); }).join('')) +
+                P.map(function (p, i) {
+                    var q = P[(i + 1) % 6],
+                        c = Math.round((Math.hypot(q[0] - p[0], q[1] - p[1]) / k) * 100) / 100,
+                        // el nombre, a dins de l'hexàgon i a tocar del costat
+                        d = [160 - (p[0] + q[0]) / 2, y - 50 - (p[1] + q[1]) / 2],
+                        l = Math.hypot(d[0], d[1]);
+                    return txt((p[0] + q[0]) / 2 + (d[0] / l) * 15, (p[1] + q[1]) / 2 + (d[1] / l) * 15 + 5, c + (c === 6 ? ' cm' : ''), 15, 'txt-fosc');
+                }).join('')
+        );
+    };
+    /** Un hexàgon regular i un d'irregular, cada un partit en quatre triangles per les tres diagonals que surten d'un vèrtex. */
+    E.DIBUIX.quatreTriangles = function (hA, hB) {
+        function partit(P, h) {
+            var r = '',
+                t = '',
+                i,
+                T,
+                c;
+            for (i = 1; i < 5; i++) {
+                T = [P[0], P[i], P[i + 1]];
+                r += pol(T, (i % 2 ? 'f1' : 'f2') + ' junt');
+                c = incentre(T);
+                t += txt(c[0], c[1] + 4.5, '180°', 13, 'txt-fosc');
+            }
+            return g(h, r) + t;
+        }
+        /** El punt que és a la mateixa distància dels tres costats: on hi ha més lloc per al text. */
+        function incentre(T) {
+            var l = T.map(function (p, i) { var q = T[(i + 1) % 3], w = T[(i + 2) % 3]; return Math.hypot(q[0] - w[0], q[1] - w[1]); }),
+                s = l[0] + l[1] + l[2];
+            return [0, 1].map(function (k) { return (l[0] * T[0][k] + l[1] * T[1][k] + l[2] * T[2][k]) / s; });
+        }
+        // l'irregular és el de la targeta, més petit, des del vèrtex que deixa els quatre triangles més amples
+        var Q = IRR.map(function (p) { return [240 + (p[0] - 119) * 0.86, 64 + (p[1] - 84) * 0.86]; });
+        return svg('dib', 320, 128, 'Un hexàgon regular i un d’irregular. Les diagonals que surten d’un vèrtex els divideixen en quatre triangles, i els angles de cada triangle sumen 180°', partit(E.hexagon(78, 64, 68), hA) + partit(Q.slice(1).concat([Q[0]]), hB));
     };
     /** Tres hexàgons amb els costats iguals: només el del mig és regular. */
     E.DIBUIX.tresHexagons = function (hA, hB) {

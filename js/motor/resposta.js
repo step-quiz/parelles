@@ -234,8 +234,9 @@
                 var y = altre[sols[0].qui],
                     t = sols[0].tret,
                     i = y === 'A' ? 0 : 1,
-                    z = t.val[i] === 'S' ? t : revers(p, t, i);
-                if (!r.dites.some(function (x) { return x.qui === y; })) diu(y, omple(C.iJo, { x: z ? z.diu : t.nega }) + (t.val[i] === 'V' && t.matis ? ' ' + t.matis : ''));
+                    z = t.val[i] === 'S' ? t : revers(p, t, i),
+                    w = z ? z.diu : t.nega;
+                if (!r.dites.some(function (x) { return x.qui === y; })) diu(y, omple(aMi(w) ? C.iAMiEm : C.iJo, { x: w }) + (t.val[i] === 'V' && t.matis ? ' ' + t.matis : ''));
             }
             (p.lector.millor || []).forEach(function (z) {
                 if (

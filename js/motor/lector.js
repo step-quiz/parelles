@@ -100,14 +100,14 @@
 
     // Per saber si ha escrit una frase i no una llista de paraules clau.
     var VERBS = {};
-    ('te tenen tiene tienen tingui tinguin tenir tens tinc es son era eren ser siguin sigui esta estan fa fan fas fer ha hi mesura mesuren mesures mesurar acaba acaben ' +
+    ('te tenen tiene tienen tingui tinguin tenir tens tinc es son era eren ser siguin sigui esta estan fa fan fas fer ha hi mesura mesuren mesures mesurem mesuro mesurar acaba acaben ' +
         'surt surten gira giren gires girar girant ocupa ocupen envolta envolten omple omplen cobreix diferencien diferencia sembla semblen assemblen pot poden pots ' +
         'veu veuen veus vol diu diuen comptes compta compten sumes suma sumen sumar multipliques multiplica multiplicar pintes pinta pintar poses posa posar necessites necessita ' +
         'cal calen agafes agafa canvies canvia canvien va van vas saps serveix serveixen comenca pintaries caminaries recorres talla tallen toca toquen porta porten dona donen mous resseguixes ressegueixes hay ' +
-        'uneix uneixen forma formen calcula calcules calculen queda queden quedar entra entren arriba arriben arribar troba troben ajunta ajunten limita limiten diem dius conte contenen correspon representa caben comparteixen creix creixen multiplica depen depenen passa passen compta quedaria forman tanquen tanca ' +
+        'uneix uneixen forma formen calcula calcules calculen queda queden quedar entra entren arriba arriben arribar troba troben trobes trobem trobo sabem obtens obtenim obte ajunta ajunten limita limiten diem dius conte contenen correspon representa caben comparteixen creix creixen multiplica depen depenen passa passen compta quedaria forman tanquen tanca ' +
         'inclou inclouen conte dibuixa dibuixen dibuixes dibuixar divideix divideixen dividir parteix parteixen travessa travessen dobla doblen dobles augmenta augmenten disminueix disminueixen ' +
         'coincideix coincideixen encaixa encaixen separa separen segueix segueixen comencen neix neixen pesa pesen cobreixen cobrir omplir omples construeix construeixen equival equivalen ' +
-        'indica indiquen expressa expressen descriu cauen cau tomba tomben redueix aprima estreny eixampla fes feu tenint tenia havia hagi hauria seria serien sigues baixa baixen puja pugen fos fossin sera seran tingues tinguessin tindria tindrien quedi pertany pertanyen junta junten estreny duplica duplicar serveixi')
+        'indica indiquen expressa expressen descriu cauen cau tomba tomben redueix aprima estreny eixampla fes feu tenint tenia havia hagi hauria seria serien sigues baixa baixen puja pugen fos fossin sera seran tingues tinguessin tindria tindrien compleix compleixen complir falla fallen fallar quedi pertany pertanyen junta junten estreny duplica duplicar serveixi')
         .split(' ').forEach(function (v) { VERBS[v] = 1; });
 
     // Lemes comuns a totes les parelles. Cada parella hi afegeix els seus.
@@ -182,7 +182,8 @@
                 for (k = 0; k < e.length && ms[i + k] && ms[i + k].m === e[k]; k++);
                 // «$»: només si l'expressió és al final de l'oració
                 if (k === e.length || (k === e.length - 1 && e[k] === '$' && (!ms[i + k] || ms[i + k].talla))) {
-                    out.push({ m: e.slice(0, k).join(' '), l: lx.ex[j][1], de: ms[i].de, a: ms[i + k - 1].a });
+                    // «cercle té àrea» → '@B dins': una expressió pot dir de qui parla i què en diu
+                    lx.ex[j][1].split(' ').forEach(function (l, z) { out.push({ m: z ? '' : e.slice(0, k).join(' '), l: l, de: ms[i].de, a: ms[i + k - 1].a }); });
                     i += k;
                     ok = true;
                 }
@@ -262,9 +263,9 @@
                     if (ls[j].m === 'i' || ls[j].m === 'y') break;
                     if (esQui(ls[j].l)) { talla = j; break; }
                 }
-                // «el quadrat i el rombe tenen…»: no es talla, són tots dos
+                // «el quadrat i el rombe tenen…»: no es talla, són tots dos (però a «l'àrea és per pintar el cercle i la longitud…» ja hi havia un subjecte)
                 var nomesArticles = talla && ls.slice(i + 1, talla).every(function (x) { return /^(el|la|l|els|les|un|una|de|del|d|en|al|a)$/.test(x.m); });
-                if (nomesArticles && act.length && esQui(act[act.length - 1].l) && act.filter(function (x) { return NOMS[x.l] || P.lector.adjs[x.l]; }).length === 0) {
+                if (nomesArticles && act.length && esQui(act[act.length - 1].l) && act.filter(function (x) { return esQui(x.l); }).length === 1 && act.filter(function (x) { return NOMS[x.l] || P.lector.adjs[x.l]; }).length === 0) {
                     var a1 = act[act.length - 1].l, b1 = ls[talla].l;
                     if ((a1 === '@A' && b1 === '@B') || (a1 === '@B' && b1 === '@A')) {
                         act[act.length - 1] = { m: act[act.length - 1].m, l: '@AB', de: act[act.length - 1].de, a: ls[talla].a };
@@ -282,6 +283,16 @@
 
     // ── 4. Afirmacions ────────────────────────────────────────────────────────
     var ARTICLE = /^(el|la|l|els|les|un|una)$/;
+    /**
+     * «es diferencien perquè un té dues bases i l'altre…»: «un», seguit d'un verb, és un dels dos, i no diu quin. Només al
+     * principi de l'oració o després d'un nexe: a «és una mesura» no és cap subjecte, i «cada un té» són tots dos.
+     */
+    function pronom(ts, k) {
+        var v = ts[k + 1];
+        if (!/^una?$/.test(ts[k].m) || !v || (k && !/^(perque|pq|porque|que|pero|mentres?|canvi|si|quan|l|i|y|doncs|nomes|sols|com|ja)$/.test(ts[k - 1].m))) return false;
+        while (v && /^(no|es|s|en|n|hi|li|el|la|nomes|sempre|mai|si|que)$/.test(v.m) && ts[k + 2] && !VERBS[v.m]) v = ts[++k + 1];
+        return !!v && !!VERBS[v.m.split(' ')[0]];
+    }
     function afirmacions(text, P) {
         var ls = lemes(mots(text), P), os = oracions(ls, P), NOMS = P.lector.noms, ADJ = P.lector.adjs, SOLS = P.lector.sols || {};
         var af = [], nomAbans = null, quiAbans = null, grupAbans = [], contrast = false, relacio = null, temes = {}, genereAbans = false;
@@ -302,6 +313,7 @@
                 if (t.l === 'pot') modal = 'V';
                 if (t.l === '@DIF') dif = k;
                 if (esQui(t.l)) quis.push({ k: k, q: t.l });
+                else if (pronom(ts, k)) quis.push({ k: k, q: '@UN' });
             });
             // «no pot tenir», «no té mai», «cap rombe té»: no passa en cap cas (en canvi, «pot no tenir» vol dir «de vegades»)
             ts.forEach(function (t, k) {
@@ -312,8 +324,8 @@
             // «a diferència del rombe, …»: el rombe hi surt com a contrast, no com a subjecte
             if (dif >= 0) quis = quis.filter(function (q, n) { var pr = quis.filter(function (z) { return z.k > dif; })[0]; return !(pr && pr.k === q.k); });
             quis = quis.map(function (q) {
-                var r = q.q === '@A' ? 'A' : q.q === '@B' ? 'B' : q.q === '@ALTRE' ? (quiAbans === 'A' ? 'B' : quiAbans === 'B' ? 'A' : null) : 'AB';
-                return { k: q.k, q: r };
+                var r = q.q === '@A' ? 'A' : q.q === '@B' ? 'B' : q.q === '@UN' ? null : q.q === '@ALTRE' ? (quiAbans === 'A' ? 'B' : quiAbans === 'B' ? 'A' : null) : 'AB';
+                return { k: q.k, q: r, rol: r ? undefined : q.q === '@UN' ? 'un' : 'altre' };
             });
             condicio = io < os.length && ts.length && ts[0].l === 'si' && ts.length > 2;
             // «el cilindre no acaba en punta com el con», «el con és com un cilindre…»: el segon hi surt per comparar
@@ -327,24 +339,23 @@
                 return false;
             });
 
-            // «més llarg que l'altura»: l'altura hi surt per comparar, no com a subjecte
+            // «més llarg que l'altura», «menor o igual que el costat»: el segon hi surt per comparar, no com a subjecte
             var comparat = quis.filter(function (q) {
                 var p = q.k - 1;
                 while (p > 0 && /^(el|la|l|els|les|un|una|en|al)$/.test(ts[p].m)) p--;
-                return p > 0 && ts[p].m === 'que' && ts.slice(0, p).some(function (t) { return /^(mes|menys)$|^(mes|menys|fa mes|fa menys|mesura mes|mesura menys) /.test(t.m) || /^(fa|mesura) (mes|menys)$/.test(t.m); });
+                return p > 0 && ts[p].m === 'que' && ts.slice(0, p).some(function (t) { return /^(mes|menys)$|^(mes|menys|fa mes|fa menys|mesura mes|mesura menys) |\b(menor|major)s?\b/.test(t.m) || /^(fa|mesura) (mes|menys)$/.test(t.m); });
             });
             if (comparat.length) quis = quis.filter(function (q) { return comparat.indexOf(q) < 0; });
 
-            function qui(k) {
+            function subj(k) {
                 var esq = quis.filter(function (q) { return q.k <= k; }), dre = quis.filter(function (q) { return q.k > k; });
-                if (esq.length) return esq[esq.length - 1].q;
-                if (dre.length) return dre[0].q;
-                return quiAbans;
+                return esq.length ? esq[esq.length - 1] : dre.length ? dre[0] : { q: quiAbans };
             }
+            function qui(k) { return subj(k).q; }
             // negaTot: «un cub no té costats»; la negació val per a tota l'oració, encara que «cub» vagi davant
             function negat(k) { return P.lector.negaTot ? neg.length > 0 : neg.some(function (n) { return n < k; }); }
             function posa(c, de, a, extra) {
-                var e = { c: c, de: ts[de].de, a: ts[a].a, qui: qui(a), neg: negat(a), modal: modal, mai: mai, k: a, o: io };
+                var e = { c: c, de: ts[de].de, a: ts[a].a, qui: qui(a), rol: subj(a).rol, neg: negat(a), modal: modal, mai: mai, k: a, o: io };
                 for (var x in extra || {}) e[x] = extra[x];
                 ev.push(e);
             }
@@ -429,10 +440,10 @@
                 ts.forEach(function (t) { te[t.l || t.m] = 1; });
                 var el = te['tampoc'] || (te['no'] && !te['si']) || te['cap'] ? 'no' : te['tambe'] ? 'igual' : te['si'] && ts[0].l !== 'si' ? 'si' : te['@NOCAL'] || te['@POT'] ? 'V' : null;
                 if (ts.length === 1 || el) {
-                    var q1 = quis[quis.length - 1].q;
+                    var q1 = quis[quis.length - 1].q, rol1 = quis[quis.length - 1].rol;
                     if (el) grupAbans.forEach(function (e) {
                         if (e.c.indexOf('cmp:') === 0) return;
-                        ev.push({ c: e.c, de: ts[0].de, a: ts[ts.length - 1].a, qui: q1, neg: el === 'no' ? true : el === 'si' || el === 'V' ? false : e.neg, modal: el === 'V' ? 'V' : null, el: true, mai: el === 'no' && mai, o: io });
+                        ev.push({ c: e.c, de: ts[0].de, a: ts[ts.length - 1].a, qui: q1, rol: rol1, neg: el === 'no' ? true : el === 'si' || el === 'V' ? false : e.neg, modal: el === 'V' ? 'V' : null, el: true, mai: el === 'no' && mai, o: io });
                     });
                 }
             }
@@ -486,7 +497,8 @@
             af = af.concat(ev);
             if (ev.length) grupAbans = ev;
             if (nom) nomAbans = nom;
-            if (quis.length) quiAbans = subjecte || quis[quis.length - 1].q || quiAbans;
+            // després de «un té…» o de «l'altre té…», si no se sap quin és, el que ve tampoc no se sap de qui parla
+            if (quis.length) quiAbans = subjecte || quis[quis.length - 1].q;
         });
         // «si un rombe té els angles rectes, és un quadrat» (la coma havia tallat la frase)
         if (!relacio && os.length > 1 && os[0].t[0].l === 'si') {
@@ -633,8 +645,17 @@
             var n = Object.keys(r.temes).filter(function (x) { return P.lector.temes && P.lector.temes[x]; });
             if (n.length) { ver = 'mig'; tema = trets[P.lector.temes[n[0]]]; } else ver = 'vague';
         }
+        // «un té… i l'altre…» no diu quin és quin, però es pot repartir d'alguna manera perquè sigui cert?
+        var perRols = af.filter(function (e) { return e.rol; });
+        function reparteix(x, y) {
+            return perRols.every(function (e) {
+                var f = { c: e.c, qui: e.rol === 'un' ? x : y, neg: e.neg, modal: e.modal, mai: e.mai };
+                return segonsTaula(f) !== 'fals' && (e.c in P.lector.conceptes || !/:\d+$/.test(e.c));
+            });
+        }
+        var quadra = perRols.length > 0 && (reparteix('A', 'B') || reparteix('B', 'A'));
         // si diu alguna cosa d'una de les dues i no s'ha entès, ningú no li pot contestar «Vas bé»
-        var diuAlgu = frase && r.mots.some(function (m) { return m.l === '@A' || m.l === '@B'; }) && !dites.length;
+        var diuAlgu = perRols.length ? !quadra : frase && r.mots.some(function (m) { return m.l === '@A' || m.l === '@B'; }) && !dites.length;
         return { ver: ver, dites: dites, errors: errors, confusio: confusio, falta: falta, comu: comu, feble: feble, tema: tema, diuAlgu: diuAlgu, relacio: r.relacio, relacioFalsa: relacioFalsa, faltes: Object.keys(faltes), lectura: r };
     }
 

@@ -10,6 +10,7 @@
  *   4. Els dibuixos: SVG ben format per a tots els valors; el costat dels rombes no canvia.
  *   5. Textos curts (com a molt 40 paraules).
  *   6. No recorda un examen: cap comptador, cap nota, cap «Correcte».
+ *   6 bis. La longitud és de la circumferència, no del cercle.
  *   7. Però sempre queda clar com ha anat (Sí, Gairebé, No: paraula, teló i llum), i la
  *      solució dels llibres de text només surt després de tres frases que no ho expliquen.
  * ÚS: node tests/parelles.test.js
@@ -130,15 +131,15 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
     });
     cada('altura-costat', 'altura, 4 cm; base, 6 cm; el costat fa el que diu i només és mínim quan és perpendicular', (v, s, t) => {
         const k = 30, l = [...lins(s, 'fort'), ...lins(s, 'fort gros')].map(llarg).map(x => x / k), b = llarg(lins(s, 'base-tri')[0]) / k, c = Math.hypot(4, v);
-        return quasi(b, 6) && l.some(x => quasi(x, 4)) && l.some(x => quasi(x, c)) && (v === 0 ? t.includes('fa 4 cm') && c === 4 : c > 4 && t.includes(u(c) + ' cm') && t.includes('uns ') === !quasi(c * 10, Math.round(c * 10), 1e-9)) && s.includes('12 cm²');
+        return quasi(b, 6) && l.some(x => quasi(x, 4)) && l.some(x => quasi(x, c)) && (v === 0 ? t.includes('tots dos fan 4 cm') && c === 4 : c > 4 && t.includes(u(c) + ' cm') && t.includes('uns ') === !quasi(c * 10, Math.round(c * 10), 1e-9)) && s.includes('12 cm²');
     });
     cada('hexagon-regular-irregular', 'els sis costats són iguals, els angles són els que diu i sumen 720°', (v, s, t) => {
         const Q = pols(s, 'f0')[0], c = costats(Q), a = angles(Q), b = 180 - v / 2;
         return Q.length === 6 && Math.max(...c) - Math.min(...c) < 0.05 && a.filter(x => quasi(x, v, 0.1)).length === (v === 120 ? 6 : 2) && a.filter(x => quasi(x, b, 0.1)).length === (v === 120 ? 6 : 4) && 2 * v + 4 * b === 720 && (v === 120 || (t.includes(v + '°') && t.includes(b + '°')));
     });
-    cada('longitud-area-cercle', 'els nombres surten de 2πr i πr², i les barres comparen amb el cercle de 2 cm', (v, s, t) => {
+    cada('longitud-circumferencia-area-cercle', 'els nombres surten de 2πr i πr², i les barres comparen amb el cercle de 2 cm', (v, s, t) => {
         const x = nums(t), xs = v === 4 || (x[0] === Number(u(2 * Math.PI * v).replace(',', '.')) && x[1] === Number(u(Math.PI * v * v).replace(',', '.')));
-        return xs && s.includes('longitud: × ' + u(v / 2)) && s.includes('àrea: × ' + String((v * v) / 4).replace('.', ',')) && quasi(cers(s, 'traç')[0][2] / cers(s, 'primer')[0][2], v / 2, 0.01);
+        return xs && s.includes('circumferència: × ' + u(v / 2)) && s.includes('àrea del cercle: × ' + String((v * v) / 4).replace('.', ',')) && quasi(cers(s, 'traç')[0][2] / cers(s, 'primer')[0][2], v / 2, 0.01);
     });
     cada('circumferencia-cercle', 'el punt és a la distància que diu, i el text diu si és dins, a la vora o fora', (v, s, t) => {
         const R = cers(s, 'traç')[0], p = cers(s, 'punt-mou(?: fet)?')[0], k = R[2] / 5;
@@ -163,8 +164,13 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
     {
         const G = [...Figures.gran('hexagonIrregular', 'h-vermell').matchAll(/>(\d+)°</g)].map(m => Number(m[1])), Q = pols(Figures.gran('hexagonIrregular', 'h-vermell'), 'f0')[0];
         ok('l’hexàgon irregular: sis angles diferents que sumen 720°, i cap parella de costats iguals', G.reduce((a, b) => a + b) === 720 && new Set(G).size === 6 && angles(Q).every((a, i) => quasi(a, G[i], 0.05)) && new Set(costats(Q).map(x => x.toFixed(1))).size === 6, G.join(' '));
-        const E = pols(D('equiangular', 'hexagon-regular-irregular'), 'f0');
-        ok('equiangular: tots els angles fan 120°, i només el primer té els costats iguals', E.length === 2 && E.every(q => angles(q).every(a => quasi(a, 120, 0.05))) && E.map(q => Math.max(...costats(q)) - Math.min(...costats(q)) < 0.05).join() === 'true,false');
+        const E = pols(D('equiangular', 'hexagon-regular-irregular'), 'f1'), e = E[0].length === 6 && costats(E[0]).sort((a, b) => a - b);
+        ok('equiangular: els sis angles fan 120° i els costats, 1, 2, 3, 4, 5 i 6 cm', E.length === 1 && angles(E[0]).every(a => quasi(a, 120, 0.05)) && e.every((x, i) => quasi(x / e[0], i + 1, 0.01)) && [...D('equiangular', 'hexagon-regular-irregular').matchAll(/>(\d)( cm)?</g)].map(m => m[1]).sort().join('') === '123456' && textos('hexagon-regular-irregular', p => p.mira.solapes[1].r.includes('1, 2, 3, 4, 5 i 6 cm')));
+        // cada hexagon partit en quatre triangles: no se'n perd cap tros, i l'irregular és el de la targeta
+        const area = Q => Math.abs(Q.reduce((s, p, i) => s + p[0] * Q[(i + 1) % Q.length][1] - Q[(i + 1) % Q.length][0] * p[1], 0)) / 2;
+        const q4 = pols(D('quatreTriangles', 'hexagon-regular-irregular'), 'f\\d junt'), vora4 = t => [t[0][0], t[0][1], ...t.slice(1).map(x => x[1]), t[3][2]].filter((p, i, l) => l.findIndex(z => z.join() === p.join()) === i);
+        const H4 = [q4.slice(0, 4), q4.slice(4)].map(t => [t, vora4(t)]);
+        ok('quatreTriangles: els quatre triangles omplen cada hexàgon, i els costats o els angles diuen quin és regular', q4.length === 8 && H4.every(([t, h]) => h.length === 6 && quasi(t.map(area).reduce((a, b) => a + b), area(h), 0.5) && t.every(x => quasi(angles(x).reduce((a, b) => a + b), 180, 0.01))) && costats(H4[0][1]).every((x, i, l) => quasi(x, l[0], 0.05)) && angles(H4[1][1]).map(Math.round).sort().join() === G.slice().sort().join() && [...D('quatreTriangles', 'hexagon-regular-irregular').matchAll(/>180°</g)].length === 8);
         const H = pols(D('tresHexagons', 'hexagon-regular-irregular'), 'f0');
         ok('tresHexagons: tots tenen els costats iguals, i només el del mig els angles', H.length === 3 && H.every(q => Math.max(...costats(q)) - Math.min(...costats(q)) < 0.05) && H.map(q => Math.max(...angles(q)) - Math.min(...angles(q)) < 0.1).join() === 'false,true,false');
         const [R, I] = pols(D('compas', 'hexagon-regular-irregular'), 'f1').map(costats), r = cers(D('compas', 'hexagon-regular-irregular'), 'traç-fi')[0][2];
@@ -202,8 +208,18 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
         ok('cub-ortoedre: dues capses d’1 litre, i el cub necessita menys cartró', t[0] === 1000 && q[0] === 1000 && txts(D('litre', 'cub-ortoedre')).join(' ') === `1 L ${t[1]} cm² 1 L ${q[1]} cm²` && textos('cub-ortoedre', p => p.endevina.final.r.includes(q[1] + ' cm²')));
         ok('cub-ortoedre: tres ortoedres amb vuit cubs', [[8, 1, 1], [4, 2, 1], [2, 2, 2]].every(x => x[0] * x[1] * x[2] === 8 && textos('cub-ortoedre', p => p.mira.solapes[0].r.includes(x.join(' × ')))));
         eq('prisma-piramide: arestes d’una piràmide de base 3, 4 i 5', txts(D('tresBases', 'prisma-piramide')).join(' '), [3, 4, 5].map(m => 2 * m + ' arestes').join(' '));
-        ok('longitud-area-cercle: 1 m de corda separa uns 16 cm; una plaça de 10 m de radi, uns 63 m', Math.round(100 / (2 * Math.PI)) === 16 && Math.round(20 * Math.PI) === 63 && textos('longitud-area-cercle', p => p.endevina.final.r.includes('16 cm') && p.endevina.endevinalles[2].per.includes('63 m')));
-        ok('altura-costat: el rectangle inclinat, 6 · 2 = 12 cm²; el triangle, 7 · 4 : 2 = 14 cm²', txts(D('barres', 'altura-costat')).join(' ') === 'altura: 4 cm 24 cm² altura: 2 cm 12 cm²' && textos('altura-costat', p => p.mira.relacio.punts[0].detall.includes((7 * 4) / 2 + ' cm²')));
+        ok('longitud-circumferencia-area-cercle: 1 m de corda separa uns 16 cm; una plaça de 10 m de radi, uns 63 m', Math.round(100 / (2 * Math.PI)) === 16 && Math.round(20 * Math.PI) === 63 && textos('longitud-circumferencia-area-cercle', p => p.endevina.final.r.includes('16 cm') && p.endevina.endevinalles[2].per.includes('63 m')));
+        // la franja entre la corda i la Terra, amb el radi de l'equador: 2πR·h + πh², amb h = 1/(2π) m
+        const hT = 1 / (2 * Math.PI), franja = (Math.PI * ((6378137 + hT) ** 2 - 6378137 ** 2)) / 1e6;
+        ok(`longitud-circumferencia-area-cercle: 1 m de corda afegeix ${franja.toFixed(2)} km², més de 6 i menys de 7`, franja > 6 && franja < 7 && textos('longitud-circumferencia-area-cercle', p => p.endevina.final.r.includes('més de 6 km²')) && D('cordaTerra', 'longitud-circumferencia-area-cercle').includes('de 6 km²'));
+        const pi = D('mateixPi', 'longitud-circumferencia-area-cercle'), am = [...pi.matchAll(/<rect class="[^"]+" x="[^"]+" y="[^"]+" width="([^"]+)"/g)].map(m => Number(m[1])), Rs = cers(pi, 'traç').map(c => c[2]);
+        ok('mateixPi: la longitud desplegada fa π diàmetres a totes dues circumferències, i l’una és el doble que l’altra', am.length === 8 && Rs[1] === 2 * Rs[0] && [0, 1].every(k => quasi(am.slice(4 * k, 4 * k + 4).reduce((a, b) => a + b) / (2 * Rs[k]), Math.PI, 0.001)));
+        ok('altura-costat: el rectangle inclinat, 6 · 2 = 12 cm²', txts(D('barres', 'altura-costat')).join(' ') === 'altura: 4 cm 24 cm² altura: 2 cm 12 cm²');
+        // el triangle de la conclusió: 5, 5 i 6 cm, i altura de 4 cm. El de la solapa: base, 10 cm; costats, 13 cm; altura, 12 cm
+        const alt = (a, b) => Math.sqrt(a * a - (b / 2) ** 2), n5 = [5 + 5 + 6, (6 * alt(5, 6)) / 2], q5 = D('perimetreArea', 'altura-costat'), cs = costats(pols(q5, 'traç')[0]);
+        ok('altura-costat: 5 + 5 + 6 = 16 cm de perímetre i (6 · 4) : 2 = 12 cm² d’àrea', n5.join() === '16,12' && quasi(cs[0] / cs[1], 6 / 5, 0.001) && quasi(cs[1], cs[2], 0.001) && q5.includes('perímetre: 16 cm') && q5.includes('àrea: 12 cm²') && textos('altura-costat', p => p.mira.relacio.punts[0].detall.includes('5 + 5 + 6 = 16 cm') && p.mira.relacio.punts[1].detall.includes('(6 · 4) : 2 = 12 cm²')));
+        const g5 = pols(D('alturaLlarga', 'altura-costat'), 'fons-figura')[0], h5 = lins(D('alturaLlarga', 'altura-costat'), 'fort').map(llarg)[0];
+        ok('altura-costat: una altura més llarga que la base, però no que els costats', alt(13, 10) === 12 && quasi(h5 / costats(g5)[0], 12 / 10, 0.001) && quasi(h5 / costats(g5)[1], 12 / 13, 0.001) && textos('altura-costat', p => /base fa 10 cm, l’altura fa 12 cm i els altres dos costats fan 13 cm/.test(p.mira.solapes[0].r)));
     }
 }
 
@@ -231,7 +247,7 @@ suite('4. Els dibuixos');
     for (const p of PARELLES) {
         const r = p.mira.repte;
         for (let v = r.min; v <= r.max; v += r.pas) mira(`repte ${r.dibuix} ${v}`, Figures.repte(r.dibuix, v, p.A.to, p.B.to));
-        for (const d of p.mira.solapes.concat(p.mira.relacio, p.endevina.endevinalles).concat(p.endevina.final || []).map(x => x.dibuix).filter(Boolean)) if (!Figures.noms.dibuix.includes(d)) mal.push(p.id + ': no hi ha el dibuix ' + d);
+        for (const d of p.mira.solapes.concat(p.mira.relacio, p.mira.comuns.map(c => c.perque || {}), p.endevina.endevinalles).concat(p.endevina.final || []).map(x => x.dibuix).filter(Boolean)) if (!Figures.noms.dibuix.includes(d)) mal.push(p.id + ': no hi ha el dibuix ' + d);
         for (const q of p.endevina.endevinalles) {
             if (q.altre && !Figures.noms.gran.includes(q.altre.gran)) mal.push(p.id + ': no hi ha la figura ' + q.altre.gran);
             if (q.smm && !q.dibuix) mal.push(p.id + ': falta el dibuix de «' + q.diu + '»');
@@ -258,6 +274,14 @@ suite('5. Textos curts (≤ 40 paraules)');
     ok('cap text no passa de 40 paraules ni porta apòstrofs rectes', !llargs.length, llargs.join(', '));
 }
 
+suite('5 bis. La pàgina de revisió');
+{
+    const quan = fs.readFileSync(path.join(ARREL, 'tools', 'textos.js'), 'utf8').match(/const QUAN = (\{[\s\S]*?\n\});/)[1];
+    const Q = new Function('return ' + quan)();
+    const falten = PARELLES.filter(p => (Q[p.id] || []).length !== p.lector.confusions.length).map(p => `${p.id}: ${(Q[p.id] || []).length} etiquetes i ${p.lector.confusions.length} errors típics`);
+    ok('cada error típic diu quan surt', !falten.length, falten.join(' · '));
+}
+
 suite('6. No recorda un examen');
 {
     // El professor ho ha demanat: rigorós, però divulgatiu. Ni nota, ni comptador, ni encerts i errors.
@@ -276,6 +300,26 @@ suite('6. No recorda un examen');
     const css = fs.readFileSync(path.join(ARREL, 'css', 'tokens.css'), 'utf8') + fs.readFileSync(path.join(ARREL, 'css', 'parelles.css'), 'utf8');
     ok('cap color d’error als estils', !/--error/.test(css));
     ok('els reptes comencen amb el que ha passat, sense «Fet!» ni felicitacions', PARELLES.every(p => !/^(fet|molt bé|genial|perfecte)\b/i.test(p.mira.repte.fet)));
+}
+
+suite('6 bis. La longitud és de la circumferència');
+{
+    // «"Longitud" sempre s'ha de dir amb "circumferència"» (l'autor): el cercle és una superfície, i té àrea i perímetre
+    const mal = [];
+    const recorre = (o, cami, sola) => {
+        for (const [k, v] of Object.entries(o)) {
+            if (['lector', 'formes', 'id', 'gran', 'mini', 'dibuix', 'revers', 'dins'].includes(k) && cami !== '' && k !== 'lector') continue;
+            if (k === 'lector') { recorre({ confusions: v.confusions.map(c => c.diu), millor: (v.millor || []).map(c => c.diu) }, cami + '.lector', sola); continue; }
+            if (typeof v === 'string') {
+                if (/longitud (d’un |del |de )?cercle|longitud i (l’)?àrea del cercle/i.test(v)) mal.push(`${cami}.${k}: ${v}`);
+                if (sola) for (const f of v.split(/(?<=[.?!])\s/)) if (/longitud/i.test(f.replace(/unitats de longitud/g, '')) && !/circumferència|no té longitud/.test(f)) mal.push(`${cami}.${k}: «longitud» tota sola: ${f}`);
+            } else if (v && typeof v === 'object') recorre(v, `${cami}.${k}`, sola);
+        }
+    };
+    PARELLES.forEach(p => recorre(p, p.id, /cercle/.test(p.id)));
+    CATALEG.forEach(c => recorre({ titol: c.a + ' ' + c.b }, 'cataleg.' + c.id, true));
+    recorre(T, 'textos', false);
+    ok('cap text no parla de la longitud d’un cercle, i a les parelles del cercle la longitud sempre diu de què és', !mal.length, mal.join(' | '));
 }
 
 suite('7. Com ha anat, i quan surt la solució');

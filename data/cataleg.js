@@ -23,7 +23,7 @@
     { id: 'altura-costat', a: 'Altura', b: 'i costat inclinat', bloc: 'mesura', cursos: ['1ESO'], tons: ['h-taronja', 'h-blau'], minis: ['altura', 'costatInclinat'] },
     { id: 'hexagon-regular-irregular', a: 'Hexàgon regular', b: 'i irregular', bloc: 'plana', cursos: ['1ESO'], tons: ['h-verd', 'h-vermell'], minis: ['hexagon', 'hexagonIrregular'] },
     { id: 'prisma-piramide', a: 'Prisma', b: 'i piràmide', bloc: 'espai', cursos: ['2ESO'], tons: ['h-indi', 'h-vermell'], minis: ['prisma', 'piramide'] },
-    { id: 'longitud-area-cercle', a: 'Longitud', b: 'i àrea del cercle', bloc: 'mesura', cursos: ['1ESO'], tons: ['h-verd', 'h-rosa'], minis: ['longitud', 'areaCercle'] },
+    { id: 'longitud-circumferencia-area-cercle', a: 'Longitud de la circumferència', b: 'i àrea del cercle', bloc: 'mesura', cursos: ['1ESO'], tons: ['h-verd', 'h-rosa'], minis: ['longitud', 'areaCercle'] },
     { id: 'circumferencia-cercle', a: 'Circumferència', b: 'i cercle', bloc: 'plana', cursos: ['1ESO'], tons: ['h-verd', 'h-rosa'], minis: ['circumferencia', 'cercle'] },
     { id: 'cub-ortoedre', a: 'Cub', b: 'i ortoedre', bloc: 'espai', cursos: ['2ESO'], tons: ['h-mar', 'h-verd'], minis: ['cub', 'ortoedre'] },
     { id: 'area-volum', a: 'Àrea', b: 'i volum', bloc: 'mesura', cursos: ['2ESO'], tons: ['h-verd', 'h-mar'], minis: ['quadrets', 'cubets'] },

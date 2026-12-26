@@ -38,10 +38,10 @@ in elsewhere. No points, no codes, no accounts.
 | `area-perimetre` | Àrea i perímetre | `mesura` | 1ESO | built |
 | `circumferencia-ellipse` | Circumferència i el·lipse | `plana` | 1ESO | built |
 | `aresta-costat` | Aresta i costat | `espai` | 2ESO | built |
-| `altura-costat` | Altura i costat inclinat | `mesura` | 1ESO | soon |
-| `hexagon-regular-irregular` | Hexàgon regular i irregular | `plana` | 1ESO | soon |
-| `prisma-piramide` | Prisma i piràmide | `espai` | 2ESO | soon |
-| `longitud-area-cercle` | Longitud i àrea del cercle | `mesura` | 1ESO | soon |
+| `altura-costat` | Altura i costat inclinat | `mesura` | 1ESO | built |
+| `hexagon-regular-irregular` | Hexàgon regular i irregular | `plana` | 1ESO | built |
+| `prisma-piramide` | Prisma i piràmide | `espai` | 2ESO | built |
+| `longitud-circumferencia-area-cercle` | Longitud de la circumferència i àrea del cercle | `mesura` | 1ESO | soon |
 | `circumferencia-cercle` | Circumferència i cercle | `plana` | 1ESO | soon |
 | `cub-ortoedre` | Cub i ortoedre | `espai` | 2ESO | soon |
 | `area-volum` | Àrea i volum | `mesura` | 2ESO | soon |

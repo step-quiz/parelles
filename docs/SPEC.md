@@ -57,7 +57,8 @@ One table of traits feeds the three modes. `val: [A, B]` with `S` (always), `V` 
   B: { … },                                                              // formes: accent-free word forms for the reader
   llibre: { text, url },                                                 // link to the author's textbook activity
   trets: [{ id, val, diu, nosaltres?, nega?, no?, pista, pregunta?, contra?, nom?, matis?, revers?, dins?, feble?, nomesSi?, possible? }],
-  mira: { lema /* '' = no line under the title */, cartes: [{ text, trets }, { text, trets }], comuns: [{ text, tret }],
+  mira: { lema /* '' = no line under the title */, cartes: [{ text, trets }, { text, trets }],
+          comuns: [{ text, tret, perque?: { r, dibuix } }],               // perque: «Saps per què? Si vols, t’ho explico…» opens r and its drawing
           repte: { dibuix, titol, text, control, min, max, pas, inici, bo: [values], fet, trams?: [{ fins, diu }], diu },  // see «Challenges» below
           solapes: [{ p, r, dibuix?, abans? }],                          // abans: the drawing shows while closed
           relacio: { dibuix, punts: [{ frase, detall? }] } },            // frase: big statement; detall: its explanation, below
@@ -106,7 +107,7 @@ each assertion checked against the trait table → verdict. `lector.conceptes` m
 `[trait, sign]`. `lector.confusions` are typical misconceptions detected on the raw reading, each with its own reply.
 
 **A figure never agrees with something false** («Sí», «És veritat», «Vas bé»), and never denies something true. When the reader does not understand, it stays
-neutral: the pair's `vague`, or the question about the topic without «Vas bé». Almost 800 sentences in `tests/frases-noves.js` check exactly this, for the
+neutral: the pair's `vague`, or the question about the topic without «Vas bé». Almost 900 sentences in `tests/frases-noves.js` check exactly this, for the
 twelve pairs. When in doubt between judging and not judging, do not judge.
 
 Rules added with lot 2 (they also serve lot 1), covered by both files of sentences:
@@ -125,6 +126,10 @@ Rules added with lot 2 (they also serve lot 1), covered by both files of sentenc
   judged. «Dos angles iguals» says that not all of them are.
 - `conceptes` may map to `null`, or to `null` for one subject: understood, but not judged. In `expressions`, a final `$` means «end of clause».
 - Dimensions count as one idea even across commas: `igualmida` («igual d’alt, ample i llarg») and `mesdunamida` («més alt que ample»).
+- «**Un** té… i **l’altre**…» (also after «el con i el cilindre es diferencien perquè…»): `pronom()` reads «un/una» + verb as one of the two, without saying which, and
+  each assertion carries `rol: 'un'|'altre'`. The reply is the question about the topic; «Vas bé» only if some assignment of the two roles makes every part true.
+  Suite 7 of `tests/lector.test.js` builds such sentences from every trait of every pair: nobody may deny them.
+- An expression may give several lemmas: `['cercle te area', '@B dins']` says who and what. «O les dues coses», after «diferents», denies nothing.
 - Coordinated nouns share the adjective («els costats i els angles iguals»). `π` is read as «pi»; `el.lipse` and `el-lipse`, as «el·lipse».
 
 `Resposta.conversa(pair, reading, attempt, Textos)` → `[{ qui: 'A'|'B'|'AB', diu }]`, the lines the figures say, in the order in which
@@ -148,7 +153,8 @@ gets wrong is added there first, then fixed.
 ## 5. Screens
 
 - **List**: one poster per catalogue entry, ground colour = block; pairs without a data file show «Aviat».
-- **Mira**: duo (two big figures, one card each) · «Tots dos» · challenge with one slider · two flaps · relation (big statements, each with
+- **Mira**: duo (two big figures, one card each) · «Tots dos», where a curiosity may carry an explanation that only opens on demand (`perque`: «Saps per què? Si vols, t’ho
+  explico…», his words; it is a flap whose key in `st.mira.obertes` is `c0`, `c1`…) · challenge with one slider · two flaps · relation (big statements, each with
   an optional explanation in body text). When a text says «aquest altre camp», the drawing must show it (`fet` argument of `Figures.repte`).
   `?projector=1` enlarges it and hides navigation. Opening a pair always lands here, straight on the poster.
   A name with a word of more than 12 letters («Circumferència») gets smaller type in its card (`.llarg`) and 2 × 2 buttons with the icon beside the word in
@@ -186,13 +192,14 @@ through `Figures.afegeix`. A new file has to be listed in `index.html`, in the N
 
 ## 7. Voice: the owner's style
 
-Learned from five reviews (2026-12-25 and 26). In `quadrat-rombe` he edited 15 of 73 sentences (11 in Mira, 4 in Endevina) and confirmed the rules drawn from
+Learned from eight reviews (2026-12-25 and 26). In `quadrat-rombe` he edited 15 of 73 sentences (11 in Mira, 4 in Endevina) and confirmed the rules drawn from
 them: «Has entès bé el meu estil». In `con-cilindre`, already rewritten with those rules, he edited 15 of 85 (12 in Mira, 3 in Endevina): 4 deleted,
 11 reworded (10 → 14 words on average). In `area-perimetre`, rewritten with everything learned, he edited 8 of 88, all in Mira: none deleted, and longer
 (9 → 17 words on average) because he added **explanations and examples**. In `circumferencia-ellipse`, the first pair of lot 2, he edited 10 of 84: 9 in Mira
 and the model answer of Explica; none deleted, and longer again (13 → 17 words on average). In `aresta-costat` he edited 13 of 81: 6 in Mira, the model
-answer, one riddle, and the four sentences of the last act, deleted (the others, 11 → 14 words). That riddle is the only sentence in the first person he
-has ever touched. So:
+answer, one riddle, and the four sentences of the last act, deleted (the others, 11 → 14 words). In the next three pairs,
+written with everything learned, he edited 1 of 99 (`altura-costat`), 4 of 93 (`hexagon-regular-irregular`) and 2 of 89 (`prisma-piramide`): five edits cut something that was
+superfluous, one opens a door («Saps per què?») and one marks an alternative. So:
 
 - **Figures speak in the first person**, like characters: brief, curious, a bit surprised, never teacherly. Keep that tone.
 - **Whenever the site explains something** (Mira, the explanation of each riddle), follow his rules. The assistant's drafts were too terse:
@@ -227,6 +234,12 @@ has ever touched. So:
 | Say where a number comes from | «Els 24 costats s’han ajuntat de dos en dos.» | «Els 24 costats **que hi havia al principi** s’han unit, de dos en dos.» |
 | «Però» only for a real opposition. How something is done: a gerund | «Vaig d’un vèrtex a un altre, però travesso l’interior del cub.» | «Vaig d’un vèrtex a un altre **travessant** l’interior del cub.» |
 | A definition in one go: no «X és de Y: és Z», and no «En canvi» between two definitions | «L’aresta és d’un poliedre: és el segment on es troben dues cares. En canvi, el costat és d’un polígon: és…» | «L’aresta, **en un poliedre, és** el segment on es troben dues cares. El costat d’un polígon **és qualsevol dels** segments que uneixen dos vèrtexs, seguint la vora.» |
+| Cut what already follows from what has just been said | «Tots dos són poliedres i tenen un polígon a la base.» | «Tots dos són poliedres.» |
+| | «Tinc vuit costats, vuit vèrtexs i vuit angles. En canvi, un hexàgon sempre té sis costats, sis vèrtexs i sis angles.» | «Tinc vuit costats **iguals** i vuit angles **iguals**. Un hexàgon sempre té sis costats.» (what defines it, and the one number that decides) |
+| In an example that follows a general rule, give the result and leave the operation to the reader | «Per exemple, una piràmide pentagonal té 2 · 5 = 10 arestes.» | «Per exemple, una piràmide pentagonal té 10 arestes.» |
+| A surprising fact without its reason: ask whether they know why, and offer the explanation only to who wants it | «Una curiositat: els seus sis angles sempre sumen 720°.» | «Una curiositat: els seus sis angles sempre sumen 720°. **Saps per què? Si vols, t’ho explico…**» |
+| An alternative: «o bé…, o bé…», each with its own verb | «l’hexàgon irregular té costats diferents o angles diferents» | «l’hexàgon irregular, **o bé té** costats diferents, **o bé té** angles diferents» |
+| State a classical theorem as everybody does, without the technical aside | «les tres altures, o les seves prolongacions, sempre es tallen en un mateix punt» | «les tres altures sempre es tallen en un mateix punt» |
 | The last act is about the two things of the pair, and gives its reason | «Sumem les cares i els vèrtexs d’un cub, i en restem les arestes…» («sempre surt 2», with no why) | (nothing) |
 | Call each thing by its mathematical name. A comparison may explain a gesture, never rename an object | «cada bandera» · «és pla i no té volum» | «la figura» · «és una figura plana» · «com si fos un tornavís» |
 | State the concept, not a picture of it | «dins d’un con hi cap aigua!» | «el con és un cos geomètric que té volum» |
@@ -256,6 +269,15 @@ it out of `aresta-costat` twice (between two definitions, and after an answer th
 **Person**: «tu» for instructions and for where to look; the inclusive plural for what anybody does with mathematics («usem quan mesurem», «podem dir»,
 «si volem posar-hi nombres»), and for a shared situation («Tenim un cilindre ple d’aigua»).
 
+**Order** (his, 2026-12-26, for `altura-costat`): open with the comparison that corrects the typical mistake («hi ha alumnes que diuen que són iguals»: «l’altura sempre és
+menor o igual que…») and say when the two coincide; only then, what each thing is for (sides → perimeter, height → area).
+
+**2D and 3D** are his words for plane and space, and he wants them in `area-volum` too: «Estem en 2D, o sigui, …» in the cards, and the exponent of the unit (2 in 2D, 3 in 3D).
+
+**Longitud** goes with *circumferència*, never with *cercle* (his, 2026-12-26: «jo crec que "longitud" sempre s'ha de dir amb "circumferència"»). The circle is a surface: it has an area and a
+perimeter; the length belongs to the line that bounds it. In the two pairs about the circle «longitud» is never alone either: «la longitud de la circumferència», every time, also in the drawings.
+Suite «6 bis» of `tests/parelles.test.js` checks it. Edges, sides and diameters do have a length («de la mateixa longitud» is his).
+
 **Capitals** on the number or quantifier that decides, and only there: «sempre podem trobar DOS eixos… només té UN eix». He does the same on his other sites («té DUES
 solucions», «el MATEIX pendent», «Agafa TOTS els factors»). One contrast per pair at most: in `con-cilindre` he left «dues bases» and «una sola base» in lower case.
 
@@ -274,7 +296,8 @@ What follows «perquè» must prove exactly what comes before it: unequal diagon
 **Sentences of his to reuse as templates**: «Totes dues són …. Com podem distingir una … d’una …?» · «Tota circumferència també és una el·lipse. Una el·lipse només
 serà una circumferència si té tots els diàmetres iguals.» · «Mou el control fins que …» · «És …, però no és …, i ho pots veure perquè té … diferents: …» · «Un con
 no és mai un cilindre.» (`quadrat-rombe` keeps the wordings he approved before these: an approved text is never brought up to date with a later rule.) In a calculation, write the step that the student would have to guess: «hi ha (60 + 120) : 2 = 90
-costures», not «dividim 180 entre 2».
+costures», not «dividim 180 entre 2». And leave out the one that only repeats the sentence before it in symbols («el doble del nombre de costats» → «2 · 5»); «4 · 180° = 720°» stays, because it
+is the proof.
 
 The same style, drawn from the reviews of all his sites, is in his account skill `estil-textos-mates`. If it is listed, read it too; inside this repository, this
 section wins.

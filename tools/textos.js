@@ -27,7 +27,7 @@ const CATALEG = require('../data/cataleg.js');
 const FETES = CATALEG.filter(c => fs.existsSync(path.join(ARREL, 'data', 'parelles', c.id + '.js'))).map(c => require('../data/parelles/' + c.id + '.js'));
 
 /** El que l'autor ja ha revisat o ha donat per bo («web»: botons i missatges): va al final (mira docs/REVISIO.md). */
-const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', web: '25 de desembre' };
+const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', 'altura-costat': '26 de desembre', 'hexagon-regular-irregular': '26 de desembre', 'prisma-piramide': '26 de desembre', web: '25 de desembre' };
 
 /** Talla un text en frases. Una sola paraula («Fet!») va amb la frase que ve, i un forat ({pista}) amb la d'abans. */
 function frases(t) {
@@ -49,10 +49,10 @@ const QUAN = {
     'area-perimetre': ['Si diu que l’un és més gran que l’altre', 'Si parla de volum', 'Si diu que són el mateix', 'Si diu que, en doblar els costats, l’àrea també es dobla', 'Si diu que, amb la mateixa àrea, el perímetre pot canviar'],
     'circumferencia-ellipse': ['Si diu que l’el·lipse és com un ou', 'Si diu que la circumferència és un cercle', 'Si només diu que l’el·lipse és una circumferència'],
     'aresta-costat': ['Si diu que les arestes són els costats de les cares', 'Si diu que són el mateix'],
-    'altura-costat': ['Si diu que l’altura és vertical', 'Si diu que són iguals'],
-    'hexagon-regular-irregular': ['Si diu que l’irregular està tort, deforme o mal fet'],
+    'altura-costat': ['Si diu que l’altura és vertical', 'Si compara l’altura o el costat amb la base', 'Si diu que de vegades són iguals', 'Si diu que són iguals'],
+    'hexagon-regular-irregular': ['Si diu que l’irregular està tort, deforme o mal fet', 'Si diu que un hexàgon amb tots els costats iguals, o amb tots els angles iguals, pot ser regular', 'Si diu que un hexàgon amb tots els costats iguals, o amb tots els angles iguals, és regular'],
     'prisma-piramide': ['Si diu que la base és rodona'],
-    'longitud-area-cercle': ['Si diu que són el mateix'],
+    'longitud-circumferencia-area-cercle': ['Si diu que són el mateix'],
     'circumferencia-cercle': ['Si parla d’una pilota o una esfera', 'Si diu que són el mateix'],
     'cub-ortoedre': ['Si només diu que l’ortoedre és un cub', 'Si diu que el cub és un quadrat'],
     'area-volum': ['Si diu que l’un és més gran que l’altre', 'Si diu que són el mateix', 'Si diu que el volum és el que pesa', 'Si diu que, en doblar l’aresta, el volum també es dobla'],
@@ -76,7 +76,7 @@ function grupsParella(p) {
         L('Sota el títol', [l('mira.lema')]),
         L('Targeta: ' + p.A.nom, [l('mira.cartes.0.text')], ['gran', p.A.gran, p.A.to]),
         L('Targeta: ' + p.B.nom, [l('mira.cartes.1.text')], ['gran', p.B.gran, p.B.to]),
-        L(T.tots(p, T.mira.comuns), m.comuns.map((c, i) => l(`mira.comuns.${i}.text`))),
+        L(T.tots(p, T.mira.comuns), m.comuns.flatMap((c, i) => [l(`mira.comuns.${i}.text`), ...(c.perque ? [l(`mira.comuns.${i}.perque.r`, `Si toca «${T.mira.perque}»`)] : [])]), m.comuns.filter(c => c.perque).map(c => ['dibuix', c.perque.dibuix, ...tons])[0]),
         L('El repte', [l('mira.repte.titol', 'Títol'), l('mira.repte.text', 'Què ha de fer'), l('mira.repte.control', 'Nom del control'), ...(m.repte.trams || []).map((t, i) => l(`mira.repte.trams.${i}.diu`, quanTram(m.repte, i))), l('mira.repte.diu', m.repte.trams ? 'A la resta de valors' : 'Mentre no ho té')], ['repte', m.repte.dibuix, m.repte.inici, ...tons]),
         L('El repte, quan ja ho té', [l('mira.repte.fet')], ['repte', m.repte.dibuix, m.repte.bo[0], ...tons, true]),
         ...m.solapes.map((s, i) => L('Solapa ' + (i + 1), [l(`mira.solapes.${i}.p`, 'Pregunta'), l(`mira.solapes.${i}.r`, 'Resposta')], s.dibuix && ['dibuix', s.dibuix, ...tons])),
@@ -113,6 +113,7 @@ const ON = {
     'frases.copiades': 'Després de tocar-lo',
     'frases.ama': 'Si el navegador no deixa copiar',
     'frases.titol': 'Primera línia del text copiat',
+    'mira.perque': 'Botó, sota una curiositat de «Tots dos» o «Totes dues»',
     'mira.continua': 'Botó, al final de «Mira»',
     'endevina.smm': 'En algunes endevinalles, en lloc de «Qui soc?»',
     'endevina.som': 'Quan parlaven tots dos',
@@ -224,7 +225,8 @@ function marca(claus, vell) {
     for (const [k, c] of Object.entries(claus)) if (!eren[font(k)] || !eren[font(k)].has(c.s)) (noves[text(k)] = noves[text(k)] || []).push(c);
     for (const [t, l] of Object.entries(noves)) {
         const abans = Object.keys(vell).filter(v => text(v) === t).map(v => vell[v]);
-        l.forEach((c, i) => (c.abans = i ? null : (l.length > 1 ? abans : abans.filter(s => !son[font(t)].has(s))).join(' ')));
+        const era = (l.length > 1 ? abans : abans.filter(s => !son[font(t)].has(s))).join(' ');
+        l.forEach((c, i) => (c.abans = i && era ? null : era)); // si el text és nou, ho són totes les seves frases
     }
 }
 /** El visor dels artifacts posa data-theme a l'arrel: els colors del mode fosc també li fan cas. */

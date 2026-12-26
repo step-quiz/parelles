@@ -3,7 +3,7 @@
  * PROJECTE: parelles (Step Quiz, vanilla JS)
  * FITXER: js/motor/figures-mesura.js
  * ROL: Els dibuixos de les parelles de mesura del lot 2: altura i costat inclinat,
- *      longitud i àrea del cercle, àrea i volum.
+ *      longitud de la circumferència i àrea del cercle, àrea i volum.
  * ARQUITECTURA: Una funció que rep les peces de js/motor/figures.js (E) i hi afegeix les
  *      seves figures grans (GRAN), els reptes (REPTE i DADES) i els dibuixos (DIBUIX).
  *      Funcions pures, sense atributs style. Script clàssic; amb Node, s'exporta (tests).
@@ -129,21 +129,43 @@
         }
         return svg('dib', 320, 142, 'Un rectangle de 6 per 4 centímetres i el mateix rectangle inclinat: ara l’altura fa 2 centímetres i l’àrea, 12', un(16, 90, 4, 24) + un(150, 30, 2, 12));
     };
-    /** La base, l'altura i el costat inclinat, junts. */
-    E.DIBUIX.baseAltura = function (hA, hB) {
-        var P = [[44, 134], [284, 134], [134, 24]];
+    /** Un triangle de 10 cm de base, 12 cm d'altura i dos costats de 13 cm: l'altura és més llarga que la base, però no que els costats. */
+    E.DIBUIX.alturaLlarga = function (hA, hB) {
+        var k = 9,
+            x = 160,
+            y = 126,
+            V = [x, y - 12 * k],
+            P = [[x - 5 * k, y], [x + 5 * k, y], V];
         return svg(
-            'rel', 320, 176, 'Un triangle amb la base, l’altura i un costat inclinat',
-            pol(P, 'fons-figura') + lin(P[0], P[1], 'base-tri') + lin(P[1], P[2], 'altre-costat') + g(hB, lin(P[0], P[2], 'fort')) + g(hA, recte([134, 134], [1, 0], [0, -1], 15) + lin(P[2], [134, 134], 'fort')) +
-                txt(146, 104, 'altura', 17, 'txt', 'start') + txt(76, 62, 'costat', 17, 'txt', 'end') + txt(66, 81, 'inclinat', 17, 'txt', 'end') + txt(164, 160, 'base', 17)
+            'dib', 320, 152, 'Un triangle de 10 centímetres de base i 12 d’altura; els altres dos costats fan 13 centímetres',
+            pol(P, 'fons-figura') + lin(P[0], P[1], 'base-tri') + g(hB, lin(P[0], V, 'fort prim') + lin(P[1], V, 'fort prim')) + g(hA, recte([x, y], [1, 0], [0, -1], 11) + lin(V, [x, y], 'fort')) +
+                txt(x - 30, 66, '13 cm', 15, 'txt', 'end') + txt(x + 30, 66, '13 cm', 15, 'txt', 'start') + txt(x, 147, 'base: 10 cm', 15) + txt(x + 62, 112, '12 cm', 15, 'txt', 'start') + lin([x + 58, 107], [x + 5, 107], 'guia')
+        );
+    };
+    /** El mateix triangle dues vegades (5, 5 i 6 cm; altura, 4 cm): els costats donen el perímetre; la base i l'altura, l'àrea. */
+    E.DIBUIX.perimetreArea = function (hA, hB) {
+        var k = 21,
+            y = 112;
+        function tri(x) {
+            return [[x - 3 * k, y], [x + 3 * k, y], [x, y - 4 * k]];
+        }
+        function base(x) {
+            return txt(x, y + 21, '6 cm', 15);
+        }
+        var P = tri(80),
+            Q = tri(240);
+        return svg(
+            'rel', 320, 162, 'Un triangle de costats 5, 5 i 6 centímetres té 16 centímetres de perímetre. Com que l’altura fa 4 centímetres, té 12 centímetres quadrats d’àrea',
+            g(hB, pol(P, 'traç')) + txt(80 - 1.5 * k - 11, y - 2 * k, '5 cm', 15, 'txt', 'end') + txt(80 + 1.5 * k + 11, y - 2 * k, '5 cm', 15, 'txt', 'start') + base(80) + txt(80, 156, 'perímetre: 16 cm', 15) +
+                g(hA, pol(Q, 'f1') + recte([240, y], [1, 0], [0, -1], 12) + lin([240, y - 4 * k], [240, y], 'fort')) + txt(250, y - 26, '4 cm', 15, 'txt-fosc', 'start') + base(240) + txt(240, 156, 'àrea: 12 cm²', 15)
         );
     };
 
-    // ══ Longitud i àrea del cercle ═══════════════════════════════════════════
+    // ══ Longitud de la circumferència i àrea del cercle ══════════════════════
     E.GRAN.longitud = function (h, nu) {
         var c = cer(106, 94, 68, 'traç gruixut');
         return svg(
-            'gran', 220, 190, 'La vora d’un cercle: la seva longitud és 2πr',
+            'gran', 220, 190, 'Una circumferència: la seva longitud és 2πr',
             '<g class="taca" transform="translate(7 7)">' + c + '</g>' + g(h, c) + (nu ? '' : lin([106, 94], [168, 94], 'guia') + cer(106, 94, 4, 'guia-punt') + txt(138, 86, 'r', 17) + lin([152, 44], [172, 28], 'guia') + cer(152, 44, 2.6, 'guia-punt') + txt(176, 30, '2πr', 20, 'txt', 'start'))
         );
     };
@@ -157,22 +179,23 @@
         return svg('gran', 220, 190, 'Un diàmetre: passa pel centre i fa el doble que el radi', cer(114, 102, 74, 'ombra') + g(h, g('feble', cer(106, 94, 74, 'f0')) + lin([36, 94], [176, 94], 'fort')) + cer(106, 94, 5, 'guia-punt'));
     };
 
-    /** Un cercle de 2 cm de radi que creix. v: radi en cm. A sota, la longitud i l'àrea comparades amb les del principi. */
+    /** Un cercle de 2 cm de radi que creix. v: radi en cm. Al costat, la longitud de la circumferència i l'àrea del cercle, comparades amb les del principi. */
     E.REPTE.radi = function (v, hA, hB) {
         var k = 14.5,
-            x = 104,
+            x = 100,
             y = 100,
+            X = 206, // on comencen les barres
             r = '',
             j;
         r += g(hB, cer(x, y, v * k, 'f1')) + g(hA, cer(x, y, v * k, 'traç')) + cer(x, y, 2 * k, 'primer');
         r += lin([x, y], [x + v * k, y], 'radi-fort') + cer(x, y, 4, 'guia-punt') + txt(x, 214, 'radi: ' + v + ' cm', 16);
-        // quantes vegades: les barres de la longitud (×r/2) i de l'àrea (×r²/4)
+        // quantes vegades: les barres de la longitud de la circumferència (×r/2) i de l'àrea del cercle (×r²/4)
         function barra(yy, m, h, nom, a, b, fila) {
             var s = '';
-            for (j = 0; j < m; j++) s += '<rect class="' + (j % 2 ? 'f0' : 'f1') + '" x="' + n(222 + (j % fila) * (a + 3)) + '" y="' + (yy + 12 + Math.floor(j / fila) * (b + 3)) + '" width="' + n(Math.min(1, m - j) * a) + '" height="' + b + '" rx="2"/>';
-            return txt(222, yy + 4, nom, 15, 'txt', 'start') + g(h, s);
+            for (j = 0; j < m; j++) s += '<rect class="' + (j % 2 ? 'f0' : 'f1') + '" x="' + n(X + (j % fila) * (a + 3)) + '" y="' + (yy + 12 + Math.floor(j / fila) * (b + 3)) + '" width="' + n(Math.min(1, m - j) * a) + '" height="' + b + '" rx="2"/>';
+            return nom.map(function (t, i) { return txt(X, yy + 4 - 17 * (nom.length - 1 - i), t, 14, 'txt', 'start'); }).join('') + g(h, s);
         }
-        r += barra(52, v / 2, hA, 'longitud: × ' + coma(v / 2), 36, 8, 3) + barra(110, (v * v) / 4, hB, 'àrea: × ' + coma((v * v) / 4), 20, 20, 5);
+        r += barra(60, v / 2, hA, ['longitud de la', 'circumferència: × ' + coma(v / 2)], 36, 8, 3) + barra(118, (v * v) / 4, hB, ['àrea del cercle: × ' + coma((v * v) / 4)], 20, 20, 5);
         return svg('escena', 360, 224, 'Un cercle de ' + v + ' centímetres de radi i, a dins, el del principi, de 2 centímetres', r);
     };
     E.DADES.radi = function (v) {
@@ -222,12 +245,24 @@
         r += arc(6, 2 * Math.PI, 'sobra');
         return svg('dib', 320, 136, 'Una circumferència amb tres arcs tan llargs com el diàmetre i un trosset que sobra', r);
     };
-    /** Una corda 1 m més llarga que la volta a la Terra. */
+    /** Una circumferència i una altra amb el diàmetre el doble de llarg, desplegades: a totes dues, el diàmetre hi cap tres vegades i una mica més. */
+    E.DIBUIX.mateixPi = function (hA, hB) {
+        function una(y, R) {
+            var x = 92,
+                d = 2 * R,
+                r = g(hA, cer(44, y, R, 'traç')) + lin([44 - R, y], [44 + R, y], 'marca-text'),
+                i;
+            for (i = 0; i < 3; i++) r += g(hA, '<rect class="' + (i % 2 ? 'f1' : 'f0') + '" x="' + (x + i * d) + '" y="' + (y - 5) + '" width="' + d + '" height="10"/>') + txt(x + (i + 0.5) * d, y - 11, String(i + 1), 15);
+            return r + '<rect class="guia-punt" x="' + (x + 3 * d) + '" y="' + (y - 5) + '" width="' + n((Math.PI - 3) * d) + '" height="10"/>';
+        }
+        return svg('dib', 320, 134, 'Dues circumferències, una de petita i una de gran, amb la seva longitud desplegada. A totes dues, el diàmetre hi cap tres vegades i una mica més', una(30, 15) + una(92, 30) + txt(196, 35, '3,14 diàmetres', 15, 'txt', 'start') + txt(186, 124, '3,14 diàmetres', 15));
+    };
+    /** Una corda 1 m més llarga que la volta a la Terra: queda a 16 cm, i a dins hi ha una franja de més de 6 km². */
     E.DIBUIX.cordaTerra = function (hA, hB) {
-        return svg('dib', 320, 126, 'La Terra amb una corda al voltant, separada igual a tot arreu', g('h-mar', cer(112, 62, 44, 'f1')) + g('h-verd', cam('M82 38 q14 -14 28 -6 q8 8 -4 14 q-2 14 -14 12 q-14 -4 -10 -20Z M118 58 q14 -8 24 2 q4 14 -8 20 q-2 14 -10 8 q-2 -10 -8 -14 q-4 -10 2 -16Z', 'f0')) + g(hA, cer(112, 62, 54, 'corda')) + lin([156, 62], [166, 62], 'marca-text') + cam('M172 62 h20', 'guia') + txt(198, 58, 'uns 16 cm', 17, 'txt', 'start') + txt(198, 79, 'a tot arreu', 15, 'txt', 'start'));
+        return svg('dib', 320, 126, 'La Terra amb una corda al voltant, separada uns 16 centímetres a tot arreu. Entre la corda i la Terra hi ha una franja de més de 6 quilòmetres quadrats', g(hB, cer(92, 62, 54, 'f1')) + g('h-mar', cer(92, 62, 44, 'f1')) + g('h-verd', cam('M62 38 q14 -14 28 -6 q8 8 -4 14 q-2 14 -14 12 q-14 -4 -10 -20Z M98 58 q14 -8 24 2 q4 14 -8 20 q-2 14 -10 8 q-2 -10 -8 -14 q-4 -10 2 -16Z', 'f0')) + g(hA, cer(92, 62, 54, 'corda')) + lin([92 + 44 * Math.cos(0.5), 62 - 44 * Math.sin(0.5)], [92 + 54 * Math.cos(0.5), 62 - 54 * Math.sin(0.5)], 'marca-text') + cam('M145 35 h24', 'guia') + txt(175, 40, 'altura: uns 16 cm', 15, 'txt', 'start') + cer(92 + 49 * Math.cos(-0.5), 62 + 49 * Math.sin(0.5), 3, 'guia-punt') + cam('M135 86 h34', 'guia') + txt(175, 82, 'àrea: més', 15, 'txt', 'start') + txt(175, 100, 'de 6 km²', 15, 'txt', 'start'));
     };
     E.DIBUIX.cercleMesures = function (hA, hB) {
-        return svg('rel', 320, 176, 'Un cercle: a la vora, la longitud; a dins, l’àrea', g(hB, cer(104, 90, 72, 'f1')) + g(hA, cer(104, 90, 72, 'traç gruixut')) + txt(104, 97, 'àrea', 20, 'txt-fosc') + etiqueta(158, 42, 196, 30, 'longitud', 'start'));
+        return svg('rel', 320, 176, 'L’àrea del cercle, a dins, i la longitud de la circumferència, a la vora', g(hB, cer(88, 90, 72, 'f1')) + g(hA, cer(88, 90, 72, 'traç gruixut')) + txt(88, 88, 'àrea', 20, 'txt-fosc') + txt(88, 110, 'del cercle', 20, 'txt-fosc') + etiqueta(142, 42, 180, 30, 'longitud de la', 'start') + txt(185, 53, 'circumferència', 15, 'txt', 'start'));
     };
 
     // ══ Àrea i volum ═════════════════════════════════════════════════════════

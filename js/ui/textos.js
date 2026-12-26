@@ -32,6 +32,7 @@
 
         mira: {
             comuns: 'Tots dos',
+            perque: 'Saps per què? Si vols, t’ho explico…',
             continua: 'Endevina qui parla',
         },
         // Una veu darrere del teló diu què és; l'alumne toca qui creu que parla

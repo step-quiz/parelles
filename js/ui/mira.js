@@ -3,8 +3,8 @@
  * PROJECTE: parelles (Step Quiz, vanilla JS)
  * FITXER: js/ui/mira.js
  * ROL: El mode «Mira»: una làmina que es llegeix d'una ullada. Dues figures grans amb
- *      la seva targeta, el que tenen en comú, un repte que es mou, dues solapes amb
- *      preguntes curioses i com es relacionen les dues coses.
+ *      la seva targeta, el que tenen en comú (amb una explicació per a qui la vulgui), un
+ *      repte que es mou, dues solapes amb preguntes curioses i com es relacionen les dues coses.
  * ARQUITECTURA: Script clàssic (window.Mira). html(p, st) torna l'HTML; mou(p, v) torna
  *      el dibuix i el text del repte per a un valor del control.
  * DEPENDÈNCIES: Figures, Textos, Comu
@@ -45,6 +45,10 @@
             return llargs[k];
         });
     }
+    /** «Saps per què?», en negreta; la resta de la invitació, a sota. */
+    function invita(t) {
+        return t.replace(/\? (.+)$/, '? <small>$1</small>');
+    }
     /** El valor més llarg que es llegirà al costat del control. */
     function ample(r) {
         for (var v = r.min, m = 0; v <= r.max; v += r.pas) m = Math.max(m, F.dades(r.dibuix, v).valor.length);
@@ -61,7 +65,7 @@
         return '<div class="duo">' + fig(p.A, 'fA') + carta(p.A, 0, 'cA') + carta(p.B, 1, 'cB') + fig(p.B, 'fB') + '</div>';
     }
 
-    /** Una pregunta curiosa: la resposta surt a sota en obrir-la. */
+    /** Una pregunta curiosa: la resposta surt a sota en obrir-la. i: la clau de st.obertes («0», «1»… o «c1», sota el punt en comú 1). */
     function solapa(p, s, i, oberta) {
         var dib = s.dibuix ? '<div class="solapa-dib">' + F.dibuix(s.dibuix, p.A.to, p.B.to) + '</div>' : '';
         return (
@@ -79,8 +83,8 @@
             '<div class="lamina">' + duo(p) +
             '<section class="comuns"><h2>' + T.tots(p, T.mira.comuns) + '</h2><ul>' +
             m.comuns
-                .map(function (c) {
-                    return '<li>' + C.net(c.text) + '</li>';
+                .map(function (c, i) {
+                    return '<li' + (c.perque ? ' class="sencer"' : '') + '>' + C.net(c.text) + (c.perque ? solapa(p, { p: invita(T.mira.perque), r: c.perque.r, dibuix: c.perque.dibuix }, 'c' + i, !!(st.obertes || {})['c' + i]) : '') + '</li>';
                 })
                 .join('') +
             '</ul></section>' +
