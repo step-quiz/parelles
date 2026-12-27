@@ -23,7 +23,8 @@
     // Els trets s'escriuen en primera persona («tinc una base»); aquí es posen en plural («tenim una base»)
     var PLURAL = {
         tinc: 'tenim', soc: 'som', surto: 'sortim', faig: 'fem', vaig: 'anem', puc: 'podem', dic: 'diem', acabo: 'acabem', giro: 'girem',
-        mesuro: 'mesurem', compto: 'comptem', creixo: 'creixem', ocupo: 'ocupem', omplo: 'omplim', cobreixo: 'cobrim', depenc: 'depenem', necessito: 'necessitem', envolto: 'envoltem', em: 'ens',
+        mesuro: 'mesurem', compto: 'comptem', creixo: 'creixem', ocupo: 'ocupem', omplo: 'omplim', cobreixo: 'cobrim', depenc: 'depenem', necessito: 'necessitem', envolto: 'envoltem', passo: 'passem', uneixo: 'unim', divideixo: 'dividim', toco: 'toquem', arribo: 'arribem', formo: 'formem', tallo: 'tallem', encaixo: 'encaixem',
+        deixo: 'deixem', poso: 'posem', em: 'ens',
     };
     var VERBS = Object.keys(PLURAL).concat(
         Object.keys(PLURAL).map(function (k) {
@@ -45,6 +46,10 @@
     function tret(t, qui) {
         return qui === 'AB' ? t.nosaltres || plural(t.diu) : t.diu;
     }
+    /** Com ho diu qui no ho compleix sempre. Si no ho compleix sempre cap dels dos, cada un té la seva frase: [A, B]. */
+    function nega(t, i) {
+        return Array.isArray(t.nega) ? t.nega[i] : t.nega;
+    }
     /** El que l'alumne ha dit de «qui», dit per ell mateix. */
     function afirma(d, qui, C) {
         var t = d.tret;
@@ -55,7 +60,9 @@
         if (d.pos !== false) return tret(t, qui);
         if (d.mai && d.res === 'fals') return mai(tret(t, qui), C);
         // «puc no tenir…», «no tinc dues bases»: com ho diu qui no ho compleix sempre
-        if (qui !== 'AB' && t.nega && t.val[qui === 'A' ? 0 : 1] !== 'S') return t.nega;
+        if (qui !== 'AB' && t.nega && t.val[qui === 'A' ? 0 : 1] !== 'S') return nega(t, qui === 'A' ? 0 : 1);
+        // «cap dels dos té angles rectes»: si a un li pot passar, tots dos ho diuen com ell («podem no tenir…»)
+        if (qui === 'AB' && Array.isArray(t.nega) && t.val.indexOf('V') >= 0) return plural(nega(t, t.val.indexOf('V')));
         return t.no ? diu(t.no) : C.no + ' ' + tret(t, qui);
     }
     /** El que passa de debò, quan la frase deia una cosa falsa: «No mesuro la vora. Mesuro la superfície de dins.» */
@@ -66,7 +73,7 @@
         if (v === 'S') return (d.pos === false ? C.siQue : C.sempre) + ' ' + tret(t, qui) + '.';
         if (d.mai && d.pos === false) return C.vegades + ' ' + tret(t, qui) + '.' + (t.matis ? ' ' + t.matis : '');
         var z = revers(p, t, i);
-        return (t.nega || C.no + ' ' + tret(t, qui)) + '.' + (z ? ' ' + maj(tret(z, qui)) + '.' : '') + (v === 'V' && t.matis ? ' ' + t.matis : '');
+        return (nega(t, i) || C.no + ' ' + tret(t, qui)) + '.' + (z ? ' ' + maj(tret(z, qui)) + '.' : '') + (v === 'V' && t.matis ? ' ' + t.matis : '');
     }
     /** «tinc els quatre angles rectes» → «no tinc mai els quatre angles rectes» */
     function mai(s, C) {
@@ -105,6 +112,11 @@
     /** «em calculen», «em pots dibuixar»: ho fan els altres («I a mi em calculen…»). En canvi, «I jo em multiplico…». */
     function aMi(s) {
         return /^(no )?em (\S+en|pots) /.test(s);
+    }
+
+    /** El mateix, en plural: «Sí, a tots dos ens mesuren…», «ens pots dibuixar…». */
+    function aNosaltres(s) {
+        return /^(no )?ens (\S+en|pots) /.test(s);
     }
 
     function conversa(p, r, intent, T) {
@@ -159,8 +171,10 @@
                 });
                 x = junta(l);
                 cmp = be[qui].every(function (d) { return d.cmp; });
-                if (qui === 'AB') diu(qui, omple(cmp ? (out.length ? C.i : C.si) : T.tots(p, out.length ? C.iTots : C.siTots), { x: x }));
-                else if (parlat && x === dit) diu(qui, C.iJoTambe);
+                // «cap dels dos no és…»: «És veritat, no som…», i no «Sí, tots dos no som…»
+                if (qui === 'AB' && !cmp && /^no /.test(x)) diu(qui, omple(out.length ? C.i : C.esVeritat, { x: x }));
+                else if (qui === 'AB') diu(qui, omple(cmp ? (out.length ? C.i : C.si) : T.tots(p, aNosaltres(x) ? (out.length ? C.iATots : C.siATots) : out.length ? C.iTots : C.siTots), { x: x }));
+                else if (parlat && x === dit) diu(qui, /^no /.test(x) ? C.iJoTampoc : C.iJoTambe);
                 else if (aMi(x)) diu(qui, omple(out.length ? C.iAMiEm : /^no /.test(x) ? C.esVeritat : C.si, { x: x }));
                 else diu(qui, omple(out.length ? (parlat ? C.iJo : C.jo) : /^(puc |als \S+ )?no /.test(x) ? C.esVeritat : C.si, { x: x }));
                 if (qui !== 'AB') {
@@ -216,7 +230,7 @@
                 diu('B', r.tema.contra || C.iJoQue);
             } else if (r.comu) {
                 repliquen();
-                if (out.length === 1 && out[0].qui !== 'AB') diu(altre[out[0].qui], C.joTambe + ' ' + T.tots(p, C.comu));
+                if (out.length === 1 && out[0].qui !== 'AB') diu(altre[out[0].qui], (r.dites.every(function (x) { return x.pos === false; }) ? C.joTampoc : C.joTambe) + ' ' + T.tots(p, C.comu));
                 else diu('AB', T.tots(p, C.comu));
             } else diu('AB', T.tots(p, C.mig));
         } else {
@@ -235,7 +249,7 @@
                     t = sols[0].tret,
                     i = y === 'A' ? 0 : 1,
                     z = t.val[i] === 'S' ? t : revers(p, t, i),
-                    w = z ? z.diu : t.nega;
+                    w = z ? z.diu : nega(t, i);
                 if (!r.dites.some(function (x) { return x.qui === y; })) diu(y, omple(aMi(w) ? C.iAMiEm : C.iJo, { x: w }) + (t.val[i] === 'V' && t.matis ? ' ' + t.matis : ''));
             }
             (p.lector.millor || []).forEach(function (z) {

@@ -50,14 +50,18 @@
         net: function (t) {
             return t.replace(/ × /g, '\u00a0×\u00a0').replace(/([\d)²³°r]) ([+−·=:≈]) (?=[\d(πr])/g, '$1\u00a0$2\u00a0').replace(/(\d) (?=[a-zà-ú])/g, '$1\u00a0');
         },
-        /** Si té una paraula massa llarga per a una casella estreta («Circumferència»). */
+        /** Si té una paraula massa llarga per a una casella estreta («Circumferència», «Suplementari»). */
         llarg: function (t) {
             return t.split(' ').some(function (x) {
-                return x.length > 12;
+                return x.length > 11;
             });
         },
         maj: function (t) {
             return t.charAt(0).toUpperCase() + t.slice(1);
+        },
+        /** Les dues parts del títol: els noms de les dues figures o, si la parella parla d'una relació («Rectes perpendiculars i secants»), p.titol. */
+        titol: function (p) {
+            return p.titol || [p.A.nom, p.B.nom];
         },
         parella: function (id) {
             return (

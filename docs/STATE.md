@@ -7,8 +7,8 @@ Agent memory. English. Update on every change. Spec: [`SPEC.md`](SPEC.md); where
 | Lot | Content | State |
 |---|---|---|
 | 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | all texts approved by the owner; **online since 2026-12-25** at https://parelles.step-quiz.net |
-| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and online; `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide` approved the same day and delivered in a ZIP. **The other four (`longitud-circumferencia-area-cercle`, `circumferencia-cercle`, `cub-ortoedre`, `area-volum`) are not reviewed yet, so they are not in the repository**: the site there says «Aviat» |
-| 3 | The remaining 25 pairs of the approved catalogue (list below) | not started |
+| 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and online; `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide`, the same day, and online too. The last four (`longitud-circumferencia-area-cercle`, `circumferencia-cercle`, `cub-ortoedre`, `area-volum`) approved that evening and online since 19:38 UTC (commit `e6e5a03`): **lot 2 is finished**. Nothing says «Aviat» any more |
+| 3 | The remaining 24 pairs of the approved catalogue, in five groups (list below) | group 1 (`quadrat-rectangle`, `equilater-isosceles`, `radi-diametre`, `diametre-corda`) approved 2026-12-26 and online since 22:53 UTC (commit `12fce4a`: repository = project at that moment, 16 pairs). A fifth pair, `rombe-romboide`, was built and he removed it. Group 2: five built the same night; on 2026-12-27 he approved `convex-concau`, `secants-perpendiculars` and `iguals-semblants` (in the ZIP of that day, 19 pairs) and removed `recta-segment` and `complementaris-suplementaris`. **The 15 pairs left are built only after he says yes to each one**, in the artifact «Parelles que queden» (see Pending) |
 
 ## Decisions taken by the owner (artifact «Proposta de Parelles»)
 
@@ -21,6 +21,11 @@ Artifact: https://claude.ai/artifact/QLmqnV3gEK9gKWLG8yAUFU (slug `bd04f482-fd22
 - C1 first batch of 12 pairs as proposed. **C2 rejected**: no printed sheet to collect students' sentences.
 - D1 deep links and projector mode from lot 1. D2 no points and no code; three marks per pair and «Copia les meves frases».
 - E1 work in lots; the user reviews every text sentence by sentence before a lot is published.
+- **«Rombe i romboide» is out** (2026-12-26, after seeing it built): «elimina rombe i romboide, perquè no m'agrada, no el vull». Do not propose it again, nor any other pair with the word *romboide*.
+- **«Angles complementaris i suplementaris» and «Recta i segment» are out** (2026-12-27, after seeing them built): «perquè no m'agraden». Do not propose them again.
+- 2026-12-27: before building more pairs, he chooses them from a list with the challenge and the curiosity of each one («Només faré les que vulguis»): he had removed 3 of the 10 pairs of lot 3 once they were built.
+- 2026-12-26: the site is stop 4 of the teachers' tour (`https://step-quiz.net/tour`, `operacions/tour.html`); `_headers` lets `https://step-quiz.net`
+  show it in a frame. Before that, the stop was a grey error page.
 
 ### Withdrawn by the owner in chat (2026-12-25), after trying the site: do not bring them back
 
@@ -128,6 +133,57 @@ Round 9 (2026-12-26): he closed `altura-costat`, `hexagon-regular-irregular` and
   for the irregular hexagon. In the pair of the circle, «la longitud és de la circumferència i l’àrea és del cercle» is a good explanation, and who writes «la longitud del cercle» is told whose it is
   (`lector.millor`, both ways). The circle may have a perimeter. «I jo em mesuren…» → «I a mi em mesuren…». The keyboard focus of a flap was clipped by its box, in the whole site: fixed. The replies to the 1,419 earlier sentences did not change; now there are 1,483.
 
+Round 10 (2026-12-26, evening): «ja ho he revisat tot, em penso». 21 edits in the last four pairs. He closed three with the button; `longitud-circumferencia-area-cercle` has his edits but not the button, and
+counts as approved because he said so. He had uploaded the ZIP of round 9 at 19:14 (commit `64d70e2`): repository = ZIP. What the assistant did next:
+
+- All 21 applied; one number corrected (the round «plaça» of radius 10 m) and one word discussed (the perimeter), both in `docs/REVISIO.md`.
+- In chat: «no m'agrada que els exemples inicials siguin amb quadrat i cub, perquè jo prefereixo que comparis rectangle i ortoedre». New `areaQuadrats` and `volumCubs` (same base, and the highlighted
+  unit is now a whole small cube, not one of its faces) and new icons.
+- Same claim, other places: «longitud» instead of «llargada» in two explanations of `cub-ortoedre`, and «i per tots els punts» in the model answer of `circumferencia-cercle`. The page marks them.
+- Reader: his words «longitud, amplada i altura», «rectangle», «ortoedre», «gruix». It said no to «a l’àrea hi caben quadrats d’1 cm²», almost his own sentence: fixed (`hicap` is hidden by what fits).
+  1,515 sentences now; the replies to the earlier ones did not change.
+
+Round 11 (2026-12-26, night): «Comencem el lot 3. Què he de fer, jo?». The assistant chose the order (figures first, then what is about space and measurement) and built group 1:
+
+- Two drawing files, `figures-poligons.js` and `figures-segments.js`, and suite «3 ter», which measures them. Romboide by his own definition (SPEC §7).
+- Reader. 250 sentences written after the pairs were built gave 12 bad replies; three later batches (120, 80 and 110, in the voice of a student: no accents, «xq», Spanish, fragments), 7, 2 and 7. All fixed and kept: 1,481
+  sentences in `tests/frases-noves.js`, 871 with a verdict in `tests/frases.js`. The new rules are in SPEC §4. The replies to the sentences of the twelve published pairs did not change, except «Sí, **a** tots dos ens mesuren…» (it lacked
+  the «a») and one «El regular té costats de 3 cm i de 5 cm», now neutral.
+- Four new interface sentences (`docs/REVISIO.md`), pending his review.
+- The titles of the posters were cut between 540 and 660 px («Circumferència» on a tablet), also on the published site: fixed, it goes in the next ZIP.
+- The catalogue mixes the new pairs with the old ones, so that two similar posters are never together.
+
+Round 12 (2026-12-26, late evening): «Revisa artifact». 15 edits in four of the five pairs of group 1; the fifth, removed (see the decisions). No mathematical error. What the assistant did next:
+
+- All 15 applied (typesetting only: ’). Answers in a dialog: `radi-diametre`, which had 5 edits but not the button, counts as reviewed; two of his corrections go to the same claim in other pairs (4 sentences, `docs/REVISIO.md`); group 2 goes ahead.
+- `equilater-isosceles.mira.solapes.0.r` has 41 words after his edit: the test of 40 words lists it as his (`SEUS`).
+- Reader: his «alguns costats iguals», which it read as «all of them». No reply to the 4,358 earlier sentences of the sixteen pairs changed.
+- The removed pair took with it its drawings (`familia`, `inscrita`, `puntsMitjos`…), its tests and its 173 sentences of the reader. The rules of the reader it had brought (`costats`, `duesMides`, `saltre`) stay: other pairs use them.
+
+Round 13 (2026-12-26, night): group 2 of lot 3, with his yes in the dialog of round 12. The assistant built the five pairs; none is in the public repository until he reviews it (E1).
+
+- Three of them are relations, not objects (perpendicular *to a line*, complementary *to an angle*, similar *to a figure*). The one that speaks is one coloured object; what it is compared with is always grey (SPEC §3, «Pairs about a relation»). New optional field `titol` for their
+  plural titles. «Rectes perpendiculars i secants» puts the special case first, as in every inclusive pair, although the approved catalogue said «Rectes secants i perpendiculars» (the reply of this round tells him).
+- Two drawing files, `figures-formes.js` and `figures-rectes.js` (about 40 drawings), measured by suite «3 ter». `REPTE.vertex` already existed in `figures-mesura.js` and the new one silently replaced it: renamed, and suite 4 now fails if two files use the same name. Two drawings that nobody used
+  any more (`GRAN.cub` of `figures.js`, `GRAN.diametre` of `figures-mesura.js`) are gone.
+- Texts: his rules of round 12 from the start («és a dir», «en aquest cas… també», «tantes vegades com vulguem», «cadascun d’ells fa»). No sentence of the approved pairs changed. The last reading found
+  statements that were not exact (a line that is «lengthened», the two «meitats» of a line, «perímetre» for the border, «unes 1,41 vegades», a conclusion without its reason: `docs/REVISIO.md`) and, against the fifth revision of the
+  account skill `estil-textos-mates` (he saved it on 2026-12-26), twelve sentences with «en» instead of the noun, an operation he always removes or an unfinished comparison. All rewritten before he saw them.
+- Reader. Five batches of unseen sentences (777 in all, half of them false, in the voice of a student: no accents, Spanish words, fragments). Bad replies at the first try of each batch: 1 of 233 after the vocabulary had been written looking at the first one, then 11 of 184, 4 of 140,
+  6 of 119 and 4 of 101. All fixed and kept: 2,137 sentences in `tests/frases-noves.js`, 936 with a verdict in `tests/frases.js`. The new rules are in SPEC §4. Of the 4,358 earlier conversations, 4 changed, all for the better («És veritat, no tenim…» instead of «Sí, tots dos no tenim…»).
+- Phones of 320 px: «circumferència» stuck out of its card, also on the published site. Fixed in `css/parelles.css`, for the next ZIP. A name of 12 letters («Suplementari») now counts as long.
+
+Round 14 (2026-12-27, from 16:51 as he asked): two pairs out, 16 edits (3 `secants-perpendiculars`, 6 `convex-concau`, 7 `iguals-semblants`).
+
+- **The live site had gone back to eight pairs.** At 10:08 (Paris) that morning he had uploaded an old ZIP, `PARELLES-vuit-parelles.zip`, over the sixteen (commit `e5dbdb4`): four pairs disappeared and four said «Aviat». Nothing was lost here. Since then every ZIP carries the whole project,
+  so that the next one repairs any state, and has a name with the date instead of the number of pairs. The repository should also refuse such ZIPs: see Deployment.
+- Dialog: `iguals-semblants` counts as reviewed although he had not pressed the button; his «Fixa’t bé en els meus…» goes to the 14 hints that began with «Mira’m bé» in five approved pairs, and «un angle de 90°» to the model answer of `secants-perpendiculars`; the tests become a gate for the ZIPs; a list to
+  choose the next pairs.
+- Typeset or corrected without touching his words: ’, 180° for «180º», 100 %, «entre si» for «entre sí», «la mida no canvia» for «el tamany no canvia», a final «..». Two joints mended: in `convex-concau` his sentence starts with «per exemple», so the next one lost its own «Per exemple»; in `iguals-semblants` he left
+  only «Una curiositat:» and moved the fact to the explanation, so both are now one text and the button «Saps per què?» is gone there (with its drawing `totsQuadrats`).
+- `iguals-semblants.mira.repte.fet` has 41 words after his edit (`SEUS` in the test of 40 words).
+- The two removed pairs took with them their data, their drawings (about 20), their tests and their sentences (1,818 left in `tests/frases-noves.js`, 889 in `tests/frases.js`). The rules of the reader that came with them stay: they are general.
+
 Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbENZPCn8vrM8KS (slug `8e288ad5-e975-48cd-a504-09b504c3e8b9`)
 (rebuild and republish after changes).
 
@@ -153,7 +209,8 @@ Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbEN
 Repository `step-quiz/parelles` (branch `main`), created by the owner on 2026-12-25; checked that day against this project: identical. The workflows cannot come
 in a ZIP (`unzip-upload.yml` ignores `.github/`), so he pasted them on the GitHub website, copied verbatim from `step-quiz/peces`:
 
-- `unzip-upload.yml`: a ZIP dropped in `_uploads/` is extracted at the root, committed, and then `tests.yml` is started.
+- `unzip-upload.yml`: a ZIP dropped in `_uploads/` is extracted at the root, committed, and then `tests.yml` is started. On 2026-12-27 he accepted a version with a gate, adapted from `operacions`: it runs the whole suite before the commit, refuses a ZIP older than the last one (`docs/lliurament.txt`) or a broken one, obeys
+  `ESBORRA.txt` and puts the name of the ZIP in the commit message; «igualment» in the name of the ZIP skips the gate. Handed to him that day to upload to `.github/workflows/`: check whether it is there.
 - `tests.yml`: `node tests/run-all.js` on every push.
 
 `comuns.yml` is not needed: the only files shared with `step-quiz-commons` are `LICENSE` and `LLICENCIA.md` (identical today). If the site ever takes a
@@ -161,11 +218,10 @@ shared module, add the workflow here and an entry in `step-quiz-commons/comuns.j
 
 **Partial deliveries.** This project also holds pairs he has not reviewed, and the repository is public, so never zip the folder as it is. Use
 `eines/fes-zip.py <out.zip> <approved pair ids…>` (kept with the snapshot, see below): it leaves out the data file, the `<script>` and the «built» of every other
-pair, and runs the whole suite on the result (the path of that staged copy is its last line of output). The tests work with any set of pairs. Then copy the staged
-folder over a fresh clone and run `scripts/fes_zip.py` of the owner's account skill `web-step-quiz` there: the ZIP carries only what differs from `main`, and the
-script prints the numbered steps he wants with every delivery. `eines/z1.js` checks the clone in a browser (`VIVES=<approved ids>`; the rest must say «Aviat»).
+pair, writes the date in `docs/lliurament.txt` and runs the whole suite on the result (the path of that staged copy is its last line of output). The tests work with any set of pairs. The ZIP carries the whole project, not only what differs from `main`. Before sending it, extract it over a fresh
+clone and check that the tree is the staged copy plus `.github/` and `_uploads/`. `eines/z1.js` checks the clone in a browser (`VIVES=<approved ids>`; the rest must say «Aviat»). Send the numbered steps with every delivery.
 
-Uploaded by him so far: the three pairs of lot 1; the two approved on 2026-12-26 (`circumferencia-ellipse`, `aresta-costat`); and on 2026-12-25 `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
+Uploaded by him so far: `PARELLES-setze-parelles.zip` (2026-12-26 at 22:53 UTC, commit `12fce4a`, correct), and on 2026-12-27 at 09:08 UTC, by mistake, the old `PARELLES-vuit-parelles.zip` (commit `e5dbdb4`), which left eight pairs online. Next: `PARELLES-27-desembre.zip`, the nineteen. Always `git fetch` before claiming anything about the site. On 2026-12-25 he uploaded `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
 a false sentence such as «Cap rombe és un quadrat»). Checked the next day file by file: repository = ZIP, workflows green, site serving it.
 
 Cloudflare Pages: connected to the repository, no framework, no build command, no output directory, custom domain `parelles.step-quiz.net`. It publishes
@@ -173,19 +229,26 @@ every commit of `main`.
 
 ## Snapshot
 
-The repository wins for what is online. The artifact «Proposta de Parelles» keeps a full copy of the project, **including lot 2**, under `copia/`
+The repository wins for what is online. The artifact «Proposta de Parelles» keeps a full copy of the project, **including the pairs he has not reviewed yet**, under `copia/`
 (`read_file`; names without a known extension carry an extra `.txt`, a leading dot becomes `punt-`), plus the agent's own checks in
 `copia/eines/` (Playwright walkthroughs; `llegeix.js` prints what the figures answer to every test sentence).
 
 ## Pending
 
-- Owner: upload `PARELLES-vuit-parelles.zip`, and review the four pairs of lot 2 that are left, in the artifact «Textos de Parelles, frase per frase», in any order.
-- Then, for every pair he closes: apply, learn, rewrite the pairs still pending, deliver a ZIP with the approved pairs (upload to `_uploads/`).
-- Lot 3 only when he asks for it.
+- Owner: upload `PARELLES-27-desembre.zip`, then `unzip-upload.yml` to `.github/workflows/`, and choose among the 15 pairs left in the artifact «Parelles que queden».
+- Assistant: build only the pairs he says yes to (his comments there are part of the brief), in lots he can review in one sitting.
+
+## Order of lot 3 (from group 3 on, only the pairs he chooses in «Parelles que queden»)
+
+1. quadrat-rectangle, equilater-isosceles, radi-diametre, diametre-corda (approved 2026-12-26, online)
+2. convex-concau, secants-perpendiculars, iguals-semblants (approved 2026-12-27); recta-segment and complementaris-suplementaris, removed
+3. poliedre-revolucio, piramide-con, cercle-esfera, piramide-tetraedre, cara-base
+4. volum-capacitat, metre-metre-quadrat, magnitud-unitat, massa-pes, area-lateral-total
+5. mediatriu-bisectriu, gir-simetria, central-inscrit, altura-generatriu, rao-longituds-arees
 
 ## Catalogue for lot 3 (approved with C1; ids are stable)
 
-Plana: quadrat-rectangle, rombe-romboide, equilater-isosceles, convex-concau, radi-diametre, diametre-corda, recta-segment,
-secants-perpendiculars, complementaris-suplementaris, central-inscrit, iguals-semblants, mediatriu-bisectriu, gir-simetria.
+Plana: quadrat-rectangle, equilater-isosceles, convex-concau, radi-diametre, diametre-corda, secants-perpendiculars,
+iguals-semblants, central-inscrit, mediatriu-bisectriu, gir-simetria. Removed by him: rombe-romboide, recta-segment, complementaris-suplementaris.
 Espai: poliedre-revolucio, piramide-con, cercle-esfera, altura-generatriu, piramide-tetraedre, cara-base.
 Mesura: volum-capacitat, metre-metre-quadrat, magnitud-unitat, area-lateral-total, rao-longituds-arees, massa-pes.

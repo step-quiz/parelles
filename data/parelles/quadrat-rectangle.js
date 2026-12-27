@@ -25,9 +25,9 @@
     trets: [
         { id: 'quatre', val: ['S', 'S'], dins: ['costats', 'oposats'], diu: 'tinc quatre costats', pista: 'Compta’m els costats.' },
         { id: 'suma', val: ['S', 'S'], dins: ['rectes'], diu: 'tinc quatre angles que sumen 360°', pista: 'Suma els angles d’un quadrilàter qualsevol.' },
-        { id: 'rectes', val: ['S', 'S'], diu: 'tinc els quatre angles rectes', nom: 'els angles', pista: 'Mira’m bé els angles.' },
+        { id: 'rectes', val: ['S', 'S'], diu: 'tinc els quatre angles rectes', nom: 'els angles', pista: 'Fixa’t bé en els meus angles.' },
         { id: 'oposats', val: ['S', 'S'], dins: ['costats'], diu: 'tinc els costats oposats iguals', pista: 'Compara’m els costats oposats.' },
-        { id: 'paralels', val: ['S', 'S'], diu: 'tinc els costats oposats paral·lels', pista: 'Mira’m bé els costats oposats.' },
+        { id: 'paralels', val: ['S', 'S'], diu: 'tinc els costats oposats paral·lels', pista: 'Fixa’t bé en els meus costats oposats.' },
         { id: 'diagonals', val: ['S', 'S'], diu: 'tinc les dues diagonals iguals', pista: 'Mesura’m les dues diagonals.' },
         {
             id: 'costats',
@@ -37,7 +37,7 @@
             nom: 'els costats',
             pregunta: 'Com són els meus costats?',
             contra: 'I els meus?',
-            pista: 'Mira’m bé els costats.',
+            pista: 'Fixa’t bé en els meus costats.',
             matis: 'Però si els tinc tots iguals, també soc un quadrat.',
         },
         {

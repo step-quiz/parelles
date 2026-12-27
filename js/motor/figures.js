@@ -18,8 +18,8 @@
  *      que fan servir les variables del to que toca (classe h-blau, h-lila…; css/tokens.css).
  *      Script clàssic; amb Node, s'exporta (tests).
  *      Aquí hi ha les peces de dibuix i els dibuixos de les tres primeres parelles. Els de les
- *      altres són a figures-plana.js, figures-espai.js, figures-mesura.js, figures-poligons.js i
- *      figures-segments.js, que s'hi afegeixen amb Figures.afegeix(funció) i reben les mateixes peces.
+ *      altres són a figures-plana.js, figures-espai.js, figures-mesura.js, figures-poligons.js,
+ *      figures-segments.js, figures-formes.js i figures-rectes.js, que s'hi afegeixen amb Figures.afegeix(funció) i reben les mateixes peces.
  * DEPENDÈNCIES: cap
  * ============================================================================
  */
@@ -28,7 +28,7 @@
     var api = fabrica();
     if (typeof module === 'object' && module.exports) {
         module.exports = api;
-        ['plana', 'espai', 'mesura', 'poligons', 'segments'].forEach(function (b) {
+        ['plana', 'espai', 'mesura', 'poligons', 'segments', 'formes', 'rectes'].forEach(function (b) {
             api.afegeix(require('./figures-' + b + '.js'));
         });
     } else arrel.Figures = api;
@@ -334,10 +334,6 @@
         triangle: function (h) {
             var P = [[110, 28], [180, 28 + 70 * Math.sqrt(3)], [40, 28 + 70 * Math.sqrt(3)]];
             return svg('gran', 220, 190, 'Un triangle equilàter', pol(mou(P, 9, 9), 'ombra') + g(h, pol(P, 'f0')));
-        },
-        cub: function (h) {
-            var d = 34;
-            return svg('gran', 220, 190, 'Un cub', pol([[58, 162], [150, 162], [196, 128], [196, 138], [156, 172], [64, 172]], 'ombra') + g(h, caixa(50, 66, 96, 96, d, d)));
         },
         ampolla: function (h) {
             function cos(y, cl) {

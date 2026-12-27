@@ -24,7 +24,7 @@
     llibre: { text: 'Llibre de 2n, activitat 5.10', url: 'https://llibre.step-quiz.net/2eso.html#ud5-10' },
     trets: [
         { id: 'sis', val: ['S', 'S'], dins: ['arestes', 'quadrats'], diu: 'tinc sis cares, vuit vèrtexs i dotze arestes', pista: 'Compta’m les cares.' },
-        { id: 'rectangles', val: ['S', 'S'], dins: ['quadrats'], diu: 'tinc totes les cares rectangulars', pista: 'Mira’m bé les cares. Recorda que un quadrat també és un rectangle.' },
+        { id: 'rectangles', val: ['S', 'S'], dins: ['quadrats'], diu: 'tinc totes les cares rectangulars', pista: 'Fixa’t bé en les meves cares. Recorda que un quadrat també és un rectangle.' },
         { id: 'oposades', val: ['S', 'S'], diu: 'tinc les cares oposades iguals', pista: 'Compara’m les cares oposades.' },
         { id: 'prisma', val: ['S', 'S'], diu: 'soc un prisma', nosaltres: 'som prismes', pista: 'Busca’m dues bases iguals i paral·leles.' },
         {
@@ -35,7 +35,7 @@
             nom: 'les arestes',
             pregunta: 'Com són les meves arestes?',
             contra: 'I les meves?',
-            pista: 'Mira’m bé les arestes.',
+            pista: 'Fixa’t bé en les meves arestes.',
             matis: 'Però si les tinc totes iguals, també soc un cub.',
         },
         {
@@ -46,7 +46,7 @@
             nom: 'les cares',
             pregunta: 'Quina forma tenen les meves cares?',
             contra: 'I les meves?',
-            pista: 'Mira’m bé les cares.',
+            pista: 'Fixa’t bé en les meves cares.',
             matis: 'Però si les tinc totes quadrades, també soc un cub.',
         },
         {

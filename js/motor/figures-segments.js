@@ -46,7 +46,7 @@
     /** Un segment marcat (de p a q) en una circumferència, amb la seva mida. El color és del segment, que és la figura. t: { p: [x, y], d: text } */
     function gran(nom, p, q, t) {
         return function (h, nu) {
-            return svg('gran', 220, 190, nom, cer(X + 8, Y + 8, R + 5, 'ombra') + g(h, cer(X, Y, R + 4, 'blanc') + lin(p, q, 'seg')) + cer(X, Y, 5, 'guia-punt') + (nu ? '' : txt(t.p[0], t.p[1], t.d, 17)));
+            return svg('gran', 220, 190, nu ? nom.replace(/, i fa .*$/, '') : nom, cer(X + 8, Y + 8, R + 5, 'ombra') + g(h, cer(X, Y, R + 4, 'blanc') + lin(p, q, 'seg')) + cer(X, Y, 5, 'guia-punt') + (nu ? '' : txt(t.p[0], t.p[1], t.d, 17)));
         };
     }
     E.GRAN.radiMida = gran('Un radi: va del centre a la circumferència, i fa 3 centímetres', [X, Y], punt(X, Y, R, 0), { p: [X + 38, Y - 13], d: '3 cm' });

@@ -175,10 +175,6 @@
             cer(114, 102, 74, 'ombra') + g(h, cer(106, 94, 74, 'f0')) + (nu ? '' : lin([106, 94], [178, 94], 'guia clara') + cer(106, 94, 4, 'punt-clar') + txt(142, 86, 'r', 17, 'txt-clar') + txt(96, 134, 'πr²', 26, 'txt-clar'))
         );
     };
-    E.GRAN.diametre = function (h) {
-        return svg('gran', 220, 190, 'Un diàmetre: passa pel centre i fa el doble que el radi', cer(114, 102, 74, 'ombra') + g(h, g('feble', cer(106, 94, 74, 'f0')) + lin([36, 94], [176, 94], 'fort')) + cer(106, 94, 5, 'guia-punt'));
-    };
-
     /** Un cercle de 2 cm de radi que creix. v: radi en cm. Al costat, la longitud de la circumferència i l'àrea del cercle, comparades amb les del principi. */
     E.REPTE.radi = function (v, hA, hB) {
         var k = 14.5,
@@ -266,21 +262,28 @@
     };
 
     // ══ Àrea i volum ═════════════════════════════════════════════════════════
+    /** Àrea i volum es presenten amb un rectangle i un ortoedre (l'autor no hi vol un quadrat ni un cub: es confondrien amb la unitat). La base de l'ortoedre és el mateix rectangle, de 4 × 3. */
     E.GRAN.areaQuadrats = function (h, nu) {
         var k = 38,
-            x = 48,
-            y = 40,
+            x = 24,
+            y = 48,
             s = '',
             i,
             j;
-        for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) s += '<rect class="' + ((i + j) % 2 ? 'f1' : 'f0') + '" x="' + (x + i * k) + '" y="' + (y + j * k) + '" width="' + k + '" height="' + k + '"/>';
-        return svg('gran', 220, 190, 'Un quadrat fet de nou quadrats d’un centímetre de costat', '<rect class="ombra" x="' + (x + 9) + '" y="' + (y + 9) + '" width="' + 3 * k + '" height="' + 3 * k + '"/>' + g(h, s + (nu ? '' : '<rect class="f2" x="' + (x + 2 * k) + '" y="' + y + '" width="' + k + '" height="' + k + '"/>')) + (nu ? '' : etiqueta(x + 2.5 * k, y + 0.5 * k, 188, 24, '1 cm²', 'middle')));
+        for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) s += '<rect class="' + ((i + j) % 2 ? 'f1' : 'f0') + '" x="' + (x + i * k) + '" y="' + (y + j * k) + '" width="' + k + '" height="' + k + '"/>';
+        return svg('gran', 220, 190, 'Un rectangle fet de dotze quadrats petits d’un centímetre de costat', '<rect class="ombra" x="' + (x + 9) + '" y="' + (y + 9) + '" width="' + 4 * k + '" height="' + 3 * k + '"/>' + g(h, s + (nu ? '' : '<rect class="f2" x="' + (x + 3 * k) + '" y="' + y + '" width="' + k + '" height="' + k + '"/>')) + (nu ? '' : etiqueta(x + 3.5 * k, y + 0.5 * k, 194, 26, '1 cm²', 'middle')));
     };
     E.GRAN.volumCubs = function (h, nu) {
-        var k = 32,
-            x = 40,
-            y = 66;
-        return svg('gran', 220, 190, 'Un cub fet de vint-i-set cubs d’un centímetre d’aresta', pol([[50, 164], [144, 164], [186, 128], [186, 138], [150, 174], [56, 174]], 'ombra') + g(h, E.blocs(x, y, 3, 3, 3, k) + (nu ? '' : '<rect class="f2" x="' + (x + 2 * k) + '" y="' + y + '" width="' + k + '" height="' + k + '"/>')) + (nu ? '' : etiqueta(x + 2.5 * k, y + 0.5 * k, 190, 20, '1 cm³', 'middle')));
+        var k = 31,
+            x = 18,
+            y = 86,
+            dx = k * 0.42,
+            dy = k * 0.36,
+            a = x + 4 * k,
+            b = y + 2 * k,
+            // el cub petit de la punta, amb les tres cares que es veuen
+            petit = pol([[a - k, y], [a, y], [a, y + k], [a - k, y + k]], 'f2') + pol([[a - k, y], [a, y], [a + dx, y - dy], [a - k + dx, y - dy]], 'f2') + pol([[a, y], [a + dx, y - dy], [a + dx, y - dy + k], [a, y + k]], 'f1') + lin([a - k, y], [a, y], 'junta') + lin([a, y], [a, y + k], 'junta') + lin([a, y], [a + dx, y - dy], 'junta');
+        return svg('gran', 220, 190, 'Un ortoedre fet de vint-i-quatre cubs petits d’un centímetre d’aresta: quatre de llarg, tres d’ample i dos d’alt', pol([[x + 9, b], [a, b], [a + 3 * dx, b - 3 * dy], [a + 3 * dx + 4, b - 3 * dy + 9], [a + 8, b + 10], [x + 17, b + 10]], 'ombra') + g(h, E.blocs(x, y, 4, 3, 2, k) + (nu ? '' : petit)) + (nu ? '' : etiqueta(a - 0.5 * k, y + 0.5 * k, 194, 30, '1 cm³', 'middle')));
     };
     E.GRAN.balanca = function (h) {
         return svg(

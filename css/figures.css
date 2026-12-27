@@ -56,6 +56,9 @@ svg {
 .taca text {
     display: none;
 }
+.taca .guia-punt {
+    fill: var(--ombra-figura);
+}
 .traç {
     fill: none;
     stroke: var(--c);
@@ -427,6 +430,17 @@ svg {
 .tall-pizza {
     stroke: var(--fosc);
     stroke-width: 2.6;
+}
+/* Rectes, polígons i rellotge */
+.esfera {
+    fill: var(--panell-suau);
+    stroke: var(--text);
+    stroke-width: 3;
+}
+.tall-recte {
+    stroke: var(--text);
+    stroke-width: 2.2;
+    stroke-dasharray: 7 5;
 }
 .paper {
     fill: var(--clar);

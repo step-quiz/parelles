@@ -47,6 +47,11 @@
                 out.push({ m: 'graus', de: i, a: i + 1 });
                 continue;
             }
+            if (c === '=') { // «d = 2r»
+                tanca(i);
+                out.push({ m: 'es', de: i, a: i + 1 });
+                continue;
+            }
             n = net(c);
             if (/^[a-z0-9]+$/.test(n)) {
                 if (w && /[0-9]$/.test(w) && /[a-z]/.test(n)) tanca(i); // «90graus»
@@ -95,7 +100,7 @@
         'canvi mentre mentres poden pot puc podem podria surt surten posa posar poses hauria cal calen fora sota damunt ' +
         'davant darrere calcula calcular calcules troba trobar mida mides linia recta rectes gelat llauna pilota mesuren ' +
         'nombre numero numeros carrer porta cosa cara clara costa costen esta este esto son tiene tienen pero mas muy ' +
-        'cuando porque como mismo misma ser hay del las otro otra'
+        'cuando porque como mismo misma ser hay del las otro otra seu seva seus seves meu meva meus meves'
     ).split(' ');
 
     // Per saber si ha escrit una frase i no una llista de paraules clau.
@@ -104,10 +109,10 @@
         'surt surten gira giren gires girar girant ocupa ocupen envolta envolten omple omplen cobreix diferencien diferencia sembla semblen assemblen pot poden pots ' +
         'veu veuen veus vol diu diuen comptes compta compten sumes suma sumen sumar multipliques multiplica multiplicar pintes pinta pintar poses posa posar necessites necessita ' +
         'cal calen agafes agafa canvies canvia canvien va van vas saps serveix serveixen comenca pintaries caminaries recorres talla tallen toca toquen porta porten dona donen mous resseguixes ressegueixes hay ' +
-        'uneix uneixen forma formen calcula calcules calculen queda queden quedar entra entren arriba arriben arribar troba troben trobes trobem trobo sabem obtens obtenim obte ajunta ajunten limita limiten diem dius conte contenen correspon representa caben comparteixen creix creixen multiplica depen depenen passa passen compta quedaria forman tanquen tanca ' +
+        'uneix uneixen forma formen calcula calcules calculen queda queden quedar entra entren arriba arriben arribar troba troben trobes trobem trobo escolliria escolliries escullo escull triaria trio menja mengen sabem obtens obtenim obte ajunta ajunten limita limiten diem dius conte contenen correspon representa caben comparteixen creix creixen multiplica depen depenen passa passen compta quedaria forman tanquen tanca ' +
         'inclou inclouen conte dibuixa dibuixen dibuixes dibuixar divideix divideixen dividir parteix parteixen travessa travessen dobla doblen dobles augmenta augmenten disminueix disminueixen ' +
         'coincideix coincideixen encaixa encaixen separa separen segueix segueixen comencen neix neixen pesa pesen cobreixen cobrir omplir omples construeix construeixen equival equivalen ' +
-        'indica indiquen expressa expressen descriu cauen cau tomba tomben redueix aprima estreny eixampla fes feu tenint tenia havia hagi hauria seria serien sigues baixa baixen puja pugen fos fossin sera seran tingues tinguessin tindria tindrien compleix compleixen complir falla fallen fallar quedi pertany pertanyen junta junten estreny duplica duplicar serveixi')
+        'indica indiquen expressa expressen descriu cauen cau tomba tomben redueix aprima estreny eixampla fes feu tenint tenia havia hagi hauria seria serien sigues baixa baixen puja pugen fos fossin sera seran tingues tinguessin tindria tindrien compleix compleixen complir falla fallen fallar quedi pertany pertanyen junta junten estreny duplica duplicar serveixi han estar completa completen completar completi falta falten apunta apunten apuntar existeix existeixen continua continuen deixa deixen atura aturen')
         .split(' ').forEach(function (v) { VERBS[v] = 1; });
 
     // Lemes comuns a totes les parelles. Cada parella hi afegeix els seus.
@@ -133,7 +138,7 @@
         contrast: 'pero canvi mentre mentres sino diferencia diferencien mentres aunque',
         sempre: 'sempre siempre',
         pot: 'pot poden puede pueden',
-        es: 'es son era son seria serien sera seran',
+        es: 'es son era seria serien sera seran anomena anomenen',
         gran: 'gran grans grossos gros grandes grande',
         petit: 'petit petits petita petites pequenos',
     };
@@ -148,8 +153,10 @@
         ['a vegades', '@POT'], ['de vegades', '@POT'], ['a veces', '@POT'], ['algunes vegades', '@POT'], ['algun cop', '@POT'], ['pot ser', '@POT'], ['poden ser', '@POT'],
         ['no nomes', '@RES'],
         ['hi cap', ''], // del verb «cabre»: no és cap negació
+        ['cap a', ''], ['cap al', ''], ['cap als', ''], ['cap amunt', ''], ['cap avall', ''], ['cap endavant', ''], ['cap enrere', ''], // una direcció, tampoc
         ['es pot', ''], ['es poden', ''], ['se puede', ''], ['se pueden', ''], // «es pot dividir» no vol dir «de vegades»
         ['l altre', '@ALTRE'], ['l altra', '@ALTRE'], ['el otro', '@ALTRE'],
+        ['un al costat de l altre', ''], ['una al costat de l altra', ''], ['l un amb l altre', ''], ['l una amb l altra', ''], ['l un de l altre', ''], ['l una de l altra', ''], ['l un a l altre', ''], ['l una a l altra', ''], // no parla de cap dels dos
     ];
 
     function prepara(P) {
@@ -174,7 +181,11 @@
     }
 
     function lemes(ms, P) {
-        var lx = prepara(P), out = [], i, j, k, e, ok, t, best, d, max;
+        var lx = prepara(P), out = [], alies = P.lector.alies || {}, i, j, k, e, ok, t, best, d, max;
+        // «la rodona» és «el cercle»: les expressions només cal escriure-les amb una de les dues paraules
+        ms = ms.map(function (x) { return alies[x.m] ? { m: alies[x.m], de: x.de, a: x.a } : x; });
+        // «quan dues secants formen…, són perpendiculars»: al principi, vol dir «si»
+        if (ms.length && /^(quan|cuan)$/.test(ms[0].m)) ms[0] = { m: 'si', de: ms[0].de, a: ms[0].a };
         for (i = 0; i < ms.length; ) {
             ok = false;
             if (!ms[i].talla) for (j = 0; j < lx.ex.length && !ok; j++) {
@@ -203,19 +214,71 @@
             }
             out.push(best ? { m: t.m, l: lx.forma[best.f], de: t.de, a: t.a, falta: best.f } : { m: t.m, l: '', de: t.de, a: t.a });
         }
-        return mides(out);
+        return mides(costatsAmbMida(sumes(out, P), P));
+    }
+
+    /** «Els angles sumen 200 graus»: qualsevol suma que no sigui la que surt a les dades (lector.adjs.saltre). */
+    function sumes(ls, P) {
+        if (!P.lector.adjs.saltre) return ls;
+        ls.forEach(function (t, i) {
+            if (!/^sum(a|en|ar|ant|aran|in)$/.test(t.m)) return;
+            for (var j = i + 1; j < i + 4 && ls[j]; j++) if (/^\d{2,}$/.test(ls[j].m) && (!ls[j].l || ls[j].l === 'recte')) {
+                ls[j].l = 'saltre';
+                if (ls[j + 1] && ls[j + 1].m === 'graus') ls[j + 1].l = '';
+                return;
+            }
+        });
+        return ls;
+    }
+    /**
+     * «Dos costats de 6 cm i dos de 4 cm», «quatre costats de 4 cm»: si hi són tots (lector.costats), diu si són iguals.
+     * lector.duesMides és el lema que toca quan no ho són.
+     */
+    function costatsAmbMida(ls, P) {
+        var N = { un: 1, dos: 2, tres: 3, quatre: 4 }, out = [], i, j, tram, trams, nom, fi;
+        if (!P.lector.costats) return ls;
+        function llegeixTram(k) { // «dos [costats] [que fan | de] 6 [cm]»
+            var n = ls[k] && N[ls[k].l], c = false, x;
+            if (!n) return null;
+            for (k++; ls[k] && (ls[k].l === 'costat' || /^(de|d|que|fan|fa|mesuren|mesura|altres|en)$/.test(ls[k].m)); k++) if (ls[k].l === 'costat') c = true;
+            if (!ls[k] || !/^\d+$/.test(ls[k].m) || !/^(de|d|fan|fa|mesuren|mesura)$/.test(ls[k - 1].m)) return null;
+            x = ls[k].m;
+            if (ls[k + 1] && /^(cm|m|mm|centimetres?|metres?)$/.test(ls[k + 1].m)) k++;
+            return { n: n, x: x, costat: c, fi: k };
+        }
+        for (i = 0; i < ls.length; i++) {
+            trams = [];
+            nom = false;
+            fi = -1;
+            for (j = i; (tram = llegeixTram(j)); j++) {
+                trams.push(tram);
+                nom = nom || tram.costat;
+                fi = tram.fi;
+                j = fi + 1;
+                if (!ls[j] || !/^(i|y|,)$/.test(ls[j].m)) break;
+                while (ls[j + 1] && /^(els|les|el|la|l)$/.test(ls[j + 1].m)) j++;
+            }
+            if (trams.length && (nom || trams.length > 1) && trams.reduce(function (s, x) { return s + x.n; }, 0) === P.lector.costats) {
+                if (trams.every(function (x) { return x.x === trams[0].x; })) out.push({ m: 'costats', l: 'costat', de: ls[i].de, a: ls[i].a }, { m: 'iguals', l: 'igual', de: ls[i].de, a: ls[fi].a });
+                else out.push({ m: P.lector.duesMides, l: P.lector.duesMides, de: ls[i].de, a: ls[fi].a });
+                i = fi;
+            } else out.push(ls[i]);
+        }
+        return out;
     }
 
     /** «igual d'alt que d'ample», «més alt que ample», «llargada, amplada i altura diferents»: una sola idea, encara que hi hagi comes. */
     function mides(ls) {
-        var MIDA = /^(alts?|alta|altes|altura|amples?|ampla|amplada|llargs?|llarga|llargues|llargada)$/, LLIGA = /^(d|de|la|l|i|y|que|com|tan|,)$/, out = [], i, j, n, fi, que;
+        var MIDA = /^(alts?|alta|altes|altura|amples?|ampla|amplada|llargs?|llarga|llargues|llargada|longitud)$/, LLIGA = /^(d|de|la|l|i|y|que|com|tan|,)$/, out = [], i, j, n, fi, que;
         for (i = 0; i < ls.length; i++) {
             que = ls[i].l === 'igual' || ls[i].m === 'tan' ? 'igualmida' : ls[i].m === 'mes' ? 'mesdunamida' : '';
             for (j = que ? i + 1 : i, n = 0, fi = -1; ls[j]; j++) {
                 if (MIDA.test(ls[j].m) && ls[j].l.charAt(0) !== '@') { n++; fi = j; }
                 else if (!LLIGA.test(ls[j].m) || (!que && !n)) break;
             }
-            if (!que && n > 1 && ls[fi + 1] && /^(igual|diferent)$/.test(ls[fi + 1].l)) que = ls[++fi].l === 'igual' ? 'igualmida' : 'mesdunamida';
+            j = fi + 1; // «… iguals» o «… són iguals»
+            if (ls[j] && ls[j].l === 'es') j++;
+            if (!que && n > 1 && ls[j] && /^(igual|diferent)$/.test(ls[j].l)) que = ls[fi = j].l === 'igual' ? 'igualmida' : 'mesdunamida';
             if (que && n > 1) {
                 out.push({ m: que, l: que, de: ls[i].de, a: ls[fi].a });
                 i = fi;
@@ -235,6 +298,13 @@
             if (t.l !== '@AB?') return;
             var s = ls[k + 1];
             t.l = s && NOMS[s.l] ? 'dos' : '@AB';
+        });
+        // «dos costats iguals i l'altre pot ser més llarg»: l'altre és el costat que falta, no l'altra figura
+        ls.forEach(function (t, k) {
+            var nom = t.l === '@ALTRE' && k > 1 && /^(i|y|,)$/.test(ls[k - 1].m) && (P.lector.iguals || {})[ls[k - 2].l], s;
+            if (!nom) return;
+            for (s = k + 1; ls[s] && (/^(no|ser|mes|menys|una|mica|sigui|es)$/.test(ls[s].m) || /^(pot|es|@POT|@NOCAL)$/.test(ls[s].l)); s++);
+            if (!ls[s] || ls[s].talla ? s > k + 1 : /^(igual|diferent|llarg|gran|petit)$/.test(ls[s].l)) t.l = nom;
         });
         // «ni el con ni el cilindre…»: cap dels dos
         var ni = [];
@@ -294,17 +364,17 @@
         return !!v && !!VERBS[v.m.split(' ')[0]];
     }
     function afirmacions(text, P) {
-        var ls = lemes(mots(text), P), os = oracions(ls, P), NOMS = P.lector.noms, ADJ = P.lector.adjs, SOLS = P.lector.sols || {};
+        var ls = lemes(mots(text), P), os = oracions(ls, P), NOMS = P.lector.noms, ADJ = P.lector.adjs, SOLS = P.lector.sols || {}, IGUALS = P.lector.iguals || {};
         var af = [], nomAbans = null, quiAbans = null, grupAbans = [], contrast = false, relacio = null, temes = {}, genereAbans = false;
         var NUM = { un: 1, dos: 2, tres: 3, quatre: 4, cinc: 5, sis: 6, set: 7, vuit: 8, dotze: 12, zero: 0 };
 
         ls.forEach(function (t) {
-            if (t.l === 'contrast' || t.l === 'nomes' || t.l === '@DIF') contrast = true;
+            if (t.l === 'contrast' || t.l === 'nomes' || t.l === '@DIF' || t.l === '@COM') contrast = true; // @COM: «el doble del radi» ja compara
             if (NOMS[t.l]) temes[t.l] = 1;
         });
 
         os.forEach(function (o, io) {
-            var ts = o.t, i, j, neg = [], modal = null, mai = false, quis = [], ev = [], nom = null, dif = -1, condicio = false;
+            var ts = o.t, i, j, neg = [], modal = null, mai = false, sempre = false, quis = [], ev = [], nom = null, dif = -1, condicio = false;
             ts.forEach(function (t, k) {
                 if (t.l === 'no' || t.l === 'tampoc') neg.push(k);
                 if (t.l === 'cap') neg.push(k);
@@ -318,6 +388,7 @@
             // «no pot tenir», «no té mai», «cap rombe té»: no passa en cap cas (en canvi, «pot no tenir» vol dir «de vegades»)
             ts.forEach(function (t, k) {
                 if (/^(mai|nunca|jamas)$/.test(t.m) || (t.l === 'cap' && ts[k + 1] && esQui(ts[k + 1].l))) mai = true;
+                if (t.l === 'sempre') sempre = true;
                 if ((t.l === 'pot' || /^(pot|poden) ser$/.test(t.m)) && neg.some(function (n) { return n >= 0 && n < k; })) mai = true;
             });
             if (mai) modal = null;
@@ -353,9 +424,16 @@
             }
             function qui(k) { return subj(k).q; }
             // negaTot: «un cub no té costats»; la negació val per a tota l'oració, encara que «cub» vagi davant
-            function negat(k) { return P.lector.negaTot ? neg.length > 0 : neg.some(function (n) { return n < k; }); }
+            // «no es pot mesurar perquè és infinita»: la negació no passa de «perquè»
+            function negat(k) { return P.lector.negaTot ? neg.length > 0 : neg.some(function (n) { return n < k && !ts.slice(Math.max(n, 0), k).some(function (t) { return t.m === 'perque'; }); }); }
+            // «es tallen en un punt i poden formar angles diferents»: el «poden» només val per al que ve després de la «i»
+            function pot(k) {
+                var m = -1;
+                ts.forEach(function (t, z) { if (m < 0 && /^(@NOCAL|@POT|pot)$/.test(t.l)) m = z; });
+                return m > k && ts.slice(k, m).some(function (t) { return t.m === 'i' || t.m === 'y'; }) ? null : modal;
+            }
             function posa(c, de, a, extra) {
-                var e = { c: c, de: ts[de].de, a: ts[a].a, qui: qui(a), rol: subj(a).rol, neg: negat(a), modal: modal, mai: mai, k: a, o: io };
+                var e = { c: c, de: ts[de].de, a: ts[a].a, qui: qui(a), rol: subj(a).rol, neg: negat(a), modal: pot(a), mai: mai, sempre: sempre, k: a, o: io };
                 for (var x in extra || {}) e[x] = extra[x];
                 ev.push(e);
             }
@@ -374,12 +452,16 @@
                     amb = nom && nom !== l && ts.slice(on + 1, i).length && ts.slice(on + 1, i).every(function (x) { return /^(i|y|els|les|el|la|l|tots|totes)$/.test(x.m); }) ? nom : null;
                     nom = l;
                     on = i;
-                    quants = null;
+                    quants = i && /^(algun|alguna|alguns|algunes|certs|certes)$/.test(ts[i - 1].m) ? 'alguns' : null; // «té alguns costats iguals»
                     // el nom ja diu alguna cosa per ell mateix («vèrtex», «vora»)
                     if (SOLS[l]) posa(l, i, i);
                     continue;
                 }
-                if (SOLS[l] || l === 'igualmida' || l === 'mesdunamida') { posa(l, i, i); continue; }
+                if (SOLS[l] || l === 'igualmida' || l === 'mesdunamida') {
+                    posa(l, i, i);
+                    if (IGUALS[l]) { nom = IGUALS[l]; on = i; quants = null; } // «dos costats iguals»: el que ve també parla de costats
+                    continue;
+                }
                 // nom que ve tot seguit (salta articles i «sols»)
                 for (j = i + 1; j < Math.min(ts.length, i + 4); j++) {
                     if (NOMS[ts[j].l]) { seg = ts[j].l; sj = j; break; }
@@ -391,7 +473,7 @@
                     if (davant) {
                         // «els mateixos costats», «diferents angles»: compara les dues figures
                         var q0 = qui(sj);
-                        posa((q0 === 'AB' || q0 === null ? 'cmp:' : '') + seg + ':' + l, i, sj);
+                        posa(!subj(sj).rol && (q0 === 'AB' || q0 === null) ? 'cmp:' + seg + ':' + l : seg + ':' + l, i, sj); // «un té la mateixa mida que l'original i l'altre no» no les compara entre elles
                         nom = seg;
                         i = sj;
                         continue;
@@ -400,13 +482,15 @@
                     if (n && n === nom && amb) posa(amb + ':' + l, i, i);
                     // «dos angles iguals»: només parla de dos
                     if (n) posa(n + ':' + l, i, i, n === nom && quants !== null ? { quants: quants } : {});
+                    // «les tres mides són iguals i a l'ortoedre poden ser diferents»: encara parla de les mides
+                    else if (/^(igual|diferent)$/.test(l) && grupAbans.some(function (e) { return /^(igualmida|mesdunamida)$/.test(e.c); })) posa(l === 'igual' ? 'igualmida' : 'mesdunamida', i, i);
                     else posa(':' + l, i, i);
                     continue;
                 }
-                if (NUM.hasOwnProperty(l)) {
+                if (NUM.hasOwnProperty(l) && !(i && /^(de|d)$/.test(ts[i - 1].m) && sj < 0)) {
                     if (sj >= 0 && sj <= i + 3) {
                         // «dues bases», «una base circular»
-                        posa(seg + ':' + NUM[l], i, sj, { sol: sj === ts.length - 1 });
+                        posa(seg + ':' + NUM[l], i, sj, { sol: sj === ts.length - 1, nomes: ts.slice(Math.max(0, i - 3), sj).some(function (x) { return x.l === 'nomes' || /^(sol|sola|unic|unica)$/.test(x.m); }) });
                         nom = seg;
                         i = sj;
                         quants = NUM[l];
@@ -420,7 +504,12 @@
                         continue;
                     }
                     if ((nom || nomAbans) && (!seguent || !seguent.l || seguent.l === 'no') && quis.length && !(seguent && /^(figura|cos|poligon|triangle|rectangle)/.test(seguent.m))) {
-                        if (NOMS[nom || nomAbans] === 'compta') posa((nom || nomAbans) + ':' + NUM[l], i, i, { heretat: !nom });
+                        var comptat = nom || nomAbans;
+                        if (NOMS[comptat] === 'compta') {
+                            posa(comptat + ':' + NUM[l], i, i, { heretat: !nom });
+                            // «té tres costats iguals i l'isòsceles, dos»: en té dos d'iguals
+                            if (!nom && grupAbans.some(function (e) { return (e.c === comptat + ':igual' || IGUALS[e.c] === comptat) && !e.neg; })) posa(comptat + ':igual', i, i, { quants: NUM[l] });
+                        }
                     }
                 }
             }
@@ -456,10 +545,10 @@
 
             // «un quadrat és un rombe amb…», «si un rombe té… és un quadrat»
             var ka = -1, kb = -1, kes = -1;
-            ts.forEach(function (t, k) { if (t.l === '@A' && ka < 0) ka = k; if (t.l === '@B' && kb < 0) kb = k; if ((t.l === 'es' || /^(pot|poden) ser$/.test(t.m)) && kes < 0) kes = k; });
+            ts.forEach(function (t, k) { if (t.l === '@A' && ka < 0) ka = k; if (t.l === '@B' && kb < 0) kb = k; if ((t.l === 'es' || /^(pot|poden) ser$/.test(t.m) || (t.m === 'ser' && k > 1 && ts[k - 1].m === 'no' && ts[k - 2].l === 'pot')) && kes < 0) kes = k; });
             // entre «és» i el nom només hi pot haver articles: «un rombe és més llarg que un quadrat» no és una relació
             var primer = Math.min(ka, kb), segon = Math.max(ka, kb), subjecte = null;
-            var entremig = kes >= 0 && ts.slice(kes + 1, segon).every(function (t) { return /^(un|una|el|la|l|els|les|de|d|com|tipus|mena|classe|cas|particular|especial|sempre|mai|tambe|a vegades|de vegades|no sempre)$/.test(t.m); });
+            var entremig = kes >= 0 && ts.slice(kes + 1, segon).every(function (t) { return /^(un|una|el|la|l|els|les|de|d|com|tipus|mena|classe|cas|particular|especial|sempre|mai|tambe|cap|a vegades|de vegades|no sempre|diu|diuen|converteix|en)$/.test(t.m); });
             var directe = entremig && !ts.slice(kes + 1, segon).some(function (t) { return t.m === 'com'; });
             if (primer >= 0 && kes > primer && kes < segon && entremig) {
                 // «l'el·lipse és (com) una circumferència aixafada»: l'aixafada és l'el·lipse, i continua sent el subjecte
@@ -482,6 +571,7 @@
                 ev.forEach(function (e) { e.qui = 'A'; e.genere = true; });
             } else if (kb >= 0 && ka > kb && kes > kb && kes < ka) {
                 relacio = mai ? 'B-mai-A' : modal || neg.length ? 'B-no-es-A' : 'B-es-A';
+                if (modal && !neg.length) ev.forEach(function (e) { if (e.k > ka && ts.slice(ka, e.k).some(function (t) { return t.l === 'si'; })) { e.modal = null; e.genere = true; } });
             }
             if (condicio && relacio === null) o.condicio = true;
             // «si el con tingués dues bases, seria un cilindre»: dues bases en té el cilindre
@@ -504,9 +594,10 @@
         if (!relacio && os.length > 1 && os[0].t[0].l === 'si') {
             var p0 = os[0].t.map(function (t) { return t.l; }), p1 = os[1].t.map(function (t) { return t.l; }), es1 = p1.indexOf('es');
             if (P.inclusio && p0.indexOf('@B') >= 0 && p1.indexOf('@A') >= 0 && es1 >= 0) {
-                relacio = 'si-B-es-A';
+                relacio = af.length ? 'si-B-es-A' : 'B-es-A'; // «si són secants, són perpendiculars»: sense cap condició, és fals
                 af.forEach(function (e) { e.qui = 'A'; e.genere = true; });
-            } else if (!P.inclusio && os[1].t[0].l !== 'si') ['A', 'B'].forEach(function (x) {
+            } else if (P.inclusio && p0.indexOf('@A') >= 0 && p0.indexOf('@B') < 0 && p1.indexOf('@B') >= 0 && es1 >= 0 && p1.indexOf('no') < 0) relacio = 'A-es-B'; // «si són iguals, també són semblants»
+            else if (!P.inclusio && os[1].t[0].l !== 'si') ['A', 'B'].forEach(function (x) {
                 var y = p1.indexOf('@' + x);
                 if (y > es1 && es1 >= 0 && p0.indexOf('@' + (x === 'A' ? 'B' : 'A')) >= 0 && p0.indexOf('@' + x) < 0 && os[1].t.slice(es1 + 1, y).every(function (t) { return ARTICLE.test(t.m); }))
                     af.forEach(function (e) { if (e.o === 0) e.qui = x; });
@@ -520,7 +611,7 @@
     function contrasta(v, positiu, modal, mai) {
         if (modal === 'V') return v === 'V' ? 'cert' : 'fals';
         if (positiu) return v === 'S' ? 'cert' : 'fals';
-        return v === 'N' ? 'cert' : v === 'V' && !mai ? 'matis' : 'fals'; // «no té mai» és fals si de vegades sí
+        return v === 'N' ? 'cert' : v === 'V' && !mai ? 'matis' : 'fals'; // «no té mai», «sempre té diferents»: fals si de vegades no és així
     }
     /**
      * Un nombre que no surt a les dades: «vuit cares», si en té sis. Torna el tret que nega, o null si no es pot dir.
@@ -538,15 +629,26 @@
         if (bons.length !== 1 || (n < 2 && trets[bons[0][0]].val.join('') !== 'SS')) return null;
         return +m[2] > bons[0][1] || e.sol ? [bons[0][0], -1] : null;
     }
-    /** «Dues cares quadrades», «dos angles iguals»: si n'hi ha més, no parla de tots. */
+    /** «Dues cares quadrades», «alguns costats iguals»: si n'hi ha més, no parla de tots. */
     function nomesAlguns(e, P) {
         var C = P.lector.conceptes, n = e.c.split(':')[0], k, q;
-        if (e.quants === undefined) return false;
+        if (e.quants === undefined || e.quants === 'alguns') return e.quants === 'alguns';
         for (k in C) {
             q = /^(\w+):(\d+)$/.exec(k);
             if (q && q[1] === n && C[k] && C[k][1] > 0 && +q[2] > e.quants) return true;
         }
         return false;
+    }
+
+    /** «Només té un eix de simetria»: si en té sempre més, no és cert. Torna el tret que nega. */
+    function nTeMes(e, P, trets) {
+        var C = P.lector.conceptes, m = /^(\w+):(\d+)$/.exec(e.c), k, q;
+        if (!e.nomes || e.neg || !m || (e.qui !== 'A' && e.qui !== 'B')) return null;
+        for (k in C) {
+            q = /^(\w+):(\d+)$/.exec(k);
+            if (q && q[1] === m[1] && +q[2] > +m[2] && C[k] && C[k][1] > 0 && trets[C[k][0]].val[e.qui === 'A' ? 0 : 1] === 'S') return [C[k][0], -1];
+        }
+        return null;
     }
 
     function llegeix(text, P) {
@@ -564,11 +666,22 @@
             if (!confusio && c.si(r, text)) confusio = c;
         });
 
+        /**
+         * El mateix mot pot voler dir una altra cosa segons de qui parla ({ A: … }), o només quan s'afirma ({ 'A+': … }):
+         * «el radi no passa pel centre» és cert, però de «el radi passa pel centre» no se'n pot dir que no. null: no se sap.
+         */
+        function segonsQui(c, e) {
+            var x = c && c[2];
+            return !x ? c : e.qui in x ? x[e.qui] : !e.neg && e.qui + '+' in x ? x[e.qui + '+'] : c;
+        }
+        /** «No té mai…» i, si no hi ha cap «no», «sempre té… diferents»: val per a tots els casos. */
+        function mai(e) {
+            return e.mai || (!!e.sempre && !e.neg);
+        }
         /** Què en diu la taula, d'una afirmació d'una sola figura. */
         function segonsTaula(e) {
-            var c = P.lector.conceptes[e.c];
-            if (c && c[2] && e.qui in c[2]) c = c[2][e.qui];
-            return c && (e.qui === 'A' || e.qui === 'B') ? contrasta(trets[c[0]].val[e.qui === 'A' ? 0 : 1], (c[1] > 0) !== !!e.neg, e.modal, e.mai) : '';
+            var c = segonsQui(P.lector.conceptes[e.c], e);
+            return c && (e.qui === 'A' || e.qui === 'B') ? contrasta(trets[c[0]].val[e.qui === 'A' ? 0 : 1], (c[1] > 0) !== !!e.neg, e.modal, mai(e)) : '';
         }
         // Negar «té les sis cares iguals» no és negar que en tingui sis: si una part ja falla, la negació és certa
         var af = r.af.filter(function (e) {
@@ -591,8 +704,7 @@
                 dites.push({ qui: 'AB', tret: t, res: diuIgual === difereix ? 'fals' : 'cert', de: e.de, a: e.a, cmp: diuIgual ? 'igual' : 'diferent' });
                 return;
             }
-            if (!c) return;
-            if (c[2] && e.qui in c[2]) c = c[2][e.qui]; // el mateix mot vol dir una altra cosa segons de qui parla (null: no se sap)
+            c = (segonsTaula(e) === 'cert' && nTeMes(e, P, trets)) || segonsQui(c, e);
             if (!c) return;
             t = trets[c[0]];
             pos = (c[1] > 0) !== !!e.neg;
@@ -607,23 +719,26 @@
             q = e.qui === 'AB' || e.qui === null ? (e.qui === null && !P.lector.senseSubjecte ? [] : ['A', 'B']) : [e.qui];
             if (e.qui === null) {
                 // sense subjecte: val per a tots dos si és un tret comú; si no, és el tema
-                if (t.val[0] === t.val[1] && contrasta(t.val[0], pos, e.modal, e.mai) === 'cert') { comu = true; dites.push({ qui: 'AB', tret: t, pos: pos, res: 'cert', de: e.de, a: e.a }); }
+                if (t.val[0] === t.val[1] && contrasta(t.val[0], pos, e.modal, mai(e)) === 'cert') { comu = true; dites.push({ qui: 'AB', tret: t, pos: pos, res: 'cert', de: e.de, a: e.a }); }
                 // «els costats són diferents»: en això són iguals, i no cal saber de qui parla
                 else if (t.val[0] === t.val[1] && t.nom && /:(diferent|varia)$/.test(e.c)) { errors.push({ tret: t, e: e, cmp: true }); dites.push({ qui: 'AB', tret: t, res: 'fals', de: e.de, a: e.a, cmp: 'diferent' }); }
+                // «els angles sumen 200 graus»: és fals de tots dos, parli de qui parli
+                else if (t.val[0] === t.val[1] && !e.rol && !e.modal) { errors.push({ tret: t, e: e, qui: 'A' }); dites.push({ qui: 'AB', tret: t, pos: pos, mai: mai(e), res: 'fals', mal: 'AB', de: e.de, a: e.a }); }
                 else tema = tema || t;
                 return;
             }
             res = [];
             for (i = 0; i < q.length; i++) {
                 v = t.val[q[i] === 'A' ? 0 : 1];
-                res.push(contrasta(v, pos, e.modal, e.mai));
+                res.push(contrasta(v, pos, e.modal, mai(e)));
             }
             // de qui és falsa: 'A', 'B' o 'AB' (per saber qui ha de contestar)
             var mal = q.filter(function (x, k) { return res[k] === 'fals'; }).join('');
-            dites.push({ qui: e.qui, tret: t, pos: pos, modal: e.modal, mai: !!e.mai, res: mal ? 'fals' : res[0], mal: mal, de: e.de, a: e.a, el: e.el });
+            dites.push({ qui: e.qui, tret: t, pos: pos, modal: e.modal, mai: mai(e), res: mal ? 'fals' : res[0], mal: mal, de: e.de, a: e.a, el: e.el });
             if (mal) { errors.push({ tret: t, e: e, qui: mal.charAt(0) }); return; }
             if (t.feble) { feble = t; return; }
-            if (t.val[0] === t.val[1]) { comu = true; return; }
+            // «cap dels dos té angles rectes»: val per a tots dos, encara que a la taula no surtin iguals
+            if (t.val[0] === t.val[1] || e.qui === 'AB') { comu = true; return; }
             cobert[e.qui] = true;
             if (e.genere) cobert.A = cobert.B = true;
         });

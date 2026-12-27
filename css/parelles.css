@@ -304,6 +304,7 @@ main {
     }
 }
 .cartell {
+    container-type: inline-size;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -314,9 +315,12 @@ main {
     color: inherit;
     text-decoration: none;
 }
+/* La lletra depèn de l'amplada del cartell, no de la pantalla: 26 px són els marges, i en 7,65 em hi cap
+   la paraula més llarga dels títols («Circumferència», 7,08 em). Sense cqi (abans del 2023), 19 px com a molt. */
 .cartell-nom {
     padding: 8px 13px 13px;
-    font-size: clamp(18px, 5.1vw, 25px);
+    font-size: clamp(16px, 5.1vw, 19px);
+    font-size: min(25px, calc((100cqi - 26px) / 7.65));
     line-height: 1.08;
     letter-spacing: -0.02em;
     font-weight: 400;
@@ -388,7 +392,7 @@ main {
     letter-spacing: -0.01em;
     color: var(--ct, inherit);
 }
-/* «Circumferència» no hi cabria */
+/* «Circumferència» o «Suplementari» no hi cabrien */
 .carta.llarg h2 {
     font-size: clamp(12.5px, 3.75vw, 21px);
     letter-spacing: -0.03em;
@@ -397,6 +401,15 @@ main {
     margin-top: 3px;
     font-size: 0.95em;
     line-height: 1.38;
+}
+/* pantalles molt estretes (320 px): «circumferència» o «complementari» han de cabre a la targeta */
+@media (max-width: 345px) {
+    .carta {
+        padding: 11px;
+    }
+    .carta p {
+        font-size: 0.88em;
+    }
 }
 .lamina {
     display: grid;

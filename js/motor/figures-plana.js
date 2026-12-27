@@ -25,6 +25,13 @@
     function ombra(s, d) {
         return '<g class="taca" transform="translate(' + d + ' ' + d + ')">' + s + '</g>';
     }
+    // les fan servir els altres fitxers de figures planes (figures-poligons.js, figures-segments.js, figures-formes.js i figures-rectes.js)
+    E.coma = coma;
+    E.taca = ombra;
+    E.angle = angle;
+    E.ambAngles = ambAngles;
+    E.unitari = unitari;
+    E.sobre = sobre;
 
     // ══ Circumferència i el·lipse ════════════════════════════════════════════
     E.GRAN.circumferencia = function (h, nu) {
@@ -182,9 +189,9 @@
             l = Math.hypot(d[0], d[1]);
         return [d[0] / l, d[1] / l];
     }
-    /** Text a sobre d'una figura: fosc sobre el verd, que és clar; blanc sobre la resta (tests/contrast.test.js). */
+    /** Text a sobre d'una figura: fosc sobre el verd, l'ambre i el taronja, que són clars; blanc sobre la resta (tests/contrast.test.js). */
     function sobre(h) {
-        return h === 'h-verd' ? 'txt-fosc' : 'txt-clar';
+        return h === 'h-verd' || h === 'h-ambre' || h === 'h-taronja' ? 'txt-fosc' : 'txt-clar';
     }
     function hexagonGran(P, nom) {
         return function (h, nu) {

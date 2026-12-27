@@ -77,10 +77,11 @@
             barra.innerHTML = '';
             return;
         }
-        var fets = C.fets(p.id);
+        var fets = C.fets(p.id),
+            t = C.titol(p);
         barra.innerHTML =
             '<a class="enrere" href="' + adreca({}) + '" data-inici aria-label="' + T.enrere + '">' + FLETXA + '</a>' +
-            '<div class="modes" role="tablist" aria-label="' + C.maj(p.A.nom) + ' i ' + p.B.nom + '">' +
+            '<div class="modes" role="tablist" aria-label="' + C.maj(t[0]) + ' i ' + t[1] + '">' +
             MODES.map(function (m) {
                 var ara = e.mode === m;
                 return '<button type="button" role="tab" class="mode" id="mode-' + m + '" data-mode="' + m + '" aria-controls="pantalla" aria-selected="' + ara + '" tabindex="' + (ara ? 0 : -1) + '">' + T.modes[m] + (fets[m] ? ' <span aria-label="fet">✓</span>' : '') + '</button>';
@@ -89,19 +90,20 @@
     }
     function pinta(focus) {
         var p = e.parella ? C.parella(e.parella) : null,
+            t = p && C.titol(p),
             c = document.body.classList;
         if (e.projector) e.mode = 'mira';
         document.body.className = p ? 'parella ' + p.bloc + ' en-' + e.mode : 'llista';
         c.toggle('projector', !!(p && e.projector));
-        document.title = (p ? C.maj(p.A.nom) + ' i ' + p.B.nom + ' · ' : '') + T.nom + ' · Step Quiz';
+        document.title = (p ? C.maj(t[0]) + ' i ' + t[1] + ' · ' : '') + T.nom + ' · Step Quiz';
         pintaBarra(p);
         if (!p) {
             principal.innerHTML = (e.parella ? '<p class="panell">' + T.noTrobada + '</p>' : '') + window.Llista.html(e, adreca);
         } else {
             var st = estat(p.id),
-                llarg = Math.max(p.A.nom.length, p.B.nom.length + 2) > 11 ? ' llarg' : '';
+                llarg = Math.max(t[0].length, t[1].length + 2) > 11 ? ' llarg' : '';
             principal.innerHTML =
-                '<header class="cap"><h1 class="titol' + llarg + '" tabindex="-1"><b>' + C.maj(p.A.nom) + '</b> <span>i ' + p.B.nom + '</span></h1>' + (e.mode === 'mira' && p.mira.lema ? '<p class="lema">' + C.net(p.mira.lema) + '</p>' : '') + '</header>' +
+                '<header class="cap"><h1 class="titol' + llarg + '" tabindex="-1"><b>' + C.maj(t[0]) + '</b> <span>i ' + t[1] + '</span></h1>' + (e.mode === 'mira' && p.mira.lema ? '<p class="lema">' + C.net(p.mira.lema) + '</p>' : '') + '</header>' +
                 '<div id="pantalla" role="tabpanel" aria-labelledby="mode-' + e.mode + '">' + { mira: window.Mira, endevina: window.Endevina, explica: window.Explica }[e.mode].html(p, st[e.mode], adreca) + '</div>' +
                 // en pantalles amples, les dues figures amb qui parla l'alumne són al costat
                 (e.mode !== 'explica' ? '' : '<div class="figures-costat" aria-hidden="true">' + window.Figures.gran(p.A.gran, p.A.to, true) + window.Figures.gran(p.B.gran, p.B.to, true) + '</div>');

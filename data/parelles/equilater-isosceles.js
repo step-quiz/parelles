@@ -37,7 +37,7 @@
             nom: 'els costats',
             pregunta: 'Com són els meus tres costats?',
             contra: 'I els meus?',
-            pista: 'Mira’m bé els tres costats.',
+            pista: 'Fixa’t bé en els meus tres costats.',
             matis: 'Però si els tinc tots tres iguals, també soc un triangle equilàter.',
         },
         {
@@ -48,7 +48,7 @@
             nom: 'els angles',
             pregunta: 'Com són els meus tres angles?',
             contra: 'I els meus?',
-            pista: 'Mira’m bé els tres angles.',
+            pista: 'Fixa’t bé en els meus tres angles.',
             matis: 'Però si els tinc tots tres iguals, també soc un triangle equilàter.',
         },
         {
