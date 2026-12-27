@@ -50,10 +50,6 @@ suite('3. Al revés no val');
         'cub-ortoedre': ['L’ortoedre té totes les arestes iguals i el cub no.', 'Les cares de l’ortoedre són quadrades i les del cub no.'],
         'area-volum': ['L’àrea mesura l’espai que ocupa un cos i el volum mesura una superfície.', 'L’àrea va en cm³ i el volum en cm².'],
         'altura-costat': ['El costat inclinat és perpendicular a la base i l’altura no.', 'L’altura és més llarga que el costat inclinat.'],
-        'quadrat-rectangle': ['El rectangle té els quatre costats iguals i el quadrat no.', 'Les diagonals del rectangle són perpendiculars i les del quadrat no.'],
-        'equilater-isosceles': ['L’isòsceles té els tres costats iguals i l’equilàter només dos.', 'L’equilàter pot tenir un angle recte i l’isòsceles no.'],
-        'radi-diametre': ['El radi va d’una banda a l’altra i el diàmetre del centre a la vora.', 'El radi és el doble del diàmetre.'],
-        'diametre-corda': ['La corda sempre passa pel centre i el diàmetre no té per què.', 'El diàmetre és més curt que la corda.'],
     };
     for (const p of PARELLES) for (const f of REVES[p.id]) ok(`${p.id}: «${f}»`, Lector.llegeix(f, p).ver !== 'be', 'ha sortit «be»');
 }
@@ -94,7 +90,7 @@ suite('5. El que contesten les figures');
         const falta = p.trets.filter(t => !t.diu || (!t.feble && !t.pista) || (t.val.some(v => v !== 'S') && t.val[0] !== t.val[1] && !t.nega)).map(t => t.id);
         ok(`${p.id}: cada tret té els textos que li calen`, !falta.length, falta.join(', '));
         // «tinc una base» → «tenim una base»; «puc no tenir» → «podem no tenir»
-        const singular = p.trets.filter(t => Resposta.tret(t, 'AB') === t.diu || [].concat(t.nega, t.no).some(x => x && Resposta.plural(x) === x)).map(t => t.id);
+        const singular = p.trets.filter(t => Resposta.tret(t, 'AB') === t.diu || [t.nega, t.no].some(x => x && Resposta.plural(x) === x)).map(t => t.id);
         ok(`${p.id}: tots els trets es poden dir en plural`, !singular.length, singular.join(', ') + ': afegeix el verb a PLURAL (js/motor/resposta.js) o un camp «nosaltres» al tret');
         const mal = [];
         for (const [f, v] of FRASES[p.id])
@@ -107,7 +103,7 @@ suite('5. El que contesten les figures');
             }
         ok(`${p.id}: les rèpliques són curtes, puntuades i no es trepitgen`, !mal.length, mal.slice(0, 5).join('\n        '));
         // una frase falsa: primer una pista (sense dir què passa), després què passa de debò
-        const falses = FRASES[p.id].filter(([f, v]) => v === 'fals' && !Lector.llegeix(f, p).confusio && !Lector.llegeix(f, p).relacioFalsa).map(([f]) => f);
+        const falses = FRASES[p.id].filter(([f, v]) => v === 'fals' && !Lector.llegeix(f, p).confusio).map(([f]) => f);
         const delata = falses.filter(f => {
             const [u, d] = [1, 2].map(i => text(parla(p, f, i)));
             return u === d || !u.includes('?') || parla(p, f, 2).some(x => x.diu.includes('?'));
@@ -151,7 +147,7 @@ suite('6. Cap figura no dona la raó a una frase falsa');
     const C = T.conversa;
     const inici = s => s.split('{')[0];
     const donaRao = x => [C.si, C.esVeritat, C.vasBe].some(s => x.diu.startsWith(inici(s)));
-    const corregeix = x => [C.que, C.iQueJo, C.iQueAMi].some(s => x.diu.startsWith(inici(s))) || x.diu.startsWith(C.joTambe) || x.diu.startsWith(C.joTampoc);
+    const corregeix = x => [C.que, C.iQueJo, C.iQueAMi].some(s => x.diu.startsWith(inici(s))) || x.diu.startsWith(C.joTambe);
     let enteses = 0,
         total = 0;
     for (const p of PARELLES) {
@@ -172,14 +168,14 @@ suite('6. Cap figura no dona la raó a una frase falsa');
 suite('7. «Un té… i l’altre…» no diu quin és quin: ningú no ho nega');
 {
     // cada tret que tenen de manera diferent, en tercera persona i sense dir de qui és
-    const VERB = { tinc: 'té', soc: 'és', surto: 'surt', faig: 'fa', vaig: 'va', puc: 'pot', dic: 'diu', acabo: 'acaba', giro: 'gira', mesuro: 'mesura', compto: 'compta', ocupo: 'ocupa', depenc: 'depèn', necessito: 'necessita', travesso: 'travessa', passo: 'passa', uneixo: 'uneix', divideixo: 'divideix', toco: 'toca', arribo: 'arriba', em: 'es', multiplico: 'multiplica', calculen: 'calcula', mesuren: 'mesura', trobes: 'troba', tenen: 'té' };
+    const VERB = { tinc: 'té', soc: 'és', surto: 'surt', faig: 'fa', vaig: 'va', puc: 'pot', dic: 'diu', acabo: 'acaba', giro: 'gira', mesuro: 'mesura', compto: 'compta', ocupo: 'ocupa', depenc: 'depèn', necessito: 'necessita', travesso: 'travessa', em: 'es', multiplico: 'multiplica', calculen: 'calcula', mesuren: 'mesura', trobes: 'troba', tenen: 'té' };
     const tercera = s => s.split(' ').map(m => VERB[m] || m).join(' ');
     let n = 0;
     const neguen = [];
     for (const p of PARELLES)
         for (const t of p.trets.filter(x => !x.feble && x.nega && x.val[0] !== x.val[1])) {
             const r = p.trets.find(x => x.id === [].concat(t.revers || [])[0]);
-            for (const y of ['no'].concat([].concat(t.nega).map(tercera), r ? tercera(r.diu) : []))
+            for (const y of ['no', tercera(t.nega)].concat(r ? tercera(r.diu) : []))
                 for (const f of [`Un ${tercera(t.diu)} i l’altre ${y}`, `${p.A.El} i ${p.B.el} es diferencien perquè un ${tercera(t.diu)} i l’altre ${y}`]) {
                     n++;
                     const x = Lector.llegeix(f, p);

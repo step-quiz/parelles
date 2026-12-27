@@ -27,7 +27,7 @@ const CATALEG = require('../data/cataleg.js');
 const FETES = CATALEG.filter(c => fs.existsSync(path.join(ARREL, 'data', 'parelles', c.id + '.js'))).map(c => require('../data/parelles/' + c.id + '.js'));
 
 /** El que l'autor ja ha revisat o ha donat per bo («web»: botons i missatges): va al final (mira docs/REVISIO.md). */
-const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', 'altura-costat': '26 de desembre', 'hexagon-regular-irregular': '26 de desembre', 'prisma-piramide': '26 de desembre', 'longitud-circumferencia-area-cercle': '26 de desembre', 'circumferencia-cercle': '26 de desembre', 'cub-ortoedre': '26 de desembre', 'area-volum': '26 de desembre', 'quadrat-rectangle': '26 de desembre', 'equilater-isosceles': '26 de desembre', 'radi-diametre': '26 de desembre', 'diametre-corda': '26 de desembre', web: '26 de desembre' };
+const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', 'altura-costat': '26 de desembre', 'hexagon-regular-irregular': '26 de desembre', 'prisma-piramide': '26 de desembre', web: '25 de desembre' };
 
 /** Talla un text en frases. Una sola paraula («Fet!») va amb la frase que ve, i un forat ({pista}) amb la d'abans. */
 function frases(t) {
@@ -56,10 +56,6 @@ const QUAN = {
     'circumferencia-cercle': ['Si parla d’una pilota o una esfera', 'Si diu que són el mateix'],
     'cub-ortoedre': ['Si només diu que l’ortoedre és un cub', 'Si diu que el cub és un quadrat'],
     'area-volum': ['Si diu que l’un és més gran que l’altre', 'Si diu que són el mateix', 'Si diu que el volum és el que pesa', 'Si diu que, en doblar l’aresta, el volum també es dobla'],
-    'quadrat-rectangle': ['Si parla d’un rectangle girat', 'Si només diu que el rectangle és un quadrat', 'Si diu que l’un és més gran que l’altre'],
-    'equilater-isosceles': ['Si només diu que l’isòsceles és equilàter'],
-    'radi-diametre': ['Si dona dues mides, i l’una és el doble que l’altra', 'Si dona dues mides, i l’una no és el doble que l’altra', 'Si diu que mesuren el mateix'],
-    'diametre-corda': ['Si diu «Com més a prop del centre, més llarga és la corda»', 'Si ho diu al revés', 'Si només diu que la corda és un diàmetre', 'Si diu que mesuren el mateix, o que totes les cordes mesuren igual', 'Si diu que són el mateix'],
 };
 /** A quins valors del control surt cada tram d'un repte. */
 function quanTram(r, i) {
@@ -100,9 +96,9 @@ function grupsParella(p) {
         L('Quan la frase no diu res o es queda a mitges', [l('explica.vague', 'Si no hi troben cap idea. Contesten tots dos.'), ...(p.explica.relacio ? [l('explica.relacio.diu', `Si només diu que ${p.femeni ? 'tota' : 'tot'} ${p.A.nom} és ${p.femeni ? 'una' : 'un'} ${p.B.nom}. ${contesta(p.explica.relacio.qui)}`)] : []), ...p.trets.filter(t => t.feble).map(t => l(`trets.${t.id}.feble`, `Si només diu «${t.diu.replace(/^em /, 'es ')}». ${contesta('AB')}`))]),
         L('Errors típics', p.lector.confusions.map((c, i) => l(`lector.confusions.${i}.diu`, `${QUAN[p.id] ? QUAN[p.id][i] : ''}. ${contesta(c.qui)}`))),
         L('Com parlen d’elles mateixes: «Sí, …», «Que …?»', p.trets.filter(t => !t.feble).flatMap(t => [l(`trets.${t.id}.diu`, t.val.includes('S') ? QUI[de(t)] : 'Només quan s’estranyen: «Que …?»'), ...(t.nosaltres ? [l(`trets.${t.id}.nosaltres`, T.tots(p, 'Tots dos alhora'))] : [])])),
-        L('Un afegit quan ho ha explicat bé', [...p.trets.filter(t => t.matis).map(t => l(`trets.${t.id}.matis`, `Després de «I jo ${Array.isArray(t.nega) ? t.nega[t.val.indexOf('V')] : t.nega}.»`)), ...(p.lector.millor || []).map((c, i) => l(`lector.millor.${i}.diu`, `Si ha escrit «${c.si[0]}». ${contesta(c.qui)}`))]),
+        L('Un afegit quan ho ha explicat bé', [...p.trets.filter(t => t.matis).map(t => l(`trets.${t.id}.matis`, `Després de «I jo ${t.nega}.»`)), ...(p.lector.millor || []).map((c, i) => l(`lector.millor.${i}.diu`, `Si ha escrit «${c.si[0]}». ${contesta(c.qui)}`))]),
         L('Quan diu una cosa falsa: primer, una pista', p.trets.filter(t => t.pista && !t.feble).map(t => l(`trets.${t.id}.pista`, `Després de «Que ${t.val.includes('N') || t.val.includes('V') ? '' : 'no '}${t.diu}?»`))),
-        L('El segon cop, què passa de debò', p.trets.filter(t => t.nega).flatMap(t => (Array.isArray(t.nega) ? [0, 1].map(i => l(`trets.${t.id}.nega.${i}`, (i ? p.B : p.A).El)) : [l(`trets.${t.id}.nega`, (t.val[0] === 'S' ? p.B : p.A).El)]))),
+        L('El segon cop, què passa de debò', p.trets.filter(t => t.nega).map(t => l(`trets.${t.id}.nega`, (t.val[0] === 'S' ? p.B : p.A).El))),
         L('Quan només ha parlat d’un, l’altre pregunta', p.trets.filter(t => t.pregunta).flatMap(t => [l(`trets.${t.id}.pregunta`, '', T.conversa.iJoQue), ...(t.contra ? [l(`trets.${t.id}.contra`, 'I l’altre afegeix')] : [])])),
     ];
     return [['mira', T.modes.mira, mira], ['endevina', T.modes.endevina, endevina], ['explica', T.modes.explica, explica]].map(([k, nom, blocs]) => ({ id: p.id + '_' + k, nom, blocs: blocs.filter(b => b.linies.length) }));
@@ -141,8 +137,6 @@ const ON = {
     'conversa.vegades': '«I jo només de vegades tinc els quatre angles rectes.»',
     'conversa.siTots': '«Sí, tots dos tenim la base circular.»',
     'conversa.iTots': '«I tots dos tenim la base circular.»',
-    'conversa.siATots': '«Sí, a tots dos ens mesuren amb unitats de longitud.»',
-    'conversa.iATots': '«I a tots dos ens mesuren amb unitats de longitud.»',
     'conversa.iguals': '«Sí, en els costats som iguals.»',
     'conversa.diferents': '«Sí, en les bases som diferents.»',
     'conversa.potserDiferents': '«Sí, en els angles podem ser diferents.»',
@@ -157,7 +151,6 @@ const ON = {
     'conversa.noSempreIguals': '«En els angles no sempre som iguals.»',
     'conversa.siIguals': '«En els costats som iguals.»',
     'conversa.iJoTambe': 'Si tots dos compleixen el mateix',
-    'conversa.iJoTampoc': 'Si cap dels dos no ho compleix: «No tinc cap costat corbat.» «I jo tampoc.»',
     'conversa.comu': 'Si diu una cosa que compleixen tots dos',
     'conversa.mig': 'Si es queda a mitges per un altre motiu',
     'conversa.senseVerb': 'Si només posa paraules soltes',
@@ -256,7 +249,7 @@ function pagina(desti, abans) {
     copia('tools/revisio/pagina.css', 'pagina.css');
     copia('tools/revisio/pagina.js', 'pagina.js');
     copia('css/figures.css', 'figures.css');
-    for (const f of ['figures', 'figures-plana', 'figures-espai', 'figures-mesura', 'figures-poligons', 'figures-segments']) copia(`js/motor/${f}.js`, f + '.js');
+    for (const f of ['figures', 'figures-plana', 'figures-espai', 'figures-mesura']) copia(`js/motor/${f}.js`, f + '.js');
     copia('vendor/lletres/figtree-latin-wght-normal.woff2', 'vendor/figtree.woff2');
     fs.writeFileSync(path.join(desti, 'tokens.css'), temaDelVisor(fs.readFileSync(path.join(ARREL, 'css/tokens.css'), 'utf8')));
     for (const k of Object.keys(D.claus)) D.claus[k] = { s: D.claus[k].s, n: D.claus[k].llocs.length, abans: D.claus[k].abans };

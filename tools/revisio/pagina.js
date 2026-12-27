@@ -175,17 +175,11 @@
     function esDe(k, id) {
         return k.indexOf((id === 'web' ? 'textos' : id) + '_') === 0;
     }
-    /** Quantes frases d'una parella (o de totes) ha refet l'assistent des de l'última revisió. noves: només les que abans no hi eren. */
-    function quantesRefetes(id, noves) {
+    /** Quantes frases d'una parella (o de totes) ha refet l'assistent des de l'última revisió. */
+    function quantesRefetes(id) {
         return Object.keys(D.claus).filter(function (k) {
-            return D.claus[k].abans !== undefined && (!noves || D.claus[k].abans === '') && (!id || esDe(k, id));
+            return D.claus[k].abans !== undefined && (!id || esDe(k, id));
         }).length;
-    }
-    /** «hi he refet 2 frases, i porten la marca «refeta»», «hi he afegit una frase, i porta la marca «nova»» */
-    function queHeFet(r, n) {
-        var totes = r === n,
-            q = r === 1 ? 'una frase, i porta' : r + ' frases, i porten';
-        return 'hi he ' + (totes ? 'afegit ' : 'refet ') + q + ' la marca ' + (totes ? '«nova»' : n ? '«refeta» o «nova»' : '«refeta»') + '.';
     }
     D.parts.forEach(function (p) {
         var s = nou('section', 'part ' + (p.bloc || 'web')),
@@ -199,7 +193,7 @@
         h.append(nou('b', '', p.a), ' ' + p.b);
         dins.append(h);
         var r = quantesRefetes(p.id);
-        if (p.revisada) dins.append(nou('p', 'revisada', 'Ja la vas revisar el ' + p.revisada + '. ' + (r ? 'Després només ' + queHeFet(r, quantesRefetes(p.id, true)) : 'No cal que hi tornis.')));
+        if (p.revisada) dins.append(nou('p', 'revisada', 'Ja la vas revisar el ' + p.revisada + '. ' + (r ? (r === 1 ? 'Després només hi he refet una frase, i porta' : 'Després només hi he refet ' + r + ' frases, i porten') + ' la marca «refeta».' : 'No cal que hi tornis.')));
         p.grups.forEach(function (g) {
             var x = nou('div', 'grup');
             if (g.nom) x.append(nou('h3', '', g.nom));
@@ -257,30 +251,23 @@
         c.nota.textContent = revis[id] ? 'Dono per bones les frases que no has tocat. Quan vulguis que ho apliqui, escriu «Revisa artifact» al xat.' : 'Toca-ho quan hagis acabat amb aquesta parella.';
         c.enllac.textContent = (revis[id] ? '✓ ' : '') + c.nom;
     }
-    /** Les parts que ja ha revisat (i que, a més, compleixen f). */
-    function fetes(f) {
-        return D.parts.filter(function (p) {
-            return p.revisada && (!f || f(p));
-        });
-    }
     [].forEach.call(document.querySelectorAll('.frase.refeta'), function (f) {
         for (var x = f.parentNode; x && x.id !== 'parts'; x = x.parentNode) if (/\b(bloc|grup|part)\b/.test(x.className)) x.classList.add('te-refetes');
     });
     var refetes = quantesRefetes(),
-        afegides = quantesRefetes('', true),
-        onSon = fetes(function (p) { return quantesRefetes(p.id); }).map(function (p) { return '«' + p.a + ' ' + p.b + '»'; }),
-        revisades = fetes(),
+        fetes = D.parts.filter(function (p) {
+            return p.revisada;
+        }),
         queden = Object.keys(D.claus).filter(function (k) {
-            return D.claus[k].abans !== undefined || !revisades.some(function (p) {
+            return D.claus[k].abans !== undefined || !fetes.some(function (p) {
                 return esDe(k, p.id);
             });
         }).length;
-    var noves = D.parts.length - revisades.length;
+    var noves = D.parts.length - fetes.length;
     $('intro').textContent =
-        (!queden ? 'Ja ho has revisat tot. Si vols canviar alguna frase més, ho pots fer aquí.' : noves === 1 ? 'Només queda una parella per revisar.' : noves ? 'Queden ' + noves + ' parelles per revisar. Comença per la que vulguis: del que hi canviïs, n’aprendré per a les altres.' : 'Ja ho has revisat tot. Després he retocat ' + (queden === 1 ? 'una frase, que porta' : queden + ' frases, que porten') + ' la marca «refeta».') + (noves && refetes ? ' A més, a ' + onSon.join(' i ') + ' ' + queHeFet(refetes, afegides) : '');
+        (!queden ? 'Ja ho has revisat tot. Si vols canviar alguna frase més, ho pots fer aquí.' : noves === 1 ? 'Només queda una parella per revisar.' : noves ? 'Queden ' + noves + ' parelles per revisar. Comença per la que vulguis: del que hi canviïs, n’aprendré per a les altres.' : 'Queden ' + queden + ' frases per revisar.') + (refetes ? ' He refet ' + (refetes === 1 ? 'una frase' : refetes + ' frases') + ' amb el que he après de les teves.' : '');
     $('marcades').hidden = $('refetes').hidden = !refetes;
-    if (refetes && refetes === afegides) $('marcades').textContent = 'Les frases que he afegit a una part que ja havies revisat porten la marca «nova».';
-    $('refetes').textContent = (refetes === afegides ? 'Les noves (' : 'Les refetes (') + refetes + ')';
+    $('refetes').textContent = 'Les refetes (' + refetes + ')';
 
     function canvia(k, text) {
         var t = net(text);

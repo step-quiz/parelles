@@ -7,7 +7,6 @@
  *   2. Cada taula de trets és coherent, i qui parla a cada endevinalla surt de la taula.
  *   3. Els reptes: el valor bo hi és, no és el de sortida, i els nombres dels textos i dels
  *      dibuixos es tornen a calcular aquí (independentment del codi), a partir de l'SVG.
- *   3 bis i 3 ter. El mateix amb els dibuixos del lot 2 i del lot 3.
  *   4. Els dibuixos: SVG ben format per a tots els valors; el costat dels rombes no canvia.
  *   5. Textos curts (com a molt 40 paraules).
  *   6. No recorda un examen: cap comptador, cap nota, cap «Correcte».
@@ -205,15 +204,11 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
         const [c, b] = [caixa(2, 2, 2), caixa(7, 1, 1)];
         eq('area-volum: el cub i la barra', txts(D('cubIbarra', 'area-volum')).join(' '), [c, b].map(([v, a]) => `${v} cm³ ${a} cm²`).join(' '));
         ok('area-volum: més volum però menys àrea, i tallar un cub en vuit multiplica l’àrea per 2', c[0] > b[0] && c[1] < b[1] && 8 * caixa(1, 1, 1)[1] === 2 * c[1] && textos('area-volum', p => p.endevina.final.r.includes(`${c[1]} cm²`) && p.endevina.final.r.includes(`${8 * caixa(1, 1, 1)[1]} cm²`)));
-        // les dues figures grans: un rectangle i un ortoedre, amb la mateixa base de 4 × 3 (no un quadrat i un cub, que es confondrien amb la unitat)
-        const qs = [...Figures.gran('areaQuadrats', 'h-verd', true).matchAll(/<rect class="f[01]" x="(\d+)" y="(\d+)" width="(\d+)"/g)].map(m => m.slice(1).map(Number)), cols = new Set(qs.map(r => r[0])).size, files = new Set(qs.map(r => r[1])).size;
-        const sv = Figures.gran('volumCubs', 'h-mar', true), fv = costats(pols(sv, 'f0')[0]);
-        ok('area-volum: un rectangle de 4 × 3 quadrats petits i un ortoedre de 4 × 3 × 2 cubs petits', qs.length === 12 && cols === 4 && files === 3 && quasi(fv[0] / fv[1], 2, 0.001) && lins(sv, 'junta').length === 2 * 3 + 2 * 1 + 2 * 2);
         const [t, q] = [caixa(5, 10, 20), caixa(10, 10, 10)];
         ok('cub-ortoedre: dues capses d’1 litre, i el cub necessita menys cartró', t[0] === 1000 && q[0] === 1000 && txts(D('litre', 'cub-ortoedre')).join(' ') === `1 L ${t[1]} cm² 1 L ${q[1]} cm²` && textos('cub-ortoedre', p => p.endevina.final.r.includes(q[1] + ' cm²')));
         ok('cub-ortoedre: tres ortoedres amb vuit cubs', [[8, 1, 1], [4, 2, 1], [2, 2, 2]].every(x => x[0] * x[1] * x[2] === 8 && textos('cub-ortoedre', p => p.mira.solapes[0].r.includes(x.join(' × ')))));
         eq('prisma-piramide: arestes d’una piràmide de base 3, 4 i 5', txts(D('tresBases', 'prisma-piramide')).join(' '), [3, 4, 5].map(m => 2 * m + ' arestes').join(' '));
-        ok('longitud-circumferencia-area-cercle: 1 m de corda separa uns 16 cm; una plaça de 10 m de radi, entre 62 m i 63 m', Math.round(100 / (2 * Math.PI)) === 16 && Math.round(20 * Math.PI) === 63 && textos('longitud-circumferencia-area-cercle', p => p.endevina.final.r.includes('16 cm') && p.endevina.endevinalles[2].per.includes(`entre ${Math.floor(20 * Math.PI)} m i ${Math.ceil(20 * Math.PI)} m`)));
+        ok('longitud-circumferencia-area-cercle: 1 m de corda separa uns 16 cm; una plaça de 10 m de radi, uns 63 m', Math.round(100 / (2 * Math.PI)) === 16 && Math.round(20 * Math.PI) === 63 && textos('longitud-circumferencia-area-cercle', p => p.endevina.final.r.includes('16 cm') && p.endevina.endevinalles[2].per.includes('63 m')));
         // la franja entre la corda i la Terra, amb el radi de l'equador: 2πR·h + πh², amb h = 1/(2π) m
         const hT = 1 / (2 * Math.PI), franja = (Math.PI * ((6378137 + hT) ** 2 - 6378137 ** 2)) / 1e6;
         ok(`longitud-circumferencia-area-cercle: 1 m de corda afegeix ${franja.toFixed(2)} km², més de 6 i menys de 7`, franja > 6 && franja < 7 && textos('longitud-circumferencia-area-cercle', p => p.endevina.final.r.includes('més de 6 km²')) && D('cordaTerra', 'longitud-circumferencia-area-cercle').includes('de 6 km²'));
@@ -225,127 +220,6 @@ suite('3 bis. La geometria del lot 2, mesurada als dibuixos');
         ok('altura-costat: 5 + 5 + 6 = 16 cm de perímetre i (6 · 4) : 2 = 12 cm² d’àrea', n5.join() === '16,12' && quasi(cs[0] / cs[1], 6 / 5, 0.001) && quasi(cs[1], cs[2], 0.001) && q5.includes('perímetre: 16 cm') && q5.includes('àrea: 12 cm²') && textos('altura-costat', p => p.mira.relacio.punts[0].detall.includes('5 + 5 + 6 = 16 cm') && p.mira.relacio.punts[1].detall.includes('(6 · 4) : 2 = 12 cm²')));
         const g5 = pols(D('alturaLlarga', 'altura-costat'), 'fons-figura')[0], h5 = lins(D('alturaLlarga', 'altura-costat'), 'fort').map(llarg)[0];
         ok('altura-costat: una altura més llarga que la base, però no que els costats', alt(13, 10) === 12 && quasi(h5 / costats(g5)[0], 12 / 10, 0.001) && quasi(h5 / costats(g5)[1], 12 / 13, 0.001) && textos('altura-costat', p => /base fa 10 cm, l’altura fa 12 cm i els altres dos costats fan 13 cm/.test(p.mira.solapes[0].r)));
-    }
-}
-
-suite('3 ter. La geometria del lot 3, mesurada als dibuixos');
-{
-    const P = id => PARELLES.find(p => p.id === id);
-    const textos = (id, f) => !P(id) || f(P(id));
-    const valors = r => Array.from({ length: (r.max - r.min) / r.pas + 1 }, (_, i) => r.min + i * r.pas);
-    const mou = (id, v) => { const p = P(id), r = p.mira.repte; return Figures.repte(r.dibuix, v, p.A.to, p.B.to, r.bo.includes(v)); };
-    const diu = (id, v) => { const r = P(id).mira.repte, t = (r.trams || []).find(x => v <= x.fins); return T.omple(r.bo.includes(v) ? r.fet : t ? t.diu : r.diu, Figures.dades(r.dibuix, v)); };
-    const punts = t => t.split(' ').map(q => q.split(',').map(Number));
-    const pols = (s, cl) => [...s.matchAll(new RegExp(`<polygon class="${cl}" points="([^"]+)"`, 'g'))].map(m => punts(m[1]));
-    const lins = (s, cl) => [...s.matchAll(new RegExp(`<line class="${cl}" x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"`, 'g'))].map(m => m.slice(1).map(Number)).map(l => [[l[0], l[1]], [l[2], l[3]]]);
-    const cers = (s, cl) => [...s.matchAll(new RegExp(`<circle class="${cl}" cx="([^"]+)" cy="([^"]+)" r="([^"]+)"`, 'g'))].map(m => m.slice(1).map(Number));
-    const txts = s => [...s.matchAll(/>([^<>]+)<\/text>/g)].map(m => m[1]);
-    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    const costats = Q => Q.map((p, i) => d(p, Q[(i + 1) % Q.length]));
-    const angle = (q, p, w) => (Math.acos(Math.max(-1, Math.min(1, ((q[0] - p[0]) * (w[0] - p[0]) + (q[1] - p[1]) * (w[1] - p[1])) / (d(p, q) * d(p, w))))) * 180) / Math.PI;
-    const angles = Q => Q.map((p, i) => angle(Q[(i + 1) % Q.length], p, Q[(i + Q.length - 1) % Q.length]));
-    const area = Q => Math.abs(Q.reduce((s, p, i) => s + p[0] * Q[(i + 1) % Q.length][1] - Q[(i + 1) % Q.length][0] * p[1], 0)) / 2;
-    const quasi = (a, b, e = 0.05) => Math.abs(a - b) <= e;
-    const iguals = (l, e = 0.05) => Math.max(...l) - Math.min(...l) <= e;
-    const recta = (p, a, b) => Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / d(a, b); // distància d'un punt a una recta
-    const u = x => String(Math.round(x * 10) / 10).replace('.', ',');
-    const nums = s => (s.match(/\d+(?:,\d+)?/g) || []).map(x => Number(x.replace(',', '.')));
-    const cada = (id, nom, f) => { if (!P(id)) return; const mal = valors(P(id).mira.repte).filter(v => !f(v, mou(id, v), diu(id, v))); ok(`${id}: ${nom}`, !mal.length, 'falla amb ' + mal.join(', ')); };
-    const tons = id => CATALEG.find(c => c.id === id).tons;
-    const D = (nom, id) => Figures.dibuix(nom, ...tons(id));
-    const G = (nom, h) => Figures.gran(nom, h);
-    // quina mena de paral·lelogram és
-    const mena = Q => { const c = costats(Q), a = angles(Q), r = a.every(x => quasi(x, 90, 0.3)); if (!quasi(c[0], c[2], 0.1) || !quasi(c[1], c[3], 0.1)) return 'cap'; return r ? (quasi(c[0], c[1], 0.1) ? 'quadrat' : 'rectangle') : quasi(c[0], c[1], 0.1) ? 'rombe' : 'inclinat'; };
-
-    // ── Els reptes
-    cada('quadrat-rectangle', 'el rectangle fa v × 4 cm, i els angles de les diagonals són els que diu', (v, s, t) => {
-        const Q = pols(s, 'f0')[0], c = costats(Q), k = c[1] / 4, l = lins(s, 'diagonal forta'), a = angle(l[0][0], [(l[0][0][0] + l[0][1][0]) / 2, (l[0][0][1] + l[0][1][1]) / 2], l[1][0]), dos = [a, 180 - a].map(Math.round).sort((x, y) => x - y);
-        return mena(Q) === (v === 4 ? 'quadrat' : 'rectangle') && quasi(c[0] / k, v, 0.01) && (v === 4 ? /és un quadrat\.$/.test(t) && quasi(a, 90, 0.01) : nums(t).join() === [...dos, 4, v].join() && txts(s).includes(dos[0] + '°'));
-    });
-    cada('equilater-isosceles', 'dues barres de 5 cm, i el tercer costat i els angles són els que diu', (v, s, t) => {
-        const Q = pols(s, 'f2')[0], c = costats(Q), k = c[1] / 5, a = angles(Q), b = (180 - v) / 2;
-        return quasi(c[1], c[2], 0.05) && quasi(a[2], v, 0.05) && quasi(a[0], b, 0.05) && quasi(a[1], b, 0.05) && (v === 60 ? quasi(c[0], c[1], 0.05) && /és un triangle equilàter\.$/.test(t) : t.includes('uns ' + u(c[0] / k) + ' cm') && t.includes(`un fa ${v}°`) && t.includes(`fan ${b}°`) && !quasi(c[0], c[1], 1));
-    });
-    cada('radi-diametre', 'dos radis de 5 cm, i la distància entre les puntes és la que diu', (v, s, t) => {
-        const l = lins(s, 'seg'), k = d(...l[0]) / 5, c = d(l[0][1], l[1][1]) / k, a = angle(l[0][1], l[0][0], l[1][1]);
-        return quasi(d(...l[1]) / k, 5, 0.01) && quasi(a, v > 180 ? 360 - v : v, 0.1) && (v === 180 ? quasi(c, 10, 0.01) && t.includes('5 + 5 = 10 cm') : t.includes(`${v}°`) && t.includes((quasi(c * 10, Math.round(c * 10), 1e-2) ? 'mesura ' : 'mesura uns ') + u(c) + ' cm'));
-    });
-    cada('diametre-corda', 'la corda és a la distància que diu i fa el que diu', (v, s, t) => {
-        const [x, y, r] = cers(s, 'blanc')[0], l = lins(s, 'seg')[0], k = r / 5;
-        return l.every(p => quasi(d(p, [x, y]), r, 0.05)) && quasi(recta([x, y], ...l) / k, Math.abs(v), 0.01) && (v === 0 ? t.includes('10 cm') && quasi(d(...l) / k, 10, 0.01) : t.includes(`${Math.abs(v)} cm del centre`) && t.includes(u(d(...l) / k) + ' cm') && t.includes('uns ') === ![3, 4].includes(Math.abs(v)));
-    });
-
-    // ── Les figures grans
-    ok('quadrat i rectangle, a la mateixa escala: 4 × 4 i 6 × 4', (([q, r]) => mena(q) === 'quadrat' && mena(r) === 'rectangle' && quasi(costats(r)[0] / costats(q)[0], 6 / 4, 0.001) && quasi(costats(r)[1], costats(q)[1], 0.01))(['quadratMides', 'rectangle'].map(n => pols(G(n, 'h-blau'), 'f0')[0])));
-    ok('equilàter de 4 cm i isòsceles de 3, 5 i 5 cm, a la mateixa escala', (([e, i]) => iguals(costats(e)) && angles(e).every(a => quasi(a, 60, 0.05)) && [3, 5, 5].every((x, k) => quasi(costats(i)[k] / (costats(e)[0] / 4), x, 0.01)))(['equilater', 'isosceles'].map(n => pols(G(n, 'h-indi'), 'f0')[0])));
-    ok('l’escalè té els tres costats diferents; el trapezi rectangle, dos angles rectes', (() => {
-        const e = costats(pols(G('escale', 'h-mar'), 'f0')[0]).map(Math.round), r = angles(pols(G('trapeziRectangle', 'h-taronja'), 'f0')[0]);
-        return new Set(e).size === 3 && r.filter(a => quasi(a, 90, 0.01)).length === 2;
-    })());
-    ok('radi, diàmetre i corda: 3 i 6 cm; i, amb 5 cm de radi, 10 i 8 cm', (() => {
-        const seg = n => d(...lins(G(n, 'h-verd'), 'seg')[0]), c = lins(G('corda', 'h-ambre'), 'seg')[0], x = cers(G('corda', 'h-ambre'), 'guia-punt')[0];
-        return quasi(seg('diametreMida') / seg('radiMida'), 2, 0.001) && quasi(seg('corda') / seg('diametre'), 8 / 10, 0.001) && quasi(recta(x, ...c) / (seg('diametre') / 2), 3 / 5, 0.001);
-    })());
-
-    // ── Solapes, endevinalles i curiositats
-    {
-        // tots els rectangles d'una quadrícula de 2 × 2
-        const q = pols(D('quadricula', 'quadrat-rectangle'), 'f2 vora-forta'), xs = [...new Set(q.flat().map(p => p[0]))].sort((a, b) => a - b), ys = [...new Set(q.flat().map(p => p[1]))].sort((a, b) => a - b);
-        let r = 0, k = 0;
-        for (let a = 0; a < xs.length; a++) for (let b = a + 1; b < xs.length; b++) for (let c = 0; c < ys.length; c++) for (let e = c + 1; e < ys.length; e++) { r++; if (xs[b] - xs[a] === ys[e] - ys[c]) k++; }
-        ok(`quadrícula: ${k} quadrats i ${r} rectangles`, q.length === 4 && textos('quadrat-rectangle', p => p.mira.solapes[0].r.startsWith(`Hi ha ${k} quadrats: quatre de petits i un de gran. De rectangles, n’hi ha ${r}: aquests ${k} quadrats`) && p.mira.solapes[0].r.includes(`i ${r - k} rectangles més`)));
-        const m = D('marc', 'quadrat-rectangle'), M = pols(m, 'traç'), dia = M.map(Q => [d(Q[0], Q[2]), d(Q[1], Q[3])]), e = costats(M[0])[0] / 68, diuen = txts(m).map(nums);
-        ok('marc: els mateixos costats, i les diagonals són les que diu', mena(M[0]) === 'rectangle' && mena(M[1]) === 'inclinat' && [0, 1].every(i => quasi(costats(M[0])[i], costats(M[1])[i], 0.05)) && dia.every((l, i) => l.every((x, j) => quasi(x / e, diuen[i][j], 0.1))) && 97 ** 2 + 71 ** 2 === 2 * (68 ** 2 + 51 ** 2) && 2 * 85 ** 2 === 97 ** 2 + 71 ** 2);
-        const tr = pols(D('tresRectangles', 'quadrat-rectangle'), 'f0').map(mena);
-        eq('tresRectangles: només el del mig és un quadrat', tr.join(), 'rectangle,quadrat,rectangle');
-        const pf = D('plegFull', 'quadrat-rectangle'), [full, resta, quad] = pols(pf, 'f1'), doblec = pols(pf, 'f0')[0];
-        ok('plegFull: el costat curt cau a sobre del llarg, i el que queda és un quadrat', mena(full) === 'rectangle' && mena(quad) === 'quadrat' && quasi(costats(quad)[0], costats(full)[0], 0.01) && quasi(d(doblec[0], doblec[1]), costats(full)[0], 0.01) && quasi(angles(doblec)[1], 90, 0.01) && quasi(costats(full)[1] / costats(full)[0], 297 / 210, 0.01) && resta.length === 4);
-        const pd = pols(D('plegDiagonals', 'quadrat-rectangle'), 'f1');
-        ok('plegDiagonals: la meitat del rectangle', quasi(costats(pd[1])[0] * 2, costats(pd[0])[0], 0.01) && quasi(costats(pd[1])[1], costats(pd[0])[1], 0.01));
-    }
-    {
-        // triangles isòsceles amb nou bastonets: a, a i b, amb b < 2a
-        const T9 = [];
-        for (let a = 1; a < 5; a++) if (9 - 2 * a > 0 && 9 - 2 * a < 2 * a) T9.push([a, a, 9 - 2 * a].join());
-        const b = D('bastonets', 'equilater-isosceles'), l = lins(b, 'basto').map(x => d(...x));
-        ok(`bastonets: ${T9.length} triangles (${T9.join(' i ')}), i 27 bastonets iguals`, T9.join(' ') === '3,3,3 4,4,1' && l.length === 27 && iguals(l, 0.1) && textos('equilater-isosceles', p => /dos triangles: un de 4, 4 i 1 bastonets, i un altre de 3, 3 i 3/.test(p.mira.solapes[0].r)));
-        const mq = pols(D('migQuadrat', 'equilater-isosceles'), 'f0')[0], q = pols(D('migQuadrat', 'equilater-isosceles'), 'f1')[0];
-        ok('migQuadrat: la meitat del quadrat té angles de 45°, 90° i 45°', quasi(area(q), 2 * area(mq), 0.1) && mena(q) === 'quadrat' && angles(mq).map(Math.round).join() === '45,90,45');
-        const s60 = pols(D('seixanta', 'equilater-isosceles'), 'f1');
-        ok('seixanta: tots dos són equilàters', s60.length === 2 && s60.every(t => iguals(costats(t)) && angles(t).every(a => quasi(a, 60, 0.05))) && txts(D('seixanta', 'equilater-isosceles')).filter(x => x === '60°').length === 6);
-        const da = pols(D('dosArcs', 'equilater-isosceles'), 'f1').map(costats);
-        ok('dosArcs: un d’equilàter i un d’isòsceles que no ho és', iguals(da[0]) && quasi(da[1][1], da[1][2], 0.05) && !quasi(da[1][0], da[1][1], 5));
-        const pi = pols(D('plegIsosceles', 'equilater-isosceles'), 'f1');
-        ok('plegIsosceles: la meitat del triangle', quasi(costats(pi[0])[1], costats(pi[0])[2], 0.05) && quasi(area(pi[0]), 2 * area(pi[1]), 0.1));
-    }
-    {
-        const mo = cers(D('monedes', 'radi-diametre'), 'guia-punt'), r = cers(D('monedes', 'radi-diametre'), 'f1')[0][2] + 0.6;
-        ok('monedes: sis al voltant d’una, i les que es toquen tenen els centres a dos radis', mo.length === 7 && mo.slice(1).every((p, i, l) => quasi(d(p, mo[0]), 2 * r, 0.05) && quasi(d(p, l[(i + 1) % 6]), 2 * r, 0.05)));
-        const dm = cers(D('dosMides', 'radi-diametre'), 'traç-fi').map(c => c[2]);
-        ok('dosMides: un radi de 5 cm i un diàmetre de 4 cm, a la mateixa escala', quasi(dm[0] / dm[1], 5 / 2, 0.001) && txts(D('dosMides', 'radi-diametre')).join() === '5 cm,4 cm' && textos('radi-diametre', p => /gran fa 5 cm, i el diàmetre de la petita fa 4 cm/.test(p.endevina.endevinalles[4].per)));
-        const ll = D('llibres', 'radi-diametre'), plat = cers(ll, 'f2')[0], ds = lins(ll, 'marca-text prima')[0];
-        ok('llibres: la distància entre els llibres és el diàmetre del plat', quasi(d(...ds), 2 * plat[2], 0.01));
-        const pc = D('plegCercle', 'radi-diametre'), cs = cers(pc, 'f2'), pl = lins(pc, 'seg prim');
-        ok('plegCercle: cada plec passa pel centre', pl.length === 3 && pl.every((l, i) => recta(cs[i ? 1 : 0], ...l) < 0.05));
-    }
-    {
-        const talla = (a, b) => { // on es tallen dos segments
-            const [p, q] = a, [r, t] = b, n = (q[0] - p[0]) * (t[1] - r[1]) - (q[1] - p[1]) * (t[0] - r[0]), k = ((r[0] - p[0]) * (t[1] - r[1]) - (r[1] - p[1]) * (t[0] - r[0])) / n;
-            return [p[0] + k * (q[0] - p[0]), p[1] + k * (q[1] - p[1])];
-        };
-        const pz = D('pizza', 'diametre-corda'), cr = cers(pz, 'f0'), tl = lins(pz, 'tall-pizza');
-        const trossos = [0, 1].map(i => { const l = tl.slice(3 * i, 3 * i + 3), x = [talla(l[0], l[1]), talla(l[1], l[2]), talla(l[0], l[2])], dif = x.filter((p, k) => x.findIndex(q => d(p, q) < 0.1) === k); return x.every(p => d(p, cr[i]) < cr[i][2]) ? 1 + 3 + (dif.length === 1 ? 2 : dif.length) : 0; });
-        ok(`pizza: ${trossos.join(' i ')} trossos`, trossos.join() === '6,7' && tl.slice(0, 3).every(l => recta(cr[0], ...l) < 0.05) && tl.slice(3).every(l => recta(cr[1], ...l) > 5) && txts(pz).filter(x => /^\d$/.test(x)).join('') === '1234561234567');
-        const ca = D('cantonada', 'diametre-corda'), [x, y, r] = cers(ca, 'fp')[0], [p, a, b] = cers(ca, 'guia-punt'), full = pols(ca, 'paper')[0];
-        ok('cantonada: la cantonada del full és un angle recte, a la circumferència, i els altres dos punts són els extrems d’un diàmetre', [p, a, b].every(q => quasi(d(q, [x, y]), r, 0.05)) && quasi(angle(a, p, b), 90, 0.05) && quasi(d(a, b), 2 * r, 0.05) && quasi(d(full[0], p), 0, 0.02) && recta(a, full[0], full[1]) < 0.05 && recta(b, full[0], full[3]) < 0.05 && d(p, a) < d(full[0], full[1]) && d(p, b) < d(full[0], full[3]));
-        const sc = D('semicercle', 'diametre-corda'), pt = cers(sc, 'guia-punt');
-        ok('semicercle: les dues cordes formen un angle recte', quasi(angle(pt[0], pt[2], pt[1]), 90, 0.05) && quasi(d(pt[0], pt[1]), 2 * d(pt[2], pt[3]), 0.05));
-        const ci = D('cordaIradis', 'diametre-corda'), ss = lins(ci, 'seg prim'), R = cers(ci, 'fp')[0][2];
-        ok('cordaIradis: les barres fan el mateix que la corda i que els dos radis', quasi(d(...ss[0]), d(...ss[3]), 0.05) && quasi(ss[5][1][0] - ss[4][0][0], 2 * R, 0.05) && d(...ss[0]) < 2 * R);
-        const pk = D('plegCorda', 'diametre-corda'), pc = cers(pk, 'guia-punt'), eix = lins(pk, 'eix')[0];
-        ok('plegCorda: el plec passa pel centre i és a la mateixa distància dels dos extrems', recta(pc[0], ...eix) < 0.05 && eix.every(q => quasi(d(q, pc[1]), d(q, pc[2]), 0.05)));
-        const dc = D('dinsCordes', 'diametre-corda'), fora = cers(dc, 'f2'), cd = lins(dc, 'seg prim');
-        eq('dinsCordes: només passen pel centre les cordes que són diàmetres', cd.map((l, i) => (recta(fora[i], ...l) < 0.05 ? 'd' : 'c')).join(''), 'ccccddd');
     }
 }
 
@@ -385,13 +259,12 @@ suite('4. Els dibuixos');
 suite('5. Textos curts (≤ 40 paraules)');
 {
     const llargs = [];
-    const SEUS = new Set(['equilater-isosceles.mira.solapes.0.r']); // l'autor els ha allargat en revisar-los: manen les seves paraules
     const recorre = (o, cami) => {
         for (const [k, v] of Object.entries(o)) {
             if (k === 'lector' || k === 'formes') continue;
             if (typeof v === 'string') {
-                const n = v.split(/\s+/).filter(x => /[\wà-úÀ-Úπ]/.test(x)).length; // els signes sols (=, ·, ≈) no són paraules
-                if (n > 40 && !SEUS.has(`${cami}.${k}`)) llargs.push(`${cami}.${k} (${n})`);
+                const n = v.split(/\s+/).filter(Boolean).length;
+                if (n > 40) llargs.push(`${cami}.${k} (${n})`);
                 if (/[^\s] {2,}|\s$|'/.test(v)) llargs.push(`${cami}.${k}: espais de més o apòstrof recte`);
             } else if (v && typeof v === 'object') recorre(v, `${cami}.${k}`);
         }
