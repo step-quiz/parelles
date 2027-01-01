@@ -55,6 +55,12 @@
         return lin([x - 11, y], [x + 7, y], 'marca-text') + cam('M' + (x + 2) + ' ' + (y - 6) + ' L' + (x + 9) + ' ' + y + ' L' + (x + 2) + ' ' + (y + 6), 'marca-text buida');
     }
 
+    // també les fan servir figures-angles.js, figures-rodons.js i figures-capacitat.js
+    E.al = al;
+    E.arc = arc;
+    E.sector = sector;
+    E.fletxa = fletxa;
+
     // ══ Rectes perpendiculars i secants ══════════════════════════════════════
     var T = 11; // la recta grisa no és horitzontal: «perpendicular» no vol dir «vertical»
     /** On va el text d'un angle de a graus perquè no toqui les rectes. */

@@ -29,7 +29,7 @@ is not given away. Suites 6 and 7 of `tests/parelles.test.js` enforce this; do n
 The list marks the modes already done and offers «Copia les meves frases» (clipboard) so that students can hand their sentences
 in elsewhere. No points, no codes, no accounts.
 
-## The 19 pairs
+## The 23 pairs
 
 | Id | Pair | Block | Year | State |
 |---|---|---|---|---|
@@ -40,14 +40,18 @@ in elsewhere. No points, no codes, no accounts.
 | `circumferencia-ellipse` | Circumferència i el·lipse | `plana` | 1ESO | built |
 | `aresta-costat` | Aresta i costat | `espai` | 2ESO | built |
 | `altura-costat` | Altura i costat inclinat | `mesura` | 1ESO | built |
+| `poliedre-revolucio` | Poliedre i cos de revolució | `espai` | 2ESO | built |
 | `radi-diametre` | Radi i diàmetre | `plana` | 1ESO | built |
 | `hexagon-regular-irregular` | Hexàgon regular i irregular | `plana` | 1ESO | built |
 | `prisma-piramide` | Prisma i piràmide | `espai` | 2ESO | built |
 | `longitud-circumferencia-area-cercle` | Longitud de la circumferència i àrea del cercle | `mesura` | 1ESO | built |
 | `equilater-isosceles` | Triangle equilàter i isòsceles | `plana` | 1ESO | built |
+| `volum-capacitat` | Volum i capacitat | `mesura` | 2ESO | built |
 | `circumferencia-cercle` | Circumferència i cercle | `plana` | 1ESO | built |
 | `cub-ortoedre` | Cub i ortoedre | `espai` | 2ESO | built |
+| `central-inscrit` | Angle central i inscrit | `plana` | 2ESO | built |
 | `area-volum` | Àrea i volum | `mesura` | 2ESO | built |
+| `piramide-con` | Piràmide i con | `espai` | 2ESO | built |
 | `diametre-corda` | Diàmetre i corda | `plana` | 1ESO | built |
 | `convex-concau` | Polígon convex i còncau | `plana` | 1ESO | built |
 | `secants-perpendiculars` | Rectes perpendiculars i secants | `plana` | 1ESO | built |
@@ -97,7 +101,7 @@ js/motor/lector.js       sentence → assertions → verdict
 js/motor/taula.js        what is computed from the trait table
 js/motor/resposta.js     what the figures answer
 js/motor/figures.js      drawing primitives (2D, and solids projected from 3D) and the drawings of the first three pairs
-js/motor/figures-*.js    drawings of the other pairs: `plana`, `espai`, `mesura` (lot 2), `poligons`, `segments` (lot 3)
+js/motor/figures-*.js    drawings of the other pairs: `plana`, `espai`, `mesura` (lot 2); `poligons`, `segments`, `formes`, `rectes`, `angles`, `rodons`, `capacitat` (lot 3)
 js/ui/textos.js          interface texts
 js/ui/comu.js            progress and saved sentences
 js/ui/llista.js          list of posters

@@ -329,6 +329,18 @@ svg {
 .plat-clar {
     fill: var(--clar);
 }
+/* l'interior d'una circumferència neutra */
+.disc {
+    fill: var(--panell);
+}
+/* un tub: el gruix es dona al dibuix (stroke-width), perquè és una mida */
+.tub {
+    fill: none;
+    stroke: var(--c);
+}
+.tub.clar {
+    stroke: var(--c1);
+}
 
 /* Radi, diàmetre i corda: el color és del segment, i la circumferència només acompanya */
 .seg {
@@ -448,6 +460,42 @@ svg {
     stroke: var(--text-suau);
     stroke-width: 2;
     stroke-linejoin: round;
+}
+
+/* Cossos rodons i recipients */
+.discontinu {
+    stroke-dasharray: 8 7;
+}
+.carril {
+    stroke: var(--c1);
+    stroke-width: 1.6;
+}
+.cota-fosca {
+    stroke: var(--fosc);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+.vidre {
+    stroke: var(--c);
+    stroke-width: 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+.vidre.buit {
+    fill: var(--panell);
+}
+.vidre.ple {
+    fill: none;
+}
+.prestatge {
+    stroke: var(--text-suau);
+    stroke-width: 2;
+}
+.somriure {
+    fill: none;
+    stroke: var(--fosc);
+    stroke-width: 1.4;
+    stroke-linecap: round;
 }
 
 /* Els reptes */

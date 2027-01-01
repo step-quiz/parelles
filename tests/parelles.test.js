@@ -7,7 +7,7 @@
  *   2. Cada taula de trets és coherent, i qui parla a cada endevinalla surt de la taula.
  *   3. Els reptes: el valor bo hi és, no és el de sortida, i els nombres dels textos i dels
  *      dibuixos es tornen a calcular aquí (independentment del codi), a partir de l'SVG.
- *   3 bis i 3 ter. El mateix amb els dibuixos del lot 2 i del lot 3.
+ *   3 bis, 3 ter i 3 quater. El mateix amb els dibuixos del lot 2 i del lot 3.
  *   4. Els dibuixos: SVG ben format per a tots els valors; el costat dels rombes no canvia.
  *   5. Textos curts (com a molt 40 paraules).
  *   6. No recorda un examen: cap comptador, cap nota, cap «Correcte».
@@ -429,6 +429,128 @@ suite('3 ter. La geometria del lot 3, mesurada als dibuixos');
         ok('fullA4: 29,7 : 21 i 21 : 14,85 són entre 1,41 i 1,42, i els dibuixos també', r4.every(x => x > 1.41 && x < 1.42) && quasi(f4[1] / f4[0], r4[0], 0.005) && quasi(m4[1] / m4[0], r4[1], 0.005) && textos('iguals-semblants', p => p.endevina.final.r.includes('entre 1,41 i 1,42 vegades')));
         const dn = pols(D('dinsSemblants', 'iguals-semblants'), 'f0');
         ok('dinsSemblants: totes tenen la mateixa forma; a dins, també la mateixa mida', dn.length === 7 && dn.every(q => prop(dn[0], q) > 0) && dn.slice(4).every(q => quasi(prop(dn[4], q), 1, 0.01)) && dn.slice(0, 4).every(q => !quasi(prop(dn[4], q), 1, 0.1)));
+    }
+}
+
+suite('3 quater. La geometria de les quatre últimes parelles, mesurada als dibuixos');
+{
+    // una parella que encara diu «Aviat» no té dades: se'n salten totes les proves (.filter(P))
+    const P = id => PARELLES.find(p => p.id === id);
+    const tons = id => CATALEG.find(c => c.id === id).tons;
+    const D = (nom, id) => Figures.dibuix(nom, ...tons(id));
+    const valors = r => Array.from({ length: (r.max - r.min) / r.pas + 1 }, (_, i) => r.min + i * r.pas);
+    const mou = (id, v) => { const p = P(id), r = p.mira.repte; return Figures.repte(r.dibuix, v, p.A.to, p.B.to, r.bo.includes(v)); };
+    const diu = (id, v) => { const r = P(id).mira.repte, t = (r.trams || []).find(x => v <= x.fins); return T.omple(r.bo.includes(v) ? r.fet : t ? t.diu : r.diu, Figures.dades(r.dibuix, v)); };
+    const cada = (id, nom, f) => { const mal = valors(P(id).mira.repte).filter(v => !f(v, mou(id, v), diu(id, v))); ok(`${id}: ${nom}`, !mal.length, 'falla amb ' + mal.join(', ')); };
+    const lins = (s, cl) => [...s.matchAll(new RegExp(`<line class="${cl}" x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"`, 'g'))].map(m => m.slice(1).map(Number));
+    const cers = (s, cl) => [...s.matchAll(new RegExp(`<circle class="${cl}" cx="([^"]+)" cy="([^"]+)" r="([^"]+)"`, 'g'))].map(m => m.slice(1).map(Number));
+    const pols = (s, cl) => [...s.matchAll(new RegExp(`<polygon class="${cl}" points="([^"]+)"`, 'g'))].map(m => m[1].split(' ').map(q => q.split(',').map(Number)));
+    const rects = (s, cl) => [...s.matchAll(new RegExp(`<rect class="${cl}" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"`, 'g'))].map(m => m.slice(1).map(Number));
+    const text = s => [...s.matchAll(/>([^<>]+)<\/text>/g)].map(m => m[1]);
+    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const quasi = (a, b, e = 0.05) => Math.abs(a - b) <= e;
+    /** L'angle, en graus, de vèrtex v entre els punts p i q. */
+    const angle = (v, p, q) => (Math.acos(((p[0] - v[0]) * (q[0] - v[0]) + (p[1] - v[1]) * (q[1] - v[1])) / (d(v, p) * d(v, q))) * 180) / Math.PI;
+    /** L'angle que fan dues línies que surten del mateix vèrtex. */
+    const entre = ([l, m]) => (d(l, m) < 0.02 ? angle(l, l.slice(2), m.slice(2)) : NaN);
+    /** La distància del punt o a la recta que passa per l. */
+    const aRecta = (o, l) => Math.abs((l[2] - l[0]) * (l[1] - o[1]) - (l[0] - o[0]) * (l[3] - l[1])) / d(l, l.slice(2));
+    const area = Q => Math.abs(Q.reduce((s, p, i) => s + p[0] * Q[(i + 1) % Q.length][1] - Q[(i + 1) % Q.length][0] * p[1], 0)) / 2;
+    const milers = x => String(x).replace(/\B(?=(\d{3})+$)/g, '.');
+    let X;
+    Figures.afegeix(E => { X = E; });
+
+    // ── Angle central i angle inscrit ──
+    for (const id of ['central-inscrit'].filter(P)) {
+        const [c, i] = ['central', 'inscrit'].map(f => { const s = Figures.gran(f, 'h-mar'); return { s, l: lins(s, 'seg prim'), o: cers(s, 'disc')[0] }; });
+        const alaVora = (p, o) => quasi(d(p, o), o[2]);
+        ok('les targetes: el mateix arc; l’angle central fa 100° i l’inscrit, 50°', quasi(entre(c.l), 100) && quasi(entre(i.l), 50) && c.l.every((l, k) => quasi(d(l.slice(2), i.l[k].slice(2)), 0) && alaVora(l.slice(2), c.o)) && quasi(d(c.l[0], c.o), 0) && alaVora(i.l[0], i.o) && text(c.s).includes('100°') && text(i.s).includes('50°'));
+        cada(id, 'l’angle inscrit sempre fa 50° i el central, 100°, i només amb els valors bons un costat passa pel centre', (v, s, t) => {
+            const o = cers(s, 'disc')[0], l = lins(s, 'seg prim'), cen = l.filter(x => d(x, o) < 0.02), ins = l.filter(x => d(x, o) > 1);
+            const passa = ins.some(x => aRecta(o, x) < 0.05);
+            return quasi(entre(cen.slice(0, 2)), 100) && quasi(entre(ins), 50) && alaVora(ins[0], o) && passa === [40, 140].includes(v) && t.includes('50°') && t.includes('100°');
+        });
+        {
+            const s = D('diametreVertex', id), o = cers(s, 'disc')[0], eix = lins(s, 'eix')[0], l = lins(s, 'seg prim'), ins = l.filter(x => d(x, o) > 1), cen = l.filter(x => d(x, o) < 0.02), q = eix.slice(2);
+            const m = [angle(eix, q, ins[0].slice(2)), angle(eix, q, ins[1].slice(2)), angle(o, q, cen[0].slice(2)), angle(o, q, cen[1].slice(2))];
+            ok('diametreVertex: 20° + 30° a la vora i 40° + 60° al centre, com diu el text', m.map(Math.round).join() === '20,30,40,60' && m.every(x => quasi(x, Math.round(x))) && aRecta(o, eix) < 0.02 && text(s).join() === '20°,30°,40°,60°' && [20, 40, 30, 60, 50, 100].every(x => P(id).mira.solapes[0].r.includes(x + '°')), m.join(' '));
+        }
+        {
+            // la porteria, a escala: 7,32 m entre els pals i 5,5 m fins a cada costat de l'àrea petita
+            const s = D('porteria', id), l = lins(s, 'barra prima'), g = lins(s, 'fil gros')[0], prop = /<polyline class="marca-clara" points="([^ ]+)/.exec(s)[1].split(',').map(Number);
+            const v = [0, 2, 4].map(k => [l[k], l[k + 1]]);
+            ok('porteria: des dels tres punts es veu amb un angle de 30°, i les mides són a escala', v.every(x => quasi(entre(x), 30) && quasi(d(x[0].slice(2), g), 0) && quasi(d(x[1].slice(2), g.slice(2)), 0)) && quasi(d(g, g.slice(2)) / (g[0] - prop[0]), 7.32 / 5.5, 0.001) && text(s).filter(x => x === '30°').length === 3);
+        }
+        {
+            const l = lins(D('arcsDiferents', id), 'seg prim');
+            ok('arcsDiferents: 80° i 60°, i aquí l’inscrit és més gran', quasi(entre(l.slice(0, 2)), 80) && quasi(entre(l.slice(2)), 60) && P(id).endevina.endevinalles[4].per.includes('80° i 60°'));
+            const e = Figures.gran('exterior', 'h-verd'), x = lins(e, 'seg prim'), o = cers(e, 'disc')[0];
+            // els dos arcs, del més gran al més petit: l'angle exterior fa la meitat de la diferència
+            const arcs = [...e.matchAll(/<path class="aro" d="M([\d.]+) ([\d.]+) A[\d.]+ [\d.]+ 0 0 0 ([\d.]+) ([\d.]+)"/g)].map(m => angle(o, [+m[1], +m[2]], [+m[3], +m[4]]));
+            ok('l’angle exterior: el vèrtex és a fora, i entre els costats queden dos arcs, un de gran i un de petit', d(x[0], o) > o[2] && x.every(z => alaVora(z.slice(2), o)) && arcs.length === 2 && arcs[0] > arcs[1] && quasi(entre(x), (arcs[0] - arcs[1]) / 2, 0.1), [entre(x), ...arcs].join(' '));
+        }
+        {
+            const s = D('triangleRellotge', id), Q = pols(s, 'f2')[0], o = cers(s, 'marca-text buida prima')[0], a = [0, 1, 2].map(k => angle(Q[k], Q[(k + 1) % 3], Q[(k + 2) % 3])), h = [5, 4, 3];
+            const hora = p => (Math.round((Math.atan2(p[0] - o[0], o[1] - p[1]) * 6) / Math.PI) + 12) % 12 || 12;
+            ok('triangleRellotge: el 12, el 3 i el 8; 15° per cada hora, i entre tots, 12 hores i 180°', Q.map(hora).join() === '12,3,8' && a.every((x, k) => quasi(x, 15 * h[k]) && text(s).includes(`${h[k]} hores: ${15 * h[k]}°`)) && h.reduce((x, y) => x + y) === 12 && P(id).endevina.final.r.includes('5 · 15° = 75°'), a.join(' '));
+            const m = lins(D('mateixArc', id), 'barra prima'), c1 = lins(D('mateixArc', id), 'seg prim');
+            ok('mateixArc: tres angles inscrits de 50° i el central, de 100°', m.length === 6 && [0, 2, 4].every(k => quasi(entre([m[k], m[k + 1]]), 50) && quasi(d(m[k].slice(2), c1[0].slice(2)), 0)) && quasi(entre(c1), 100));
+        }
+    }
+    // ── Piràmide i con ──
+    for (const id of ['piramide-con'].filter(P)) {
+        eq('costatsBase: de 3 a 24 costats, i el text diu tantes cares laterals com costats', valors(P(id).mira.repte).map(v => (diu(id, v).match(/\d+/g) || []).join('-')).join(' '), X.COSTATS.map((c, k) => (k === 6 ? '24' : `${c}-${c}`)).join(' '));
+        const s = D('tallsIguals', id), k = 7.6, tall = [...s.matchAll(/<ellipse class="f2" cx="[^"]+" cy="[^"]+" rx="([^"]+)"/g)].map(m => Number(m[1]) / k);
+        // la piràmide: la cara de dalt del tros de sota és un quadrat de costat la meitat, o sigui, d'àrea la quarta part
+        const planes = X.cares3(4, 10 / Math.SQRT2, 6, 0.5, 64).filter(q => q.length === 4 && q.every(p => p[2] === q[0][2])).map(q => q.map(p => p.slice(0, 2))).map(area);
+        ok('tallsIguals: bases de 100 cm² i talls de 25 cm² a mitja altura, a la piràmide i al con', tall.length === 1 && quasi(Math.PI * tall[0] ** 2, 25, 0.1) && planes.map(x => Math.round(x * 1e6) / 1e6).sort((a, b) => b - a).join() === '100,25' && text(s).join().includes('25 cm²'), tall.join(' ') + ' | ' + planes.join(' '));
+        ok('mitjaAltura: la punta és una vuitena part, perquè (1/2)³ = 1/8', 0.5 ** 3 === 1 / 8 && P(id).endevina.final.r.includes('2 · 2 · 2 = 8'));
+        const F = D('siluetes', id), T3 = pols(F, 'f0'), q = pols(F, 'f1')[0], c = cers(F, 'f1')[0], fig = t => t.map(p => [p[0] - t[0][0], p[1] - t[0][1]].join()).join(' ');
+        ok('siluetes: de costat, el mateix triangle; des de sota, un quadrat i un cercle tan amples com la base', T3.length === 2 && fig(T3[0]) === fig(T3[1]) && q[1][0] - q[0][0] === 2 * c[2] && T3[0][1][0] - T3[0][2][0] === 2 * c[2]);
+        // el con: radi 3, altura 4 i generatriu 5; el sector té l'arc tan llarg com la circumferència de la base
+        const A = D('aplanats', id), arc = /<path class="f0" d="M([\d.]+) ([\d.]+) L([\d.]+) ([\d.]+) A([\d.]+) [\d.]+ 0 1 0 ([\d.]+) ([\d.]+)/.exec(A).slice(1).map(Number);
+        const obert = 360 - angle(arc, [arc[2], arc[3]], [arc[5], arc[6]]), t4 = pols(A, 'f[01] junt');
+        ok('aplanats: un sector de 216° (= 360° · 3 : 5) i quatre triangles amb la base i les arestes en proporció 6 : √34', quasi(obert, 216, 0.1) && t4.length === 4 && t4.every(t => quasi(d(t[1], t[2]) / d(t[0], t[1]), 6 / Math.sqrt(34), 0.005) && quasi(d(t[0], t[1]), d(t[0], t[2]), 0.05)), String(obert));
+        eq('caresVertexs: una piràmide amb n costats a la base té n + 1 cares i n + 1 vèrtexs', text(D('caresVertexs', id)).join(), [3, 4, 5].flatMap(m => { const f = X.cares3(m, 40, 68, 0, 0), vs = new Set(f.flat().map(p => p.map(x => x.toFixed(3)).join())); return [f.length + ' cares', vs.size + ' vèrtexs']; }).join());
+    }
+    // ── Poliedre i cos de revolució ──
+    for (const id of ['poliedre-revolucio'].filter(P)) {
+        const d3 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+        const I = X.ICOSAEDRE, nus = new Set(I.flat().map(p => p.map(x => x.toFixed(4)).join()));
+        ok('el dau: 20 triangles equilàters iguals i 12 vèrtexs', I.length === 20 && nus.size === 12 && I.every(t => [0, 1, 2].every(k => quasi(d3(t[k], t[(k + 1) % 3]), 2, 1e-9))));
+        const pent = X.PILOTA.filter(p => p.length === 5).length, hex = X.PILOTA.filter(p => p.length === 6).length;
+        ok('la pilota: 12 pentàgons i 20 hexàgons, 32 cares', pent === 12 && hex === 20 && P(id).mira.solapes[0].p.includes('12 pentàgons i 20 hexàgons') && P(id).mira.solapes[0].r.includes('32 cares'));
+        ok('mil cares: 998 laterals i dues bases', 998 + 2 === 1000 && /998 costats.*998 cares laterals i dues bases.*1\.000 cares/.test(P(id).endevina.endevinalles[0].per));
+        // la rampa: l'esfera baixa cada vegada més, i el cub i la piràmide sempre són al mateix lloc de la rampa
+        const bola = valors(P(id).mira.repte).map(v => cers(mou(id, v), 'f0')[0]);
+        ok('rampa: l’esfera baixa més com més s’inclina', bola.every((b, k) => !k || b[1] > bola[k - 1][1]) && bola.length === 7, bola.map(b => b[1]).join(' '));
+        const R = pols(D('rectangleGira', id), 'f1').slice(0, 2), cos = r => r.map((p, k) => d(p, r[(k + 1) % 4]));
+        ok('rectangleGira: és el mateix rectangle; primer té un costat a l’eix i després, una diagonal', R.length === 2 && [0, 1].every(k => cos(R[k]).sort((a, b) => a - b).every((x, z) => quasi(x, z < 2 ? 32 : 56)) && quasi(angle(R[k][0], R[k][1], R[k][3]), 90)) && R[0][0][0] === R[0][3][0] && R[1][0][0] === R[1][2][0]);
+        // el cub dret: sis quadrats iguals, i dos vèrtexs oposats a l'eix
+        D('baldufa', id);
+        const Q = X.CUB_DRET, a = d3(Q[0][0], Q[0][1]), eix = Q.flat().filter(p => Math.hypot(p[0], p[1]) < 1e-9), radi = z => { let m = 0; for (const q of Q) q.forEach((p, k) => { const w = q[(k + 1) % 4], t = (z - p[2]) / (w[2] - p[2]); if (t >= 0 && t <= 1) m = Math.max(m, Math.hypot(p[0] + t * (w[0] - p[0]), p[1] + t * (w[1] - p[1]))); }); return m; };
+        const H = a * Math.sqrt(3), sil = pols(D('baldufa', id), 'f0').pop(), ample = Math.max(...sil.map(p => p[0])) - 242;
+        ok('baldufa: és un cub dret, i en girar fa dos cons i una superfície que s’estreny al mig', Q.length === 6 && Q.every(q => q.every((p, k) => quasi(d3(p, q[(k + 1) % 4]), a, 1e-9)) && quasi(d3(q[0], q[2]), a * Math.SQRT2, 1e-9)) && eix.length === 6 && quasi(Math.max(...eix.map(p => p[2])), H, 1e-9) && quasi(radi(H / 3), ample) && quasi(radi(H / 6), ample / 2) && quasi(radi(H / 2), (ample * Math.sqrt(3)) / 2), [radi(H / 3), ample, radi(H / 2)].join(' '));
+        const O = D('donut', id), e = lins(O, 'eix'), cc = cers(O, 'f1')[0];
+        ok('donut: el cercle no toca l’eix', cc[0] - cc[2] > e[0][0]);
+    }
+    // ── Volum i capacitat ──
+    for (const id of ['volum-capacitat'].filter(P)) {
+        cada(id, 'per dins fa 12 − 2 · gruix, hi cap aquest nombre al cub, i el volum sempre és de 1.728 cm³', (v, s, t) => {
+            const f = rects(s, 'f0')[0], b = rects(s, 'f2')[0], V = (12 - 2 * v) ** 3;
+            return quasi((b[2] / f[2]) * 12, 12 - 2 * v, 0.01) && quasi((b[0] - f[0]) / f[2], v / 12, 0.001) && b[2] === b[3] && f[2] === f[3] && text(s).includes(milers(V) + ' cm³') && t.includes(milers(V) + ' cm³') && text(s).includes('1.728 cm³') && t.includes('1.728 cm³') && (V === 1000) === (v === 1);
+        });
+        eq('12 cm d’aresta fan 1.728 cm³ i 10 cm, 1.000 cm³', [12 ** 3, 10 ** 3].map(milers).join(), '1.728,1.000');
+        ok('les targetes: per dins, 10 cm de 12', (([f], [b]) => quasi((b[2] / f[2]) * 12, 10, 0.01))(rects(Figures.gran('capacitatCapsa', 'h-ambre'), 'f0'), rects(Figures.gran('capacitatCapsa', 'h-ambre'), 'f2')));
+        ok('la maleta: 55 · 40 · 20 = 44.000 cm³, 44 litres', 55 * 40 * 20 === 44000 && P(id).mira.solapes[0].r.includes('55 · 40 · 20 = 44.000 cm³') && text(D('maleta', id)).includes('44 litres'));
+        eq('paretsPrimes: 216, 1.000 i 1.331 cm³', text(D('paretsPrimes', id)).slice(0, 3).join(), [3, 1, 0.5].map(t => milers((12 - 2 * t) ** 3) + ' cm³').join());
+        // l'ampolla: 650 cm³ tancada i 150 cm³ de vidre; en surt mig litre de capacitat
+        const w = rects(D('galledes', id), 'f1').map(r => r[3]);
+        ok('galledes: l’aigua que surt és proporcional a 650 i 150, i la diferència és mig litre', w.length === 2 && quasi(w[0] / w[1], 650 / 150, 0.01) && 650 - 150 === 500);
+        // les nines: el volum de la petita és més petit que la capacitat de la gran (cossos de revolució: suma de discos)
+        const [gran, buit, petita] = [pols(D('nines', id), 'f0')[0], pols(D('nines', id), 'f2')[0], pols(D('nines', id), 'f0')[1]];
+        const vol = Q => { const m = Q.slice(0, Q.length / 2), x = (Math.min(...Q.map(p => p[0])) + Math.max(...Q.map(p => p[0]))) / 2; return m.reduce((s, p, k) => (k ? s + Math.PI * ((p[0] + m[k - 1][0]) / 2 - x) ** 2 * Math.abs(p[1] - m[k - 1][1]) : 0), 0); };
+        ok('nines: la petita cap al buit de la gran', vol(petita) < vol(buit) && vol(buit) < vol(gran), [petita, buit, gran].map(q => Math.round(vol(q))).join(' < '));
     }
 }
 

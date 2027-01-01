@@ -19,7 +19,8 @@
  *      Script clàssic; amb Node, s'exporta (tests).
  *      Aquí hi ha les peces de dibuix i els dibuixos de les tres primeres parelles. Els de les
  *      altres són a figures-plana.js, figures-espai.js, figures-mesura.js, figures-poligons.js,
- *      figures-segments.js, figures-formes.js i figures-rectes.js, que s'hi afegeixen amb Figures.afegeix(funció) i reben les mateixes peces.
+ *      figures-segments.js, figures-formes.js, figures-rectes.js, figures-angles.js, figures-rodons.js i figures-capacitat.js,
+ *      que s'hi afegeixen amb Figures.afegeix(funció) i reben les mateixes peces.
  * DEPENDÈNCIES: cap
  * ============================================================================
  */
@@ -28,7 +29,7 @@
     var api = fabrica();
     if (typeof module === 'object' && module.exports) {
         module.exports = api;
-        ['plana', 'espai', 'mesura', 'poligons', 'segments', 'formes', 'rectes'].forEach(function (b) {
+        ['plana', 'espai', 'mesura', 'poligons', 'segments', 'formes', 'rectes', 'angles', 'rodons', 'capacitat'].forEach(function (b) {
             api.afegeix(require('./figures-' + b + '.js'));
         });
     } else arrel.Figures = api;

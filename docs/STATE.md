@@ -8,7 +8,7 @@ Agent memory. English. Update on every change. Spec: [`SPEC.md`](SPEC.md); where
 |---|---|---|
 | 1 | Skeleton + `quadrat-rombe`, `con-cilindre`, `area-perimetre` | all texts approved by the owner; **online since 2026-12-25** at https://parelles.step-quiz.net |
 | 2 | The other nine pairs of `data/cataleg.js` | built and tested 2026-12-25. `circumferencia-ellipse` and `aresta-costat` approved 2026-12-26 and online; `altura-costat`, `hexagon-regular-irregular` and `prisma-piramide`, the same day, and online too. The last four (`longitud-circumferencia-area-cercle`, `circumferencia-cercle`, `cub-ortoedre`, `area-volum`) approved that evening and online since 19:38 UTC (commit `e6e5a03`): **lot 2 is finished**. Nothing says «Aviat» any more |
-| 3 | The remaining 24 pairs of the approved catalogue, in five groups (list below) | group 1 (`quadrat-rectangle`, `equilater-isosceles`, `radi-diametre`, `diametre-corda`) approved 2026-12-26 and online since 22:53 UTC (commit `12fce4a`: repository = project at that moment, 16 pairs). A fifth pair, `rombe-romboide`, was built and he removed it. Group 2: five built the same night; on 2026-12-27 he approved `convex-concau`, `secants-perpendiculars` and `iguals-semblants` (in the ZIP of that day, 19 pairs) and removed `recta-segment` and `complementaris-suplementaris`. **The 15 pairs left are built only after he says yes to each one**, in the artifact «Parelles que queden» (see Pending) |
+| 3 | What was left of the approved catalogue (list below) | group 1 (`quadrat-rectangle`, `equilater-isosceles`, `radi-diametre`, `diametre-corda`) approved 2026-12-26 and online since 22:53 UTC (commit `12fce4a`: repository = project at that moment, 16 pairs). A fifth pair, `rombe-romboide`, was built and he removed it. Group 2: five built the same night; on 2026-12-27 he approved `convex-concau`, `secants-perpendiculars` and `iguals-semblants` (in the ZIP of that day, 19 pairs) and removed `recta-segment` and `complementaris-suplementaris`. Group 3: of the 15 pairs left he chose four in the artifact «Parelles que queden» (`poliedre-revolucio`, `volum-capacitat`, `central-inscrit`, `piramide-con`); built and tested the night of 2026-12-27, approved without a single change on 2027-01-01 and in `PARELLES-1-gener.zip`. The other eleven are out: with these four the catalogue is complete, 23 pairs, and **lot 3 is finished** |
 
 ## Decisions taken by the owner (artifact «Proposta de Parelles»)
 
@@ -24,6 +24,8 @@ Artifact: https://claude.ai/artifact/QLmqnV3gEK9gKWLG8yAUFU (slug `bd04f482-fd22
 - **«Rombe i romboide» is out** (2026-12-26, after seeing it built): «elimina rombe i romboide, perquè no m'agrada, no el vull». Do not propose it again, nor any other pair with the word *romboide*.
 - **«Angles complementaris i suplementaris» and «Recta i segment» are out** (2026-12-27, after seeing them built): «perquè no m'agraden». Do not propose them again.
 - 2026-12-27: before building more pairs, he chooses them from a list with the challenge and the curiosity of each one («Només faré les que vulguis»): he had removed 3 of the 10 pairs of lot 3 once they were built.
+- 2026-12-27, evening: «Només en vull 4 parelles més». Yes to `central-inscrit`, `piramide-con`, `poliedre-revolucio` and `volum-capacitat`. **The other eleven are out, do not propose them again**: `cercle-esfera`, `altura-generatriu`, `metre-metre-quadrat`, `gir-simetria`,
+  `piramide-tetraedre`, `area-lateral-total`, `mediatriu-bisectriu`, `rao-longituds-arees`, `cara-base`, `magnitud-unitat`, `massa-pes`.
 - 2026-12-26: the site is stop 4 of the teachers' tour (`https://step-quiz.net/tour`, `operacions/tour.html`); `_headers` lets `https://step-quiz.net`
   show it in a frame. Before that, the stop was a grey error page.
 
@@ -184,6 +186,17 @@ Round 14 (2026-12-27, from 16:51 as he asked): two pairs out, 16 edits (3 `secan
 - `iguals-semblants.mira.repte.fet` has 41 words after his edit (`SEUS` in the test of 40 words).
 - The two removed pairs took with them their data, their drawings (about 20), their tests and their sentences (1,818 left in `tests/frases-noves.js`, 889 in `tests/frases.js`). The rules of the reader that came with them stay: they are general.
 
+Round 15 (2026-12-27, from 21:51 as he asked): the last four pairs. He had answered «si» to four points of «Parelles que queden», without comments. None of the four is in the public repository until he reviews it (E1), so no ZIP that night.
+
+- Three drawing files: `figures-angles.js`, `figures-rodons.js`, `figures-capacitat.js`; suite «3 quater» measures them. `E.rodo` gives the exact silhouette of any solid of revolution (the union of the ellipses of all its circles), so a chess pawn, a spinning cube or half a sphere need only their profile.
+- What changed from the list he had approved, and why (told in the reply): the cup with thicker and thicker walls is a closed box, because the «volume» of an open cup is ambiguous; on the ramp, the cone turns around its vertex instead of going straight down; the pyramid is amber, not red, because red and pink are too alike. The title «Poliedre i cos de revolució» stays: these are the names of his
+  textbook, although the assistant had said it would look for another.
+- Texts written with the sixth revision of the account skill `estil-textos-mates` (he saved it that day) and with the wording of his 2n 5.6 to 5.10. The last reading found claims that were not exact, listed in `docs/REVISIO.md` (the exterior angle, the box that was not said to be a cube, a number that was called a magnitude).
+- Reader. Six batches of unseen sentences (about 980, half of them false, in the voice of a student). Bad replies at the first try of each batch: 10 of 223, 9 of 188, 10 of 130, 5 of 108 and 5 of 100, after a first one that was used to write the vocabulary; most of them were denials of something true. All fixed and kept: 2,565 sentences in `tests/frases-noves.js`, 1,129 with a verdict in
+  `tests/frases.js`. The new rules are in SPEC §4. Of the 2,707 earlier sentences of the nineteen pairs, two changed their reply, both for the better (`convex-concau`: «Els angles del convex no superen els 180°» and «Si tots els angles fan menys de 180, el polígon és convex»).
+
+Round 16 (2027-01-01): «Totes les frases estan bé. Ja pots preparar tots els ZIPs pendents». The database of the review page confirmed it: no new edit, comment or answer since 2026-12-27. The four pairs go out exactly as he read them. One ZIP is enough, because each ZIP carries the whole project and the earlier ones were already applied.
+
 Preview of the whole site as an artifact: https://claude.ai/artifact/JZ9jkowXbENZPCn8vrM8KS (slug `8e288ad5-e975-48cd-a504-09b504c3e8b9`)
 (rebuild and republish after changes).
 
@@ -210,7 +223,7 @@ Repository `step-quiz/parelles` (branch `main`), created by the owner on 2026-12
 in a ZIP (`unzip-upload.yml` ignores `.github/`), so he pasted them on the GitHub website, copied verbatim from `step-quiz/peces`:
 
 - `unzip-upload.yml`: a ZIP dropped in `_uploads/` is extracted at the root, committed, and then `tests.yml` is started. On 2026-12-27 he accepted a version with a gate, adapted from `operacions`: it runs the whole suite before the commit, refuses a ZIP older than the last one (`docs/lliurament.txt`) or a broken one, obeys
-  `ESBORRA.txt` and puts the name of the ZIP in the commit message; «igualment» in the name of the ZIP skips the gate. Handed to him that day to upload to `.github/workflows/`: check whether it is there.
+  `ESBORRA.txt` and puts the name of the ZIP in the commit message; «igualment» in the name of the ZIP skips the gate. He uploaded it the same day at 17:39, Paris (commit `74b07e1`), identical to the one handed over. It has never run on GitHub: its first run will be the next ZIP, so look at that run.
 - `tests.yml`: `node tests/run-all.js` on every push.
 
 `comuns.yml` is not needed: the only files shared with `step-quiz-commons` are `LICENSE` and `LLICENCIA.md` (identical today). If the site ever takes a
@@ -221,34 +234,30 @@ shared module, add the workflow here and an entry in `step-quiz-commons/comuns.j
 pair, writes the date in `docs/lliurament.txt` and runs the whole suite on the result (the path of that staged copy is its last line of output). The tests work with any set of pairs. The ZIP carries the whole project, not only what differs from `main`. Before sending it, extract it over a fresh
 clone and check that the tree is the staged copy plus `.github/` and `_uploads/`. `eines/z1.js` checks the clone in a browser (`VIVES=<approved ids>`; the rest must say «Aviat»). Send the numbered steps with every delivery.
 
-Uploaded by him so far: `PARELLES-setze-parelles.zip` (2026-12-26 at 22:53 UTC, commit `12fce4a`, correct), and on 2026-12-27 at 09:08 UTC, by mistake, the old `PARELLES-vuit-parelles.zip` (commit `e5dbdb4`), which left eight pairs online. Next: `PARELLES-27-desembre.zip`, the nineteen. Always `git fetch` before claiming anything about the site. On 2026-12-25 he uploaded `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
+Uploaded by him so far: `PARELLES-setze-parelles.zip` (2026-12-26 at 22:53 UTC, commit `12fce4a`, correct), and on 2026-12-27 at 09:08 UTC, by mistake, the old `PARELLES-vuit-parelles.zip` (commit `e5dbdb4`), which left eight pairs online. `PARELLES-27-desembre.zip`, the nineteen, the same day at 17:26, Paris (commits `0353ab0` and `f2d3cb5`): repository = ZIP, the whole suite green on a fresh clone, and the site serves it. Always `git fetch` before claiming anything about the site. On 2026-12-25 he uploaded `parelles-lector.zip`, the corrected reader (before it, figures could say «Sí» or «És veritat» to
 a false sentence such as «Cap rombe és un quadrat»). Checked the next day file by file: repository = ZIP, workflows green, site serving it.
 
 Cloudflare Pages: connected to the repository, no framework, no build command, no output directory, custom domain `parelles.step-quiz.net`. It publishes
 every commit of `main`.
 
+`PARELLES-1-gener.zip` (handed to him on 2027-01-01, whole project, 23 pairs, nothing left out): adds the four pairs of round 15 with their drawings, the new rules of the reader, tests and documents. It is the first one that goes through the gate; it was rehearsed here against a clone of `main` at `74b07e1`. Check whether `main` already has it before saying so.
+
 ## Snapshot
 
 The repository wins for what is online. The artifact «Proposta de Parelles» keeps a full copy of the project, **including the pairs he has not reviewed yet**, under `copia/`
 (`read_file`; names without a known extension carry an extra `.txt`, a leading dot becomes `punt-`), plus the agent's own checks in
-`copia/eines/` (Playwright walkthroughs; `llegeix.js` prints what the figures answer to every test sentence).
+`copia/eines/` (Playwright walkthroughs; `llegeix.js` prints what the figures answer to every test sentence; `quinze-dibuixos.js` and `quinze-dades.json` are the drawings and the texts of «Parelles que queden», to start each pair he chooses; `unzip-upload.yml` is the workflow with the gate, and
+`simula-workflow.py` runs it against a local repository with good, old and broken ZIPs; for the reader, `nv.js` and `nv1.js` print what the figures answer to a file of unseen sentences, `segona.js` the replies of the second attempt, and `compara-lector.js` whether two versions of the project answer the same).
 
 ## Pending
 
-- Owner: upload `PARELLES-27-desembre.zip`, then `unzip-upload.yml` to `.github/workflows/`, and choose among the 15 pairs left in the artifact «Parelles que queden».
-- Assistant: build only the pairs he says yes to (his comments there are part of the brief), in lots he can review in one sitting.
+- Owner: upload `PARELLES-1-gener.zip` to `_uploads/`.
+- Assistant: when he says it is there, `git fetch`, compare the tree with the ZIP, and look at the first run of the workflow with the gate.
 
-## Order of lot 3 (from group 3 on, only the pairs he chooses in «Parelles que queden»)
+## Lot 3, as it was built
 
 1. quadrat-rectangle, equilater-isosceles, radi-diametre, diametre-corda (approved 2026-12-26, online)
-2. convex-concau, secants-perpendiculars, iguals-semblants (approved 2026-12-27); recta-segment and complementaris-suplementaris, removed
-3. poliedre-revolucio, piramide-con, cercle-esfera, piramide-tetraedre, cara-base
-4. volum-capacitat, metre-metre-quadrat, magnitud-unitat, massa-pes, area-lateral-total
-5. mediatriu-bisectriu, gir-simetria, central-inscrit, altura-generatriu, rao-longituds-arees
+2. convex-concau, secants-perpendiculars, iguals-semblants (approved 2026-12-27, online)
+3. poliedre-revolucio, volum-capacitat, central-inscrit, piramide-con (approved 2027-01-01, in `PARELLES-1-gener.zip`)
 
-## Catalogue for lot 3 (approved with C1; ids are stable)
-
-Plana: quadrat-rectangle, equilater-isosceles, convex-concau, radi-diametre, diametre-corda, secants-perpendiculars,
-iguals-semblants, central-inscrit, mediatriu-bisectriu, gir-simetria. Removed by him: rombe-romboide, recta-segment, complementaris-suplementaris.
-Espai: poliedre-revolucio, piramide-con, cercle-esfera, altura-generatriu, piramide-tetraedre, cara-base.
-Mesura: volum-capacitat, metre-metre-quadrat, magnitud-unitat, area-lateral-total, rao-longituds-arees, massa-pes.
+Removed after seeing them built: rombe-romboide, recta-segment, complementaris-suplementaris. Never built, not chosen: the eleven of the decisions above. The catalogue is complete: do not propose new pairs unless he asks.

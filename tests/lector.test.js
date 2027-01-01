@@ -57,6 +57,10 @@ suite('3. Al revés no val');
         'convex-concau': ['El convex té algun angle de més de 180° i el còncau no.', 'El còncau té totes les diagonals a dins i el convex no.'],
         'secants-perpendiculars': ['Les secants formen angles de 90° i les perpendiculars no.', 'Les secants formen quatre angles iguals i les perpendiculars no.'],
         'iguals-semblants': ['Les semblants tenen la mateixa mida i les iguals no.', 'Les semblants encaixen exactament i les iguals no.'],
+        'poliedre-revolucio': ['El poliedre té superfícies corbes i el cos de revolució té totes les cares planes.', 'El poliedre surt de girar una figura i el cos de revolució no.'],
+        'volum-capacitat': ['El volum és el que hi cap a dins i la capacitat és l’espai que ocupa un cos.', 'La capacitat és més gran que el volum.'],
+        'central-inscrit': ['L’inscrit té el vèrtex al centre i el central a la circumferència.', 'L’inscrit fa el doble que el central.'],
+        'piramide-con': ['La piràmide té un cercle a la base i el con té un polígon.', 'El con té arestes i la piràmide no.'],
     };
     for (const p of PARELLES) for (const f of REVES[p.id]) ok(`${p.id}: «${f}»`, Lector.llegeix(f, p).ver !== 'be', 'ha sortit «be»');
 }

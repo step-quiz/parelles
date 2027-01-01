@@ -46,7 +46,7 @@ suite('1. Fitxers citats i ordre dels scripts');
     eq(
         'ordre: catàleg → parelles → motors → textos → comu → pantalles → app',
         scripts.filter(s => !s.startsWith('data/parelles/')).join(' '),
-        'data/cataleg.js js/motor/lector.js js/motor/taula.js js/motor/resposta.js js/motor/figures.js js/motor/figures-plana.js js/motor/figures-espai.js js/motor/figures-mesura.js js/motor/figures-poligons.js js/motor/figures-segments.js js/motor/figures-formes.js js/motor/figures-rectes.js js/ui/textos.js js/ui/comu.js js/ui/llista.js js/ui/mira.js js/ui/endevina.js js/ui/explica.js js/ui/app.js'
+        'data/cataleg.js js/motor/lector.js js/motor/taula.js js/motor/resposta.js js/motor/figures.js js/motor/figures-plana.js js/motor/figures-espai.js js/motor/figures-mesura.js js/motor/figures-poligons.js js/motor/figures-segments.js js/motor/figures-formes.js js/motor/figures-rectes.js js/motor/figures-angles.js js/motor/figures-rodons.js js/motor/figures-capacitat.js js/ui/textos.js js/ui/comu.js js/ui/llista.js js/ui/mira.js js/ui/endevina.js js/ui/explica.js js/ui/app.js'
     );
     eq('tots els JS es carreguen', scripts.slice().sort().join(' '), jss.slice().sort().join(' '));
     ok('la lletra és local i porta la llicència', exists('vendor/lletres/figtree-latin-wght-normal.woff2') && exists('vendor/lletres/LLICENCIA-figtree.txt'));

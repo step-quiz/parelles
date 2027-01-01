@@ -24,7 +24,7 @@
     var PLURAL = {
         tinc: 'tenim', soc: 'som', surto: 'sortim', faig: 'fem', vaig: 'anem', puc: 'podem', dic: 'diem', acabo: 'acabem', giro: 'girem',
         mesuro: 'mesurem', compto: 'comptem', creixo: 'creixem', ocupo: 'ocupem', omplo: 'omplim', cobreixo: 'cobrim', depenc: 'depenem', necessito: 'necessitem', envolto: 'envoltem', passo: 'passem', uneixo: 'unim', divideixo: 'dividim', toco: 'toquem', arribo: 'arribem', formo: 'formem', tallo: 'tallem', encaixo: 'encaixem',
-        deixo: 'deixem', poso: 'posem', em: 'ens',
+        deixo: 'deixem', poso: 'posem', abraço: 'abracem', disminueixo: 'disminuïm', em: 'ens',
     };
     var VERBS = Object.keys(PLURAL).concat(
         Object.keys(PLURAL).map(function (k) {

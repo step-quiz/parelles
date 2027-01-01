@@ -27,7 +27,7 @@ const CATALEG = require('../data/cataleg.js');
 const FETES = CATALEG.filter(c => fs.existsSync(path.join(ARREL, 'data', 'parelles', c.id + '.js'))).map(c => require('../data/parelles/' + c.id + '.js'));
 
 /** El que l'autor ja ha revisat o ha donat per bo («web»: botons i missatges): va al final (mira docs/REVISIO.md). */
-const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', 'altura-costat': '26 de desembre', 'hexagon-regular-irregular': '26 de desembre', 'prisma-piramide': '26 de desembre', 'longitud-circumferencia-area-cercle': '26 de desembre', 'circumferencia-cercle': '26 de desembre', 'cub-ortoedre': '26 de desembre', 'area-volum': '26 de desembre', 'quadrat-rectangle': '26 de desembre', 'equilater-isosceles': '26 de desembre', 'radi-diametre': '26 de desembre', 'diametre-corda': '26 de desembre', web: '26 de desembre' };
+const REVISADES = { 'quadrat-rombe': '25 de desembre', 'con-cilindre': '25 de desembre', 'area-perimetre': '25 de desembre', 'circumferencia-ellipse': '26 de desembre', 'aresta-costat': '26 de desembre', 'altura-costat': '26 de desembre', 'hexagon-regular-irregular': '26 de desembre', 'prisma-piramide': '26 de desembre', 'longitud-circumferencia-area-cercle': '26 de desembre', 'circumferencia-cercle': '26 de desembre', 'cub-ortoedre': '26 de desembre', 'area-volum': '26 de desembre', 'quadrat-rectangle': '26 de desembre', 'equilater-isosceles': '26 de desembre', 'radi-diametre': '26 de desembre', 'diametre-corda': '26 de desembre', 'convex-concau': '27 de desembre', 'secants-perpendiculars': '27 de desembre', 'iguals-semblants': '27 de desembre', 'poliedre-revolucio': '1 de gener', 'volum-capacitat': '1 de gener', 'central-inscrit': '1 de gener', 'piramide-con': '1 de gener', web: '26 de desembre' };
 
 /** Talla un text en frases. Una sola paraula («Fet!») va amb la frase que ve, i un forat ({pista}) amb la d'abans. */
 function frases(t) {
@@ -62,6 +62,10 @@ const QUAN = {
     'convex-concau': ['Si diu que tots els angles del còncau fan més de 180°', 'Si diu que el convex és regular', 'Si diu que un polígon pot ser convex i còncau alhora', 'Si diu, bé, per on passa el segment que uneix dos punts', 'Si ho diu al revés'],
     'secants-perpendiculars': ['Si parla de vertical i horitzontal', 'Si diu que les rectes que es tallen són perpendiculars', 'Si només diu que les secants són perpendiculars'],
     'iguals-semblants': ['Si diu que tots els quadrats són semblants', 'Si diu que amb la mateixa àrea o la mateixa forma ja són iguals', 'Si diu que tots els rectangles són semblants', 'Si només diu que s’assemblen'],
+    'central-inscrit': ['Si diu que pot ser un angle recte', 'Si diu que és un angle recte', 'Si diu que el central és el doble, o que és més gran', 'Si ho diu al revés', 'Si diu que tenen el vèrtex al mateix lloc', 'Si diu que són iguals'],
+    'piramide-con': ['Si diu que la base d’una piràmide sempre és un quadrat', 'Si diu que tenen el mateix volum', 'Si només diu que un con no és una piràmide', 'Si diu que una piràmide amb molts costats és com un con', 'Si diu que un con és una piràmide'],
+    'poliedre-revolucio': ['Si diu que un cos de revolució és un poliedre, o al revés', 'Si diu que un cos amb alguna superfície corba no és un poliedre', 'Si només dona un exemple, com ara «Una caixa de sabates és un poliedre»', 'Si diu que un cos de revolució té alguna cara plana'],
+    'volum-capacitat': ['Si diu que són el mateix', 'Si diu, bé, què ocorre quan les parets són més gruixudes', 'Si ho diu al revés', 'Si diu que són gairebé iguals, o que hi ha molt volum i poca capacitat', 'Si diu que hi ha poc volum i molta capacitat', 'Si parla del pes o de la massa'],
     'diametre-corda': ['Si diu «Com més a prop del centre, més llarga és la corda»', 'Si ho diu al revés', 'Si només diu que la corda és un diàmetre', 'Si diu que mesuren el mateix, o que totes les cordes mesuren igual', 'Si diu que són el mateix'],
 };
 /** A quins valors del control surt cada tram d'un repte. */
@@ -259,7 +263,7 @@ function pagina(desti, abans) {
     copia('tools/revisio/pagina.css', 'pagina.css');
     copia('tools/revisio/pagina.js', 'pagina.js');
     copia('css/figures.css', 'figures.css');
-    for (const f of ['figures', 'figures-plana', 'figures-espai', 'figures-mesura', 'figures-poligons', 'figures-segments', 'figures-formes', 'figures-rectes']) copia(`js/motor/${f}.js`, f + '.js');
+    for (const f of ['figures', 'figures-plana', 'figures-espai', 'figures-mesura', 'figures-poligons', 'figures-segments', 'figures-formes', 'figures-rectes', 'figures-angles', 'figures-rodons', 'figures-capacitat']) copia(`js/motor/${f}.js`, f + '.js');
     copia('vendor/lletres/figtree-latin-wght-normal.woff2', 'vendor/figtree.woff2');
     fs.writeFileSync(path.join(desti, 'tokens.css'), temaDelVisor(fs.readFileSync(path.join(ARREL, 'css/tokens.css'), 'utf8')));
     for (const k of Object.keys(D.claus)) D.claus[k] = { s: D.claus[k].s, n: D.claus[k].llocs.length, abans: D.claus[k].abans };

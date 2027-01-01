@@ -112,7 +112,7 @@
         'uneix uneixen forma formen calcula calcules calculen queda queden quedar entra entren arriba arriben arribar troba troben trobes trobem trobo escolliria escolliries escullo escull triaria trio menja mengen sabem obtens obtenim obte ajunta ajunten limita limiten diem dius conte contenen correspon representa caben comparteixen creix creixen multiplica depen depenen passa passen compta quedaria forman tanquen tanca ' +
         'inclou inclouen conte dibuixa dibuixen dibuixes dibuixar divideix divideixen dividir parteix parteixen travessa travessen dobla doblen dobles augmenta augmenten disminueix disminueixen ' +
         'coincideix coincideixen encaixa encaixen separa separen segueix segueixen comencen neix neixen pesa pesen cobreixen cobrir omplir omples construeix construeixen equival equivalen ' +
-        'indica indiquen expressa expressen descriu cauen cau tomba tomben redueix aprima estreny eixampla fes feu tenint tenia havia hagi hauria seria serien sigues baixa baixen puja pugen fos fossin sera seran tingues tinguessin tindria tindrien compleix compleixen complir falla fallen fallar quedi pertany pertanyen junta junten estreny duplica duplicar serveixi han estar completa completen completar completi falta falten apunta apunten apuntar existeix existeixen continua continuen deixa deixen atura aturen')
+        'indica indiquen expressa expressen descriu cauen cau tomba tomben redueix aprima estreny eixampla fes feu tenint tenia havia hagi hauria seria serien sigues baixa baixen puja pugen fos fossin sera seran tingues tinguessin tindria tindrien compleix compleixen complir falla fallen fallar quedi pertany pertanyen junta junten estreny duplica duplicar serveixi han estar completa completen completar completi falta falten agafen agafar supera superen val valen volen significa signifiquen parlem parlen parla miro mires mirem veig assembla assemblar afegeixes afegeix afegir apunta apunten apuntar existeix existeixen continua continuen deixa deixen atura aturen')
         .split(' ').forEach(function (v) { VERBS[v] = 1; });
 
     // Lemes comuns a totes les parelles. Cada parella hi afegeix els seus.
@@ -154,7 +154,7 @@
         ['no nomes', '@RES'],
         ['hi cap', ''], // del verb «cabre»: no és cap negació
         ['cap a', ''], ['cap al', ''], ['cap als', ''], ['cap amunt', ''], ['cap avall', ''], ['cap endavant', ''], ['cap enrere', ''], // una direcció, tampoc
-        ['es pot', ''], ['es poden', ''], ['se puede', ''], ['se pueden', ''], // «es pot dividir» no vol dir «de vegades»
+        ['es pot', ''], ['es poden', ''], ['se puede', ''], ['se pueden', ''], ['pot fer se', ''], ['poden fer se', ''], ['pot formar se', ''], ['poden formar se', ''], // «es pot dividir» no vol dir «de vegades»
         ['l altre', '@ALTRE'], ['l altra', '@ALTRE'], ['el otro', '@ALTRE'],
         ['un al costat de l altre', ''], ['una al costat de l altra', ''], ['l un amb l altre', ''], ['l una amb l altra', ''], ['l un de l altre', ''], ['l una de l altra', ''], ['l un a l altre', ''], ['l una a l altra', ''], // no parla de cap dels dos
     ];
@@ -184,6 +184,13 @@
         var lx = prepara(P), out = [], alies = P.lector.alies || {}, i, j, k, e, ok, t, best, d, max;
         // «la rodona» és «el cercle»: les expressions només cal escriure-les amb una de les dues paraules
         ms = ms.map(function (x) { return alies[x.m] ? { m: alies[x.m], de: x.de, a: x.a } : x; });
+        // «linscrit», «lesfera», «laltre»: sense l'apòstrof
+        ms = ms.reduce(function (o, x) {
+            var r = x.m.slice(1);
+            if (!x.talla && /^l[aeiouh]/.test(x.m) && !lx.forma[x.m] && !lx.corrents[x.m] && (lx.forma[r] || /^(altr[ae]|una?)$/.test(r))) return o.concat({ m: 'l', de: x.de, a: x.de + 1 }, { m: r, de: x.de + 1, a: x.a });
+            o.push(x);
+            return o;
+        }, []);
         // «quan dues secants formen…, són perpendiculars»: al principi, vol dir «si»
         if (ms.length && /^(quan|cuan)$/.test(ms[0].m)) ms[0] = { m: 'si', de: ms[0].de, a: ms[0].a };
         for (i = 0; i < ms.length; ) {
@@ -328,7 +335,8 @@
             if (t.m === 'i' || t.m === 'y') {
                 // talla si el que ve parla d'algú (o és «els del rombe», «en el rombe»)
                 talla = false;
-                lim = Math.min(ls.length, i + 9);
+                // «i el que surt de la vora és l'inscrit»: qui és es diu al final
+                lim = Math.min(ls.length, i + (ls[i + 2] && ls[i + 2].m === 'que' && /^(el|la|els|les)$/.test(ls[i + 1].m) ? 14 : 9));
                 for (j = i + 1; j < lim && !ls[j].talla; j++) {
                     if (ls[j].m === 'i' || ls[j].m === 'y') break;
                     if (esQui(ls[j].l)) { talla = j; break; }
@@ -404,6 +412,8 @@
             quis = quis.filter(function (q) {
                 var p = q.k - 1;
                 while (p > 0 && /^(el|la|l|els|les|un|una|en|al)$/.test(ts[p].m)) p--;
+                // «el con s'assembla a la piràmide, però…»: continua parlant del con
+                if (p > 0 && quis.length > 1 && quis[0] !== q && ts.slice(Math.max(0, p - 2), p + 1).some(function (t) { return /^(assembl(a|en|ar)|sembl(a|en|ant|ants))$/.test(t.m); })) return false;
                 if (p <= 0 || ts[p].m !== 'com' || quis.length < 2) return true;
                 if (ts.slice(0, p).some(function (t) { return t.m === 'tant'; })) { q.q = 'AB'; return true; }
                 if (neg.length) contrast = true;
@@ -524,7 +534,9 @@
 
             // «i el rombe no», «i els del quadrat sí», «i el rombe també»
             var fortes = ev.filter(function (e) { return true; });
-            if (!fortes.length && quis.length && grupAbans.length) {
+            // «si no té arestes, no és una piràmide» no és cap «i la piràmide no»: el nom hi surt després del verb
+            var nomena = !P.inclusio && os[0].t[0].l === 'si' && io > 0 && ts.some(function (t, k) { return /^(es|surt|surten|obtens|obtenim)$/.test(t.l || t.m) && quis.length && quis[0].k > k; });
+            if (!fortes.length && quis.length && grupAbans.length && !nomena) {
                 var te = {};
                 ts.forEach(function (t) { te[t.l || t.m] = 1; });
                 var el = te['tampoc'] || (te['no'] && !te['si']) || te['cap'] ? 'no' : te['tambe'] ? 'igual' : te['si'] && ts[0].l !== 'si' ? 'si' : te['@NOCAL'] || te['@POT'] ? 'V' : null;
@@ -601,6 +613,16 @@
                 var y = p1.indexOf('@' + x);
                 if (y > es1 && es1 >= 0 && p0.indexOf('@' + (x === 'A' ? 'B' : 'A')) >= 0 && p0.indexOf('@' + x) < 0 && os[1].t.slice(es1 + 1, y).every(function (t) { return ARTICLE.test(t.m); }))
                     af.forEach(function (e) { if (e.o === 0) e.qui = x; });
+            });
+        }
+        // «si té totes les cares planes, és un poliedre»: la condició parla del poliedre; i si «no és un poliedre», el poliedre no compleix la condició
+        if (os.length > 1 && os[0].t[0].l === 'si' && !P.inclusio && !os[0].t.some(function (t) { return esQui(t.l); })) {
+            var qs = os[1].t.filter(function (t) { return t.l === '@A' || t.l === '@B'; }), ies = -1;
+            os[1].t.forEach(function (t, k) { if (ies < 0 && /^(es|surt|surten|obtens|obtenim)$/.test(t.l || t.m)) ies = k; });
+            if (qs.length === 1 && ies >= 0 && ies < os[1].t.indexOf(qs[0])) af.forEach(function (e) {
+                if (e.o !== 0 || e.qui) return;
+                e.qui = qs[0].l === '@A' ? 'A' : 'B';
+                if (os[1].t.some(function (t) { return t.l === 'no'; })) e.neg = !e.neg;
             });
         }
         return { mots: ls, af: af, contrast: contrast, relacio: relacio, temes: temes, noms: nomAbans };

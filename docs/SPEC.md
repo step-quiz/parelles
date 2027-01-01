@@ -113,7 +113,7 @@ each assertion checked against the trait table → verdict. `lector.conceptes` m
 `[trait, sign]`. `lector.confusions` are typical misconceptions detected on the raw reading, each with its own reply.
 
 **A figure never agrees with something false** («Sí», «És veritat», «Vas bé»), and never denies something true. When the reader does not understand, it stays
-neutral: the pair's `vague`, or the question about the topic without «Vas bé». Over 1,800 sentences in `tests/frases-noves.js` check exactly this, for all
+neutral: the pair's `vague`, or the question about the topic without «Vas bé». Over 2,500 sentences in `tests/frases-noves.js` check exactly this, for all
 the pairs. When in doubt between judging and not judging, do not judge.
 
 Rules added with lot 2 (they also serve lot 1), covered by both files of sentences:
@@ -158,6 +158,11 @@ Rules added with lot 3 (2026-12-26). They serve every pair; the options are per 
 - «Si són iguals, també són semblants» is the inclusion (`A-es-B`); «si són secants, són perpendiculars», with no condition, is false (`B-es-A`). «Una secant **pot no ser** perpendicular» is `B-no-es-A`.
 - In a pair about a relation, the word of the pair may also be an adjective («iguals»): expressions give it back its meaning (`['angles iguals', 'angle igual']`), and what is left is the figure.
 - A trait that both satisfy and both deny («cap de les dues és paral·lela») is answered with «És veritat, no…», not with «Sí, totes dues no…».
+- A condition without a subject describes the consequence: «**si** té totes les cares planes, **és** un poliedre» is about the polyhedron; «si té una superfície corba, **no és** un poliedre» says that a polyhedron has none (only without `inclusio`; also after «surt», «obtens»).
+- «X **s’assembla a** Y, però…» goes on speaking of X. «… i **el que** surt de la vora és l’inscrit»: the subject comes at the end, so the search for it is longer after «i el que».
+- «linscrit», «lesfera», «laltre»: an article written without its apostrophe is split, if the rest is a word of the pair.
+- When a figure has examples (`poliedre-revolucio`), their names are `formes` of the figure: «l’esfera no té vèrtexs» is about the solid of revolution. A list of them («un cub, un prisma o una piràmide») is a single expression, with its commas.
+- `expressions` and `confusions` may be built by functions at the top of the data file (`grans()`, `poligons()`, `exemples()`, `opera()`, `gruix()`…): use one when a pattern has more than about ten forms. A confusion with `ver: 'mig'` is something true that deserves its own reply.
 - An unknown word is «corrected» to the nearest known one: «graus» → «grans», «recte» → «recta». Where that is wrong, give the pair an expression with an empty lemma: `['graus', '']`.
 
 `Resposta.conversa(pair, reading, attempt, Textos)` → `[{ qui: 'A'|'B'|'AB', diu }]`, the lines the figures say, in the order in which
@@ -214,11 +219,11 @@ Controls are neutral ink so that colour belongs to the figures. The curtain (`--
 colour. Type: Figtree variable (self-hosted, OFL): first member in weight 900, second in 300. Never copy drawings or texts from books.
 
 **What a text says about a drawing must be true in the drawing.** Solids are computed in three dimensions and projected (`E.camera`, `E.convex` in
-`figures.js`), and suites «3 bis» and «3 ter» of `tests/parelles.test.js` measure the SVG: lengths, angles, areas, counts. A new drawing with numbers needs a check there. Class names are
+`figures.js`), and suites «3 bis», «3 ter» and «3 quater» of `tests/parelles.test.js` measure the SVG: lengths, angles, areas, counts. A new drawing with numbers needs a check there. Class names are
 shared with `css/parelles.css`: `.barra` is also the top bar, and its `width` would resize an SVG `<rect>`.
 
 Drawings of the first three pairs live in `figures.js`, together with the drawing kit; those of lot 2, in `figures-plana.js`, `figures-espai.js` and `figures-mesura.js`; those of lot 3,
-in `figures-poligons.js` (quadrilaterals, triangles), `figures-segments.js` (radius, diameter, chord), `figures-formes.js` (convex and concave, equal and similar) and `figures-rectes.js` (lines and angles). Each of these is a function that receives the kit (`E`) and adds to `E.GRAN`, `E.REPTE`, `E.DADES` and `E.DIBUIX`
+in `figures-poligons.js` (quadrilaterals, triangles), `figures-segments.js` (radius, diameter, chord), `figures-formes.js` (convex and concave, equal and similar), `figures-rectes.js` (lines and angles), `figures-angles.js` (angles of a circumference), `figures-rodons.js` (solids of revolution: `E.rodo` gives the exact silhouette of any profile; polyhedra; the ramp) and `figures-capacitat.js` (boxes with walls). Each of these is a function that receives the kit (`E`) and adds to `E.GRAN`, `E.REPTE`, `E.DADES` and `E.DIBUIX`
 through `Figures.afegeix`. A new file has to be listed in `index.html`, in the Node branch of `figures.js` and in `tools/textos.js`.
 
 ## 7. Voice: the owner's style

@@ -25,7 +25,7 @@
     function ombra(s, d) {
         return '<g class="taca" transform="translate(' + d + ' ' + d + ')">' + s + '</g>';
     }
-    // les fan servir els altres fitxers de figures planes (figures-poligons.js, figures-segments.js, figures-formes.js i figures-rectes.js)
+    // les fan servir els altres fitxers de figures planes (figures-poligons.js, figures-segments.js, figures-formes.js, figures-rectes.js i figures-capacitat.js)
     E.coma = coma;
     E.taca = ombra;
     E.angle = angle;

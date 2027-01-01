@@ -24,6 +24,10 @@ Parelles, frase per frase» (see `docs/STATE.md`) before a lot is published. If 
 | `convex-concau` | 2026-12-26 | 2026-12-27 | 2026-12-27 | 2026-12-27 |
 | `secants-perpendiculars` | 2026-12-26 | 2026-12-27 | 2026-12-27 | 2026-12-27 |
 | `iguals-semblants` | 2026-12-26 | 2026-12-27 | 2026-12-27 | 2026-12-27 |
+| `poliedre-revolucio` | 2026-12-27 | 2027-01-01 | 2027-01-01 | 2027-01-01 |
+| `volum-capacitat` | 2026-12-27 | 2027-01-01 | 2027-01-01 | 2027-01-01 |
+| `central-inscrit` | 2026-12-27 | 2027-01-01 | 2027-01-01 | 2027-01-01 |
+| `piramide-con` | 2026-12-27 | 2027-01-01 | 2027-01-01 | 2027-01-01 |
 
 The texts of the interface (`js/ui/textos.js`) were approved on 2026-12-25, and the three added later for lot 2 (`conversa.iQueAMi`, `conversa.iAMiCurt`, `mira.perque`) on 2026-12-26.
 The four added with lot 3 (`conversa.siATots`, `conversa.iATots`, `conversa.iJoTampoc`, `conversa.joTampoc`) were on the page with the mark «nova», and he left them as they were (2026-12-26).
@@ -133,3 +137,22 @@ Every number below is computed again by suite «3 ter» of `tests/parelles.test.
 - `iguals-semblants`: equal figures are similar with ratio 1 (his 2n 5.3 defines similar as «mateixa forma, però **poden** tenir mides diferents»). All squares are similar: equal angles, and sides in proportion because the four sides of each square are equal; rectangles are not (3 × 2 and 6 × 4 yes, 3 × 2 and 6 × 3 no). A photo stretched only sideways turns a circumference into an ellipse: his sentence says «circumferència», so the sun of the drawing has
   its edge drawn as a line. Ratio 2 multiplies the area by 4.
   Joining the midpoints of a triangle gives four equal triangles of ratio 1/2. «Equivalents» = same area. A4: 29.7 : 21 = 1.4143 and 21 : 14.85 = 1.4141 (21 : 14.8, the real A5, = 1.4189), all between 1.41 and 1.42, which illustrates the similarity but does not prove it: no «perquè» there. A turned or flipped copy is still equal.
+
+### Lot 3, group 3 (the last four pairs; he approved the 442 sentences as they were, 2027-01-01)
+
+Every number below is computed again by suite «3 quater» of `tests/parelles.test.js` from the drawing.
+
+- `central-inscrit`: «abraçar un arc» is defined on the page as the part of the circumference between the two sides. The proof of «inscribed = half of central» is complete: the challenge does the case with one side through the centre (two radii make an isosceles triangle, 180° − 80° = 100°), the first flap
+  adds two such cases (20° + 30°, 40° + 60°); the third case, centre outside the angle, is a subtraction and is not told. The slider goes from −20° to 200°, always on the major arc: on the minor arc AB the inscribed angle would embrace the other arc (130°). «Un angle inscrit és més petit que un angle central»: **de vegades**, always if the arc is
+  the same (80° and 60° in the drawing, different arcs). A central angle may be 180° or more, an inscribed one may not. Exterior angle (riddle 4): half the *difference* of the two arcs between its sides; the first draft compared it with the inscribed angle «of the same arc», which is false if the vertex is outside but close to that arc.
+  Goal: 7.32 m between the posts and a goal area 5.5 m away from each one, to scale; from every point of the arc the goal is seen at 30° (seen from above, as a segment). The same holds behind the goal; the text only speaks of the arc through the place where the player is, and gives it the name of his 2n 5.6, «arc capaç». Clock: 1 hour is 30° of central angle and 15° of inscribed angle; the
+  three angles embrace the 12 hours, 12 · 15° = 180° whatever the three numbers are.
+- `piramide-con`: never «un con és una piràmide amb la base rodona» (his textbook puts the pyramid among the polyhedra, 2n 5.7, and the cone among the solids of revolution, 2n 5.9). Same base area and same height give the same volume, with *any* base: at each height both sections have area (1 − t)² · A (Cavalieri). The drawing: square of side 10 cm and circle of radius 10/√π cm, 100 cm²; at half height, 25 cm².
+  «El con no té arestes»: an edge is a segment where two faces meet (his 2n 5.7), as in `aresta-costat`. The lateral surface of a right cone is a circular sector; with r = 3 and h = 4 the generatrix is 5 and the angle 360° · 3 : 5 = 216°. A pyramid on an n-gon has n + 1 faces and n + 1 vertices, always. The tip cut at half height is similar to the
+  whole with ratio 1/2, so it has 1/8 of the volume, in both.
+- `poliedre-revolucio`: his textbook's names (2n 5.7 and 5.9; exercise 90 there is «Poliedre o revolució?»). The two groups are disjoint, but not all the solids are in one of them: half a cylinder is in neither (riddle 4). A solid of revolution always has some curved surface; it may have flat faces too (a cylinder has two), so «no té cares planes» is not judged as true. Axis: «una volta sencera» is part of the
+  definition. Rectangle turned around a side: cylinder; around a diagonal: a solid with a vertex at each end (32 × 56 in the drawing); hence «de vegades». The doughnut needs the axis outside the circle. Classic football: with flat pieces it is a polyhedron of 32 faces; inflated, it is not. Ramp: on a ramp the cone does not go straight down, it turns around
+  its vertex until the base is at the bottom, so the drawing and the text say so. Cube spun around a diagonal: two cones (up to 1/3 and from 2/3 of the diagonal) and a one-sheeted hyperboloid between them, whose waist is √3/2 of its widest radius. A prism with 1.000 faces: 998 lateral faces and 2 bases.
+- `volum-capacitat`: his 2n 5.10 says «el volum és l’espai que ocupa el cos; la capacitat és el que hi cap a dins. Per a un recipient prim, són pràcticament el mateix». «Volum» of a container is the space it occupies **closed**, and the text always says «tancada». In the list he had approved, the challenge was a cup whose wall got thicker; an open cup made of more glass displaces more water, so its «volum» would have been ambiguous. It is now a closed box of 12 cm outside: walls of 1 cm leave exactly
+  10³ = 1.000 cm³ = 1 litre, and the volume stays at 12³ = 1.728 cm³. Suitcase of 55 × 40 × 20 cm: 44 litres are its volume, not its capacity. Russian dolls: volume of the small one < capacity of the big one is necessary, not sufficient («la forma ha d'encaixar»: a pencil and a matchbox). Bottle of 500 cm³ made of 150 cm³ of glass: closed, 650 cm³ of
+  water go out; open, 150 cm³; the cap is not counted, and the text says so. 1 litre is *exactly* 1 dm³.
